@@ -23,8 +23,8 @@
 
 namespace
 {
-thread_local bool processing = false;
 #ifndef SONUS_INSTRUMENTED
+thread_local bool processing = false;
 void reject_heap()
 {
     if (processing)
@@ -113,10 +113,10 @@ namespace
 using namespace sonus;
 using Samples = std::array<Sample, 48001>;
 
-#ifdef SONUS_RTSAN
-[[clang::nonblocking]]
-#endif
 bool render(RenderInstance &instance, Samples &samples, FrameCount capacity)
+#ifdef SONUS_RTSAN
+    [[clang::nonblocking]]
+#endif
 {
     instance.reset();
     for (std::size_t offset = 0; offset < samples.size();)
@@ -132,9 +132,13 @@ bool render(RenderInstance &instance, Samples &samples, FrameCount capacity)
 }
 void run(RenderInstance &instance, Samples &samples, FrameCount capacity)
 {
+#ifndef SONUS_INSTRUMENTED
     processing = true;
+#endif
     const bool success = render(instance, samples, capacity);
+#ifndef SONUS_INSTRUMENTED
     processing = false;
+#endif
     check(success);
 }
 } // namespace

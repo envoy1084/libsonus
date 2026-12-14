@@ -3,6 +3,7 @@
 #include <sonus/graph/render_instance.hpp>
 #include <sonus/patch/writer.hpp>
 #include <sonus/processing/builtins.hpp>
+#include <sonus/random/stream.hpp>
 #include <sonus/version.hpp>
 
 #include <iostream>
@@ -14,6 +15,8 @@ int main(int argc, char **argv) try {
     return 1;
   auto registry = sonus::builtin_catalog();
   sonus::Patch patch;
+  if (sonus::RandomStream({0}).uint32({0}) != 0x6627e8d5U)
+    return 1;
   patch.nodes.push_back({{"source"}, "sonus.oscillator.sine", 1, {}, {}});
   patch.output = {{"source"}, "out"};
   auto document = sonus::write_patch(patch, registry);

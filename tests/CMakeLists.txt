@@ -98,3 +98,5 @@ target_include_directories(graph_schedule PRIVATE "${PROJECT_SOURCE_DIR}/src")
 sonus_test(graph_memory graph/memory.cpp)
 target_include_directories(graph_memory PRIVATE "${PROJECT_SOURCE_DIR}/src")
 sonus_test(graph_render_instance graph/render_instance.cpp)
+
+sonus_test(random_stream random/stream.cpp)

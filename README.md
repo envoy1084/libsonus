@@ -64,3 +64,5 @@ Inspect execution order with `./build/sonus inspect examples/tone.sonus.json --p
 Compare [working memory](docs/graph-memory.md) with `./build/sonus inspect examples/tone.sonus.json --memory` and the same command with `--unique`.
 
 Use the [render instance](docs/graph-execution.md) to process an editable patch in memory.
+
+Use [independent random streams](docs/randomness.md) for reproducible variation.

@@ -9,6 +9,7 @@ include(cmake/Development.cmake)
 add_library(
   sonus STATIC
   src/version.cpp
+  src/random/stream.cpp
   src/core/render_spec.cpp
   src/audio/audio_block.cpp
   src/audio/prepared_buffer.cpp
@@ -48,6 +49,7 @@ target_sources(
          include
          FILES
          include/sonus/version.hpp
+         include/sonus/random/stream.hpp
          include/sonus/core/types.hpp
          include/sonus/core/status.hpp
          include/sonus/core/render_spec.hpp

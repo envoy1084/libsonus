@@ -7,7 +7,7 @@ Use CMake 3.23 or newer with a C++23 compiler and matching standard library. The
 | macOS arm64 | Apple Clang 21, libc++, CMake 4.5.1 | Local Debug, Release, ASan, UBSan and TSan. LLVM 23 also passed the realtime and fuzz probes. |
 | macOS x86-64 | Apple Clang 21 | Cross-built on arm64. CLI and relocated SDK consumer linked. No runtime qualification. |
 | Linux arm64 | GCC 14.2, libstdc++, CMake 3.23.3 | Ubuntu 24.04 container, Release and both consumers |
-| Linux x86-64 | GCC 14.2 and Clang 20.1.2, libstdc++ | Ubuntu 24.04 under Docker emulation on Apple Silicon. Release and both consumers passed. Native execution pending. |
+| Linux x86-64 | GCC 14.2 and Clang 21.1.8 | [Native CI](https://github.com/envoy1084/libsonus/actions/runs/49327685063) passed all 28 tests on Ubuntu 24.04 Release and Ubuntu 26.04 Debug with ASan/UBSan. Clang 20.1.2 also passed under Docker emulation. |
 | Windows x86-64 | MSVC | Untested |
 
 Clang 18 with Ubuntu 24.04 libstdc++ 14 failed to expose std::expected. Use the tested Clang 20 combination. CMake must recognize C++23 for the compiler. C++26 is an optional local probe. No deployment minimum for older operating systems has been qualified.
@@ -70,6 +70,6 @@ The linter also checks direct includes, identifier naming, missing overrides and
 
 ## Hosted checks
 
-The [native workflow](../.github/workflows/native.yml) requests GCC, Clang with sanitizers, Apple Clang and MSVC builds, an independent minimum-CMake job, formatting, lint and coverage. Scheduled and manual jobs add Linux arm64 and the exploratory C++26 build. Each native matrix job builds a standalone library, installs the CLI and retains test inventory and logs. Runner selection describes requested checks. The support table above records actual evidence. Run `actionlint` after editing workflows. Keep actions pinned by full commit and grant read-only repository access.
+The [native workflow](../.github/workflows/native.yml) requests GCC, Clang with sanitizers, Apple Clang on ARM64 and Intel, and MSVC builds, an independent minimum-CMake job, formatting, lint and coverage. Scheduled and manual jobs add Linux arm64 and the exploratory C++26 build. Each native matrix job builds a standalone library, installs the CLI and retains test inventory and logs. Windows uses the Visual Studio 18 2026 generator with UTF-8 source and execution character sets. Runner selection describes requested checks. The support table above records actual evidence. Run `actionlint` after editing workflows. Keep actions pinned by full commit and grant read-only repository access.
 
 See [audio quality checks](audio-quality.md) for runtime instrumentation, fuzzing and benchmark comparisons.

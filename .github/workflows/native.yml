@@ -16,7 +16,8 @@ jobs:
           - {os: ubuntu-24.04, compiler: g++-14, generator: Ninja, config: Release}
           - {os: ubuntu-latest, compiler: clang++-21, generator: Ninja, config: Debug, sanitizer: 'ON'}
           - {os: macos-26, compiler: clang++, generator: Ninja, config: Debug}
-          - {os: windows-2025, compiler: cl, generator: Visual Studio 17 2022, config: Release}
+          - {os: macos-26-intel, compiler: clang++, generator: Ninja, config: Release}
+          - {os: windows-2025-vs2026, compiler: cl, generator: Visual Studio 18 2026, config: Release}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 35
     env:

@@ -33,7 +33,7 @@ endif()
 # Apply diagnostics privately so consumers choose their own warning policy.
 function(sonus_development_options target)
   if(MSVC)
-    target_compile_options(${target} PRIVATE /W4 /permissive-)
+    target_compile_options(${target} PRIVATE /W4 /permissive- /utf-8)
   elseif(CMAKE_CXX_COMPILER_ID MATCHES "^(AppleClang|Clang|GNU)$")
     target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic
                                              -Wconversion -Wshadow)

@@ -25,3 +25,6 @@ sonus_test(prepared_buffer audio/prepared_buffer.cpp)
 
 sonus_test(reference_tone dsp/oscillators/reference_tone.cpp)
 target_include_directories(reference_tone PRIVATE "${PROJECT_SOURCE_DIR}/src")
+
+sonus_test(pcm16_writer io/pcm16_writer.cpp)
+target_include_directories(pcm16_writer PRIVATE "${PROJECT_SOURCE_DIR}/src")

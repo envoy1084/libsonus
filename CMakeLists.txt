@@ -9,7 +9,8 @@ include(cmake/Development.cmake)
 add_library(
   sonus STATIC
   src/version.cpp src/core/render_spec.cpp src/audio/audio_block.cpp
-  src/audio/prepared_buffer.cpp src/dsp/oscillators/reference_tone.cpp)
+  src/audio/prepared_buffer.cpp src/dsp/oscillators/reference_tone.cpp
+  src/io/pcm16_writer.cpp)
 add_library(sonus::core ALIAS sonus)
 set_target_properties(
   sonus

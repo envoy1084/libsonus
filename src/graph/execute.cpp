@@ -145,7 +145,8 @@ std::expected<RenderInstance, RenderError> RenderInstance::create(const std::sha
             {
                 const auto capacity = plan->format.max_block_size;
                 step.parameters.push_back(
-                    {plan->targets[target].parameter, state->arena.controls().subspan(target * capacity, capacity)});
+                    {plan->targets[target].parameter,
+                     state->arena.controls().subspan(plan->targets[target].buffer * capacity, capacity)});
             }
             step.sources.reserve(op.inputs.size());
             for (const auto &binding : op.inputs)

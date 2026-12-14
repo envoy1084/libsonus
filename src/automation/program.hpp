@@ -43,6 +43,7 @@ struct Target
     RandomKey random{};
     std::vector<Route> routes{};
     bool has_events{};
+    std::size_t buffer{};
 };
 struct ControlState
 {

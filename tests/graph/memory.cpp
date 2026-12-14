@@ -14,6 +14,7 @@
 #include <sonus/graph/compiler.hpp>
 #include <sonus/graph/render_instance.hpp>
 #include <sonus/graph/validation.hpp>
+#include <sonus/modulation/routing.hpp>
 #include <sonus/patch/reader.hpp>
 #include <utility>
 #include <vector>
@@ -82,6 +83,32 @@ void preserves_branches_and_partial_blocks()
     check(std::isnan((*source.channel(0))[0]));
 }
 
+void control_storage_survives_fan_out_and_audio_reads()
+{
+    auto patch = diamond();
+    patch.controls = {{"a", SourceKind::constant, 0.25},
+                      {"b", SourceKind::triangle, 0, 1000},
+                      {"c", SourceKind::sine, 0, 2000},
+                      {"d", SourceKind::triangle, 0, 3000}};
+    patch.routes = {{.id = "ab", .source = "a", .target = "b.rate"},
+                    {.id = "bc", .source = "b", .target = "c.rate"},
+                    {.id = "cd", .source = "c", .target = "d.rate"},
+                    {.id = "left_gain", .source = "a", .target = "left.gain"},
+                    {.id = "right_gain", .source = "d", .target = "right.gain"}};
+    const auto registry = catalog();
+    auto unique = compile_graph(patch, registry, {.block_size = 17, .buffers = BufferMode::unique});
+    auto reused = compile_graph(patch, registry, {.block_size = 17});
+    check(unique.plan && reused.plan);
+    check(reused.plan->memory.control_bytes < unique.plan->memory.control_bytes);
+    check(reused.plan->memory.unique_bytes == unique.report.scratch_bytes);
+    check(render(reused.plan) == render(unique.plan));
+    GraphOptions options{.block_size = 17};
+    options.limits.scratch_bytes = reused.report.scratch_bytes;
+    check(compile_graph(patch, registry, options).plan != nullptr);
+    --options.limits.scratch_bytes;
+    check(compile_graph(patch, registry, options).report.diagnostics.front().issue.code == PatchError::scratch_limit);
+}
+
 void respects_pinned_outputs_and_alignment()
 {
     auto registry = catalog();
@@ -122,6 +149,7 @@ int main()
 try
 {
     preserves_branches_and_partial_blocks();
+    control_storage_survives_fan_out_and_audio_reads();
     respects_pinned_outputs_and_alignment();
 }
 catch (const std::exception &error)

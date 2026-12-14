@@ -153,7 +153,7 @@ std::optional<std::size_t> render_controls(const RenderPlan &plan, ControlBlock 
     {
         const auto &target = plan.targets[slot];
         auto &state = block.states[slot];
-        auto out = block.storage.subspan(slot * stride, block.frames);
+        auto out = block.storage.subspan(target.buffer * stride, block.frames);
         if (fixed_source(target))
         {
             render_source(target, state, block.origin, out, plan.format);
@@ -178,7 +178,7 @@ std::optional<std::size_t> render_controls(const RenderPlan &plan, ControlBlock 
         for (const auto &edge : target.routes)
         {
             const auto &source = plan.targets[edge.source];
-            const auto input = block.storage.subspan(edge.source * stride, block.frames);
+            const auto input = block.storage.subspan(source.buffer * stride, block.frames);
             apply_route(edge, source, input, out);
             if (tracing_block)
             {

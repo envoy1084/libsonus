@@ -1,3 +1,4 @@
+#include "../dsp/gain_range.hpp"
 #include <cmath>
 #include <cstddef>
 #include <memory>
@@ -54,9 +55,8 @@ class Gain final : public Processor
             if (context.parameters.size() != 1 || context.parameters.front().index != 0)
                 return Status::invalid_parameter;
             gain = context.parameters.front().values;
-            for (double value : gain)
-                if (!std::isfinite(value) || value < 0 || value > max_linear_gain)
-                    return Status::invalid_gain;
+            if (!dsp::valid_gains(gain))
+                return Status::invalid_gain;
         }
         for (ChannelCount i = 0; i < context.output.channels(); ++i)
         {

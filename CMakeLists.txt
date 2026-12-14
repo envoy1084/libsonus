@@ -48,6 +48,10 @@ set_target_properties(
              POSITION_INDEPENDENT_CODE ON)
 target_compile_features(sonus PUBLIC cxx_std_23)
 target_compile_definitions(sonus PRIVATE SONUS_VERSION="${PROJECT_VERSION}")
+option(SONUS_SCALAR_ONLY "Disable explicit SIMD kernels" OFF)
+if(SONUS_SCALAR_ONLY)
+  target_compile_definitions(sonus PRIVATE SONUS_SCALAR_ONLY)
+endif()
 target_sources(
   sonus
   PUBLIC FILE_SET

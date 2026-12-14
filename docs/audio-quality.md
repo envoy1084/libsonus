@@ -71,3 +71,9 @@ The tracker alternates execution order. It saves raw JSON and compares p50 and p
 The primitive cases measure fixed and automated gain, sine, clear, copy and two smoothing curves at 32 through 4,096 frames. Google Benchmark chooses the iteration count. Bytes per second counts logical sample reads and writes and one read per gain value. Cache reuse and write allocation affect physical traffic. The gain and sine cases include the public processor checks.
 
 Allocation counters sample one additional compilation or instance creation before teardown. Rendering probes one second separately, including a partial block when needed. Counts cover C++ allocation requests, requested bytes and releases on the calling thread. They exclude allocator overhead and direct C allocations. Keep the heap probes out of distributed libraries.
+
+### SIMD and graph storage
+
+Automated gain checks pairs of doubles with NEON on AArch64 or SSE2 on supported x86 builds. Odd tails and other targets use ordered scalar comparisons. No extra instruction set is enabled. Configure with `-DSONUS_SCALAR_ONLY=ON` to disable explicit SIMD. The compiler may still vectorize ordinary loops. Both paths validate the entire parameter block before writing samples.
+
+The graph planner reuses temporary control planes after their last reader. It reserves node parameters through the audio pass, including parameters that also feed other controls. Use `BufferMode::unique` as the reference when testing reuse. The reported scratch budget includes audio, controls, alignment padding and processor workspace.

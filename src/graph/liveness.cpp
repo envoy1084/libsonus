@@ -61,21 +61,60 @@ void assign(RenderPlan &plan, bool reuse)
     }
 }
 
-bool aligned_total(std::size_t count, const MemoryLayout &memory, std::size_t &total)
+std::size_t assign_controls(RenderPlan &plan, bool reuse)
+{
+    if (!reuse || plan.targets.size() < 3)
+    {
+        for (std::size_t i = 0; i < plan.targets.size(); ++i)
+            plan.targets[i].buffer = i;
+        return plan.targets.size();
+    }
+
+    // Node parameters stay live through the audio pass. Other signals can
+    // return their storage as soon as their final route has read it.
+    std::vector<std::size_t> reads(plan.targets.size());
+    for (const auto &target : plan.targets)
+        for (const auto &edge : target.routes)
+            ++reads[edge.source];
+    std::vector<std::size_t> free;
+    std::size_t count = 0;
+    for (auto slot : plan.control_order)
+    {
+        auto &target = plan.targets[slot];
+        if (free.empty())
+            target.buffer = count++;
+        else
+        {
+            target.buffer = free.back();
+            free.pop_back();
+        }
+        for (const auto &edge : target.routes)
+        {
+            const auto &source = plan.targets[edge.source];
+            if (--reads[edge.source] == 0 && source.slot == SIZE_MAX)
+                free.push_back(source.buffer);
+        }
+        if (!reads[slot] && target.slot == SIZE_MAX)
+            free.push_back(target.buffer);
+    }
+    return count;
+}
+
+bool aligned_total(std::size_t count, const MemoryLayout &memory, std::size_t controls, std::size_t &total)
 {
     constexpr auto max = std::numeric_limits<std::size_t>::max();
     if (count > max / memory.buffer_bytes)
         return false;
     const auto audio = count * memory.buffer_bytes;
-    if (memory.control_bytes > max - audio)
+    if (controls > max - audio)
         return false;
-    const auto pad = (memory.alignment - (audio + memory.control_bytes) % memory.alignment) % memory.alignment;
+    const auto pad = (memory.alignment - (audio + controls) % memory.alignment) % memory.alignment;
     if (audio > max - pad || memory.scratch_bytes > max - (audio + pad))
         return false;
     total = audio + pad + memory.scratch_bytes;
-    if (memory.control_bytes > max - total)
+    if (controls > max - total)
         return false;
-    total += memory.control_bytes;
+    total += controls;
     return true;
 }
 } // namespace
@@ -110,10 +149,11 @@ void layout(Graph &graph, RenderPlan &plan)
         graph.error(PatchError::size_overflow, "/automation", "Control storage overflow", "Reduce block capacity.");
         return;
     }
-    memory.control_bytes = control_size * plan.targets.size();
-    assign(plan, graph.options.buffers == BufferMode::reuse);
-    if (!aligned_total(memory.buffers, memory, memory.total_bytes) ||
-        !aligned_total(memory.values.size(), memory, memory.unique_bytes))
+    const bool reuse = graph.options.buffers == BufferMode::reuse;
+    memory.control_bytes = control_size * assign_controls(plan, reuse);
+    assign(plan, reuse);
+    if (!aligned_total(memory.buffers, memory, memory.control_bytes, memory.total_bytes) ||
+        !aligned_total(memory.values.size(), memory, control_size * plan.targets.size(), memory.unique_bytes))
     {
         graph.error(PatchError::size_overflow, "/nodes", "Aligned storage size overflow",
                     "Reduce block capacity or processor requirements.");

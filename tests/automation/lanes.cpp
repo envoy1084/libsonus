@@ -3,6 +3,7 @@
 #include <cmath>
 #include <cstdio>
 #include <exception>
+#include <limits>
 #include <sonus/automation/lane.hpp>
 #include <sonus/automation/smoothing.hpp>
 #include <sonus/catalog/descriptor.hpp>
@@ -94,7 +95,13 @@ void smoothing_preserves_position_on_retarget()
     check(smoothing_frames(0.01, {48000, 1, 17}) == 480U);
     check(!smoothing_frames(-1, {48000, 1, 17}));
     check(smooth.retarget({1, {Smoothing::linear, 4}}) == Status::ok);
-    check(smooth.next() == 0 && smooth.next() == 0.25);
+    check(smooth.next() == 0);
+    check(smooth.retarget({std::numeric_limits<double>::infinity()}) == Status::invalid_parameter);
+    check(smooth.next() == 0.25);
+    check(smoothing_frames(1, {0, 1, 17}).error() == Status::invalid_sample_rate);
+    check(smoothing_frames(std::numeric_limits<double>::infinity(), {48000, 1, 17}).error() ==
+          Status::invalid_parameter);
+    check(smoothing_frames(100000, {48000, 1, 17}).error() == Status::invalid_parameter);
     check(smooth.retarget({0, {Smoothing::exponential, 2}}) == Status::ok);
     check(smooth.next() == 0.5);
     check(std::abs(smooth.next() - 0.03792909001) < 1e-8);

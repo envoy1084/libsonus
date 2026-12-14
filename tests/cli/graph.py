@@ -94,7 +94,10 @@ def verify_text_inspection() -> None:
     assert (
         "input 0 <- slot 0" in report and "volume1  offset 0  pinned output" in report
     )
-    assert "saved  4096 bytes" in report and "last read at slot 1" in report
+    assert (
+        "unique  20480 bytes, saved  8192 bytes" in report
+        and "last read at slot 1" in report
+    )
     steps = subprocess.check_output(
         [sys.argv[1], "inspect", root / "examples/stepped-gain.sonus.json", "--plan"],
         text=True,

@@ -1,4 +1,5 @@
 #include "check.hpp"
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <cstddef>
@@ -89,6 +90,36 @@ void invalid_gain_updates_do_not_change_the_next_block()
     check(output[0] == 0.5F && output[1] == -1);
 }
 
+void automated_gain_checks_pairs_and_tail_before_writing()
+{
+    auto gain = make_gain();
+    check(gain->prepare({48000, 1, 7}) == Status::ok);
+    std::array<Sample, 7> samples{0.7F, -0.5F, 0.3F, 1.0F, -0.2F, 0.75F, -0.75F};
+    const auto original = samples;
+    alignas(16) std::array<double, 8> storage{0, 0, 4, 1.00000007, 0.125, 0.3, 3.9999999, 1};
+    auto levels = std::span(storage).subspan(1);
+    const ParameterBlock block{0, levels};
+    const std::array input{mono(samples).read()};
+    const ProcessContext context{0, mono(samples), input, {}, std::span(&block, 1)};
+    check(gain->process(context) == Status::ok);
+    for (std::size_t i = 0; i < samples.size(); ++i)
+        check(samples[i] == static_cast<Sample>(original[i] * levels[i]));
+
+    for (auto &level : levels)
+    {
+        const auto saved = level;
+        for (double invalid : {-0.001, std::nextafter(max_linear_gain, 5.0), std::numeric_limits<double>::infinity(),
+                               std::numeric_limits<double>::quiet_NaN()})
+        {
+            samples = original;
+            level = invalid;
+            check(gain->process(context) == Status::invalid_gain);
+            check(std::ranges::all_of(samples, [](Sample value) { return value == 0; }));
+        }
+        level = saved;
+    }
+}
+
 class ScratchProbe final : public Processor
 {
   public:
@@ -130,5 +161,6 @@ int main()
     instances_keep_independent_phase();
     gain_accepts_only_matching_or_separate_storage();
     invalid_gain_updates_do_not_change_the_next_block();
+    automated_gain_checks_pairs_and_tail_before_writing();
     checks_scratch_before_dispatch_and_clears_partial_work();
 }

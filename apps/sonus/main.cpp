@@ -9,7 +9,8 @@
 #include <iostream>
 #include <string_view>
 
-namespace {
+namespace
+{
 using sonus::cli::Exit;
 
 constexpr std::string_view usage = R"(Usage: sonus tone --out FILE [options]
@@ -31,59 +32,72 @@ Usage: sonus validate FILE [--json] [--strict] [--block-size N] [--max-scratch B
 Usage: sonus catalog [describe ID] [--json]
 )";
 
-Exit run(std::span<char *> args) {
-  if (!args.empty() && std::string_view(args.front()) == "inspect")
-    return sonus::cli::graph(args.subspan(1), true);
-  if (!args.empty() && std::string_view(args.front()) == "validate")
-    return sonus::cli::graph(args.subspan(1));
-  if (!args.empty() && std::string_view(args.front()) == "catalog")
-    return sonus::cli::catalog(args.subspan(1));
-  if (!args.empty() && std::string_view(args.front()) == "render") {
-    if (args.size() == 2 && std::string_view(args[1]) == "--help") {
-      std::cout << usage;
-      return Exit::success;
+Exit run(std::span<char *> args)
+{
+    if (!args.empty() && std::string_view(args.front()) == "inspect")
+        return sonus::cli::graph(args.subspan(1), true);
+    if (!args.empty() && std::string_view(args.front()) == "validate")
+        return sonus::cli::graph(args.subspan(1));
+    if (!args.empty() && std::string_view(args.front()) == "catalog")
+        return sonus::cli::catalog(args.subspan(1));
+    if (!args.empty() && std::string_view(args.front()) == "render")
+    {
+        if (args.size() == 2 && std::string_view(args[1]) == "--help")
+        {
+            std::cout << usage;
+            return Exit::success;
+        }
+        std::signal(SIGINT, sonus::cli::cancel_render);
+        std::signal(SIGTERM, sonus::cli::cancel_render);
+        return sonus::cli::render(args.subspan(1));
+    }
+    const bool tone = !args.empty() && std::string_view(args.front()) == "tone";
+    if (tone)
+        args = args.subspan(1);
+    if (args.size() == 1)
+    {
+        const std::string_view flag = args.front();
+        if (flag == "--help")
+        {
+            std::cout << usage;
+            return Exit::success;
+        }
+        if (flag == "--version")
+        {
+            std::cout << "libsonus " << sonus::version() << '\n';
+            return Exit::success;
+        }
+    }
+
+    if (!tone)
+    {
+        std::cerr << usage;
+        return Exit::arguments;
+    }
+    const auto options = sonus::cli::parse_tone(args);
+    if (!options)
+    {
+        std::cerr << "sonus: " << options.error() << "\nTry sonus tone --help\n";
+        return Exit::arguments;
     }
     std::signal(SIGINT, sonus::cli::cancel_render);
     std::signal(SIGTERM, sonus::cli::cancel_render);
-    return sonus::cli::render(args.subspan(1));
-  }
-  const bool tone = !args.empty() && std::string_view(args.front()) == "tone";
-  if (tone)
-    args = args.subspan(1);
-  if (args.size() == 1) {
-    const std::string_view flag = args.front();
-    if (flag == "--help") {
-      std::cout << usage;
-      return Exit::success;
-    }
-    if (flag == "--version") {
-      std::cout << "libsonus " << sonus::version() << '\n';
-      return Exit::success;
-    }
-  }
-
-  if (!tone) {
-    std::cerr << usage;
-    return Exit::arguments;
-  }
-  const auto options = sonus::cli::parse_tone(args);
-  if (!options) {
-    std::cerr << "sonus: " << options.error() << "\nTry sonus tone --help\n";
-    return Exit::arguments;
-  }
-  std::signal(SIGINT, sonus::cli::cancel_render);
-  std::signal(SIGTERM, sonus::cli::cancel_render);
-  return sonus::cli::render_tone(*options);
+    return sonus::cli::render_tone(*options);
 }
 } // namespace
 
-int main(int argc, char **argv) try {
-  if (argc < 2) {
-    std::cerr << usage;
-    return static_cast<int>(Exit::arguments);
-  }
-  return static_cast<int>(run(std::span(argv, static_cast<std::size_t>(argc)).subspan(1)));
-} catch (const std::exception &error) {
-  std::fprintf(stderr, "sonus: %s\n", error.what());
-  return static_cast<int>(Exit::internal);
+int main(int argc, char **argv)
+try
+{
+    if (argc < 2)
+    {
+        std::cerr << usage;
+        return static_cast<int>(Exit::arguments);
+    }
+    return static_cast<int>(run(std::span(argv, static_cast<std::size_t>(argc)).subspan(1)));
+}
+catch (const std::exception &error)
+{
+    std::fprintf(stderr, "sonus: %s\n", error.what());
+    return static_cast<int>(Exit::internal);
 }

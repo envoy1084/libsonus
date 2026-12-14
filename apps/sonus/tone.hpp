@@ -6,11 +6,13 @@
 #include <span>
 #include <string>
 
-namespace sonus::cli {
-struct ToneOptions {
-  RenderSpec render{48'000, 2, 512};
-  SineSettings tone{};
-  OutputOptions output;
+namespace sonus::cli
+{
+struct ToneOptions
+{
+    RenderSpec render{48'000, 2, 512};
+    SineSettings tone{};
+    OutputOptions output;
 };
 
 [[nodiscard]] std::expected<ToneOptions, std::string> parse_tone(std::span<char *> args);

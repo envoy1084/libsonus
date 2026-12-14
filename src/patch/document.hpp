@@ -2,14 +2,21 @@
 #include <nlohmann/json.hpp>
 #include <sonus/patch/reader.hpp>
 
-namespace sonus::patch_detail {
+namespace sonus::patch_detail
+{
 using Json = nlohmann::json;
 void decode_modulation(Patch &patch, const Json &root);
 void encode_modulation(const Patch &patch, Json &root);
-struct Rejection final : std::exception {
-  explicit Rejection(PatchDiagnostic diagnostic) : issue(std::move(diagnostic)) {}
-  PatchDiagnostic issue;
-  const char *what() const noexcept override { return issue.message.c_str(); }
+struct Rejection final : std::exception
+{
+    explicit Rejection(PatchDiagnostic diagnostic) : issue(std::move(diagnostic))
+    {
+    }
+    PatchDiagnostic issue;
+    const char *what() const noexcept override
+    {
+        return issue.message.c_str();
+    }
 };
 inline constexpr std::size_t max_document_bytes = 16'777'216;
 [[nodiscard]] std::string child(std::string parent, std::string_view key);

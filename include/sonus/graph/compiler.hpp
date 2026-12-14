@@ -2,13 +2,14 @@
 #include <memory>
 #include <sonus/graph/validation.hpp>
 
-namespace sonus {
+namespace sonus
+{
 class RenderPlan;
-struct Compilation {
-  GraphReport report;
-  std::shared_ptr<const RenderPlan> plan;
+struct Compilation
+{
+    GraphReport report;
+    std::shared_ptr<const RenderPlan> plan;
 };
 // The immutable plan owns its settings. Neither input is retained.
-[[nodiscard]] Compilation compile_graph(const Patch &patch, const Registry &registry,
-                                        GraphOptions options = {});
+[[nodiscard]] Compilation compile_graph(const Patch &patch, const Registry &registry, GraphOptions options = {});
 } // namespace sonus

@@ -2,46 +2,52 @@
 #include <sonus/patch/patch.hpp>
 #include <sonus/random/stream.hpp>
 #include <span>
-namespace sonus::graph_detail {
-struct Segment {
-  AutomationPoint point;
-  double log_start{}, log_end{};
+namespace sonus::graph_detail
+{
+struct Segment
+{
+    AutomationPoint point;
+    double log_start{}, log_end{};
 };
 using TargetIndex = std::map<std::string, std::size_t>;
-struct Route {
-  ModulationRoute spec;
-  std::size_t source;
-  double log_start{}, log_end{};
-  [[nodiscard]] double map(double normalized) const noexcept;
+struct Route
+{
+    ModulationRoute spec;
+    std::size_t source;
+    double log_start{}, log_end{};
+    [[nodiscard]] double map(double normalized) const noexcept;
 };
-struct Target {
-  std::size_t slot;
-  std::size_t parameter;
-  double initial;
-  std::string name;
-  Range range;
-  std::string lane{};
-  std::vector<Segment> segments{};
-  bool modulatable{true};
-  bool clamp{};
-  SourceKind kind{SourceKind::constant};
-  double phase{};
-  FrameCount period{1};
-  RandomKey random{};
-  std::vector<Route> routes{};
+struct Target
+{
+    std::size_t slot;
+    std::size_t parameter;
+    double initial;
+    std::string name;
+    Range range;
+    std::string lane{};
+    std::vector<Segment> segments{};
+    bool modulatable{true};
+    bool clamp{};
+    SourceKind kind{SourceKind::constant};
+    double phase{};
+    FrameCount period{1};
+    RandomKey random{};
+    std::vector<Route> routes{};
 };
-struct ControlState {
-  std::size_t cursor{};
-  Smoother base;
-  double phase{};
-  [[nodiscard]] double evaluate(FrameIndex frame, const Target &target,
-                                double fallback) noexcept;
+struct ControlState
+{
+    std::size_t cursor{};
+    Smoother base;
+    double phase{};
+    [[nodiscard]] double evaluate(FrameIndex frame, const Target &target, double fallback) noexcept;
 };
 struct Graph;
 } // namespace sonus::graph_detail
-namespace sonus {
+namespace sonus
+{
 class RenderPlan;
-namespace graph_detail {
+namespace graph_detail
+{
 void register_sources(Graph &, RenderPlan &, TargetIndex &);
 void route_controls(Graph &, RenderPlan &, const TargetIndex &);
 void compile_controls(Graph &graph, RenderPlan &plan, std::span<const std::size_t> slots);

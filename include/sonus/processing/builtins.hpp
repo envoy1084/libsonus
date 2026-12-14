@@ -2,13 +2,16 @@
 #include <memory>
 #include <sonus/processing/processor.hpp>
 
-namespace sonus {
-struct SineSettings {
-  double frequency{440};
-  double amplitude{0.1};
+namespace sonus
+{
+struct SineSettings
+{
+    double frequency{440};
+    double amplitude{0.1};
 };
-struct GainSettings {
-  double gain{1};
+struct GainSettings
+{
+    double gain{1};
 };
 inline constexpr ProcessorInfo sine_info{};
 inline constexpr ProcessorInfo gain_info{.has_input = true, .in_place = true};

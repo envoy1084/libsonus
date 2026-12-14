@@ -3,7 +3,8 @@
 #include <cstdint>
 #include <limits>
 
-namespace sonus {
+namespace sonus
+{
 using Sample = float;
 static_assert(sizeof(Sample) == 4 && std::numeric_limits<Sample>::is_iec559);
 

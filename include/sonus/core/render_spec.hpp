@@ -6,15 +6,16 @@
 #include <cstddef>
 #include <expected>
 
-namespace sonus {
-struct RenderSpec {
-  std::uint32_t sample_rate{};
-  ChannelCount channels{};
-  FrameCount max_block_size{};
+namespace sonus
+{
+struct RenderSpec
+{
+    std::uint32_t sample_rate{};
+    ChannelCount channels{};
+    FrameCount max_block_size{};
 
-  // Counts raw samples only. A prepared buffer can add alignment padding.
-  [[nodiscard]] std::expected<std::size_t, Status>
-  sample_bytes(FrameIndex frames) const noexcept;
+    // Counts raw samples only. A prepared buffer can add alignment padding.
+    [[nodiscard]] std::expected<std::size_t, Status> sample_bytes(FrameIndex frames) const noexcept;
 };
 
 inline constexpr std::uint32_t min_sample_rate = 8'000;

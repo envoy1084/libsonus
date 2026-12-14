@@ -375,3 +375,23 @@ with tempfile.TemporaryDirectory() as folder:
     verify_blocks(Path(folder))
     verify_levels(Path(folder))
     verify_failures(Path(folder))
+
+with tempfile.TemporaryDirectory() as folder:
+    wav_path = Path(folder) / "summary.wav"
+    summary = subprocess.check_output(
+        [exe, "render", gain, "--frames", "17", "--out", wav_path],
+        text=True,
+        timeout=10,
+    )
+    assert (
+        "17 frames" in summary
+        and "0 clipped samples" in summary
+        and wav_path.name in summary
+    )
+    existing = subprocess.run(
+        [exe, "render", gain, "--out", wav_path],
+        check=False,
+        capture_output=True,
+        timeout=10,
+    )
+    assert existing.returncode == 4 and existing.stderr and not existing.stdout

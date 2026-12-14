@@ -3,6 +3,7 @@
 #include <cstddef>
 #include <cstdio>
 #include <exception>
+#include <limits>
 #include <memory>
 #include <optional>
 #include <sonus/catalog/registry.hpp>
@@ -78,9 +79,16 @@ void bounds_work_and_recovers_after_cancellation()
     player.play();
     check(player.set_loop(LoopRegion{0, 7}) == Status::ok);
     auto previous = player.position();
+    check(player.process(33).error() == Status::invalid_block_size && player.position() == previous);
     check(player.process(14).error() == Status::wrap_limit && player.position() == previous);
     check(player.process(13).has_value() && player.position().wraps == 1);
     auto interrupted = Transport::create(passage(), {.cancelled = []() noexcept { return true; }}).value();
+    check(interrupted.seek(std::numeric_limits<FrameIndex>::max()) == Status::frame_overflow);
+    interrupted.play();
+    auto start = interrupted.position();
+    check(interrupted.process(1).error() == Status::cancelled);
+    check(interrupted.position() == start && interrupted.process(1).error() == Status::reset_required);
+    interrupted.reset();
     check(interrupted.seek(200) == Status::cancelled);
     check(interrupted.process(1).error() == Status::reset_required);
     interrupted.reset();

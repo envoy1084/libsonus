@@ -4,6 +4,7 @@
 #include <exception>
 #include <memory>
 #include <sonus/graph/validation.hpp>
+#include <sonus/patch/patch.hpp>
 #include <sonus/patch/reader.hpp>
 #include <sonus/processing/processor.hpp>
 #include <span>
@@ -50,6 +51,35 @@ void validates_connections_before_construction()
     patch.nodes[1].type = mono.id;
     rejected(validate_graph(patch, registry), PatchError::incompatible_channels, "/connections/0/to");
 }
+void validates_programmatic_edits_before_scheduling()
+{
+    const auto registry = catalog();
+    auto patch = diamond();
+    rejected(validate_graph(patch, registry, {.block_size = 0}), PatchError::invalid_field, "");
+    rejected(validate_graph(patch, registry, {.limits = {.nodes = 3}}), PatchError::limit, "/nodes");
+    rejected(validate_graph(patch, registry, {.limits = {.connections = 3}}), PatchError::limit, "/connections");
+    patch.version = 1;
+    rejected(validate_graph(patch, registry), PatchError::unsupported_version, "/version");
+
+    patch = diamond();
+    patch.nodes.front().id.value = "bad name";
+    rejected(validate_graph(patch, registry), PatchError::invalid_field, "/nodes/0/id");
+    patch = diamond();
+    patch.nodes.front().type = "test.missing";
+    rejected(validate_graph(patch, registry), PatchError::unknown_processor, "/nodes/0/type");
+    patch = diamond();
+    patch.nodes.front().version = 1;
+    rejected(validate_graph(patch, registry), PatchError::unsupported_revision, "/nodes/0/version");
+    patch = diamond();
+    patch.nodes.front().parameters["frequency"] = 24'000;
+    rejected(validate_graph(patch, registry), PatchError::invalid_parameter, "/nodes/0/parameters");
+    patch = diamond();
+    patch.nodes.front().parameters["loudness"] = 1;
+    rejected(validate_graph(patch, registry), PatchError::unknown_parameter, "/nodes/0/parameters");
+    patch = diamond();
+    patch.output.port = "in";
+    rejected(validate_graph(patch, registry), PatchError::invalid_endpoint, "/output");
+}
 void respects_budgets_and_side_effects()
 {
     auto registry = catalog();
@@ -75,6 +105,7 @@ int main()
 try
 {
     validates_connections_before_construction();
+    validates_programmatic_edits_before_scheduling();
     respects_budgets_and_side_effects();
 }
 catch (const std::exception &error)

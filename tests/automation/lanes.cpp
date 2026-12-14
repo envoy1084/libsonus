@@ -10,6 +10,8 @@
 #include <sonus/core/status.hpp>
 #include <sonus/graph/compiler.hpp>
 #include <sonus/graph/render_instance.hpp>
+#include <sonus/graph/validation.hpp>
+#include <sonus/modulation/routing.hpp>
 #include <sonus/patch/patch.hpp>
 #include <sonus/patch/reader.hpp>
 #include <sonus/patch/writer.hpp>
@@ -59,6 +61,32 @@ void lanes_hold_and_override_events()
     p.automation.back().id = "conflict";
     check(!compile_graph(p, catalog).plan);
 }
+void enforces_lane_budgets_and_ownership()
+{
+    const auto catalog = builtin_catalog();
+    auto patch = example();
+    auto reject = [&](const GraphOptions &options, PatchError code) {
+        auto result = compile_graph(patch, catalog, options);
+        check(!result.plan && !result.report.diagnostics.empty() &&
+              result.report.diagnostics.front().issue.code == code);
+    };
+    reject({.limits = {.lanes = 0}}, PatchError::limit);
+    reject({.limits = {.points = 2}}, PatchError::limit);
+    patch.controls.push_back({"notes", SourceKind::sample_hold});
+    reject({.limits = {.sources = 0}}, PatchError::limit);
+    patch.automation[0].node = "notes";
+    patch.automation[0].parameter = "value";
+    reject({}, PatchError::unsupported_update);
+    patch = example();
+    patch.automation[0].parameter = "missing";
+    reject({}, PatchError::unsupported_update);
+    patch = example();
+    patch.automation.push_back(patch.automation.front());
+    reject({}, PatchError::invalid_field);
+    patch = example();
+    patch.controls.push_back({"fade", SourceKind::constant});
+    reject({}, PatchError::invalid_field);
+}
 void smoothing_preserves_position_on_retarget()
 {
     Smoother smooth;
@@ -84,6 +112,7 @@ int main()
 try
 {
     lanes_hold_and_override_events();
+    enforces_lane_budgets_and_ownership();
     smoothing_preserves_position_on_retarget();
 }
 catch (const std::exception &error)

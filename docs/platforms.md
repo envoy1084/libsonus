@@ -66,7 +66,7 @@ Install the pinned tools above and Node.js for the seed check. Run these command
 
 Use `-j 4` to set build and test parallelism. The native test presets store JUnit reports in each build directory when invoked through the driver. The optional cached preset requires ccache on PATH. Machine-specific SDK settings belong in CMakeUserPresets.json.
 
-The linter also checks direct includes, identifier naming, missing overrides and unnecessary copies. Include what each file uses. Keep third-party headers unchanged. Coverage excludes package builds and reports on source, public headers and the CLI. The coverage preset emits unused inline definitions to keep profile hashes consistent across executables. The check rejects LLVM export diagnostics, empty totals, line coverage below 86% or branch coverage below 75%. These floors use the Apple Clang 21 baseline. Inspect build/coverage/summary.json and the HTML report before changing them.
+The linter also checks direct includes, identifier naming, missing overrides and unnecessary copies. Include what each file uses. Keep third-party headers unchanged. Coverage excludes package builds and reports on source, public headers and the CLI. The coverage preset emits unused inline definitions to keep profile hashes consistent across executables. The check rejects LLVM export diagnostics, empty totals, line coverage below 93% or branch coverage below 82%. These floors use the Apple Clang 21 baseline. Inspect build/coverage/summary.json and the HTML report before changing them.
 
 ## Hosted checks
 

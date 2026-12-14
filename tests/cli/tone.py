@@ -131,3 +131,16 @@ def verify_failures(root: Path) -> None:
 with tempfile.TemporaryDirectory() as directory:
     verify_tone(Path(directory))
     verify_failures(Path(directory))
+
+for arguments in (["--help"], ["tone", "--help"], ["render", "--help"]):
+    help_text = subprocess.check_output([EXE, *arguments], text=True, timeout=10)
+    assert "sonus render" in help_text and "--out" in help_text
+assert (
+    subprocess.check_output([EXE, "--version"], text=True, timeout=10).strip()
+    == "libsonus 0.0.1"
+)
+for arguments in ([], ["unknown"]):
+    failure = subprocess.run(
+        [EXE, *arguments], check=False, capture_output=True, timeout=10
+    )
+    assert failure.returncode == 2 and not failure.stdout and b"Usage" in failure.stderr

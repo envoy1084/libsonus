@@ -9,7 +9,7 @@ from pathlib import Path
 
 def verify_coverage(report: bytes) -> None:
     totals = json.loads(report)["data"][0]["totals"]
-    for metric, minimum in (("lines", 86), ("branches", 75)):
+    for metric, minimum in (("lines", 93), ("branches", 82)):
         counts = totals[metric]
         if counts["count"] <= 0 or 100 * counts["covered"] < minimum * counts["count"]:
             raise ValueError(

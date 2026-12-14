@@ -50,6 +50,12 @@ void saves_only_valid_replacements(const Registry &catalog, Patch patch)
     check(fs::create_directory(dir));
     const auto file = dir / "test.sonus.json";
     check(save_patch(file, patch, catalog).has_value());
+    auto revised = patch;
+    revised.seed = 42;
+    check(save_patch(file, revised, catalog, {.nodes = 1}).error().code == PatchError::limit);
+    revised.nodes.front().label = "\xff";
+    check(save_patch(file, revised, catalog).error().code == PatchError::syntax);
+    check(load_patch(file, catalog).value() == patch);
     patch.seed = 13;
     check(save_patch(file, patch, catalog).has_value());
     auto invalid = patch;

@@ -28,6 +28,18 @@ void rejects(NodeDescriptor node, std::string_view path)
 void invalid_metadata_has_a_field_path(const NodeDescriptor &original)
 {
     auto node = original;
+    node.version = 1;
+    rejects(node, "version");
+    node = original;
+    node.label.clear();
+    rejects(node, "label");
+    node = original;
+    node.description.clear();
+    rejects(node, "description");
+    node = original;
+    node.ports.front().label.clear();
+    rejects(node, "ports[0].label");
+    node = original;
     node.ports.push_back(node.ports.front());
     rejects(node, "ports[1].id");
     node = original;
@@ -35,6 +47,21 @@ void invalid_metadata_has_a_field_path(const NodeDescriptor &original)
     rejects(node, "parameters[2].id");
     node = original;
     auto &frequency = node.parameters.front();
+    frequency.label.clear();
+    rejects(node, "parameters[0].label");
+    frequency = original.parameters.front();
+    frequency.description.clear();
+    rejects(node, "parameters[0].description");
+    frequency = original.parameters.front();
+    frequency.range.minimum = -std::numeric_limits<double>::infinity();
+    rejects(node, "parameters[0].range.minimum");
+    frequency = original.parameters.front();
+    frequency.editor.maximum = frequency.default_value - 1;
+    rejects(node, "parameters[0].editor");
+    frequency = original.parameters.front();
+    frequency.choices = {"off", "on"};
+    rejects(node, "parameters[0].choices");
+    frequency = original.parameters.front();
     frequency.range.maximum = std::numeric_limits<double>::quiet_NaN();
     rejects(node, "parameters[0].range.maximum");
     frequency = original.parameters.front();
@@ -54,7 +81,12 @@ void invalid_metadata_has_a_field_path(const NodeDescriptor &original)
     frequency.scale = Scale::linear;
     frequency.unit = Unit::unitless;
     rejects(node, "parameters[0].choices");
+    frequency.choices = {"off", "low", "low"};
+    rejects(node, "parameters[0].choices");
     frequency.choices = {"off", "low", "high"};
+    frequency.smoothing = Smoothing::linear;
+    rejects(node, "parameters[0].smoothing");
+    frequency.smoothing = Smoothing::none;
     check(frequency.denormalize(0.8) == 2 && !frequency.accepts(0.5));
     node.validate_settings = nullptr;
     check(Registry{}.add(node).has_value());

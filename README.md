@@ -19,3 +19,18 @@ The test installs into the build tree and builds a separate consumer. See [its C
 The planned renderer accepts a versioned sound program. A person, editor or optional AI tool can edit that program. Audio playback should work offline without inference. The local research workspace is excluded from Git. Its entry point is `research/README.md` on the planning machine.
 
 The public target requests C++23. Check each new standard library facility against the supported compiler and runtime matrix. C++26 builds are optional compatibility probes.
+
+## Use an installed package
+
+```sh
+cmake --install build --config Release --prefix "$PWD/build/stage"
+```
+
+Set `CMAKE_PREFIX_PATH` to that prefix when configuring your application.
+
+```cmake
+find_package(sonus 0.1 CONFIG REQUIRED)
+target_link_libraries(my_app PRIVATE sonus::core)
+```
+
+See [build profiles](docs/platforms.md) for presets, sanitizers and version compatibility. See [dependency boundaries](docs/dependencies.md) for the offline build.

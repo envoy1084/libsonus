@@ -4,7 +4,7 @@ project(
   VERSION 0.1.0
   LANGUAGES CXX)
 
-include(GNUInstallDirs)
+include(cmake/Development.cmake)
 
 add_library(sonus STATIC src/version.cpp)
 add_library(sonus::core ALIAS sonus)
@@ -18,25 +18,12 @@ target_compile_definitions(sonus PRIVATE SONUS_VERSION="${PROJECT_VERSION}")
 target_sources(sonus PUBLIC FILE_SET HEADERS BASE_DIRS include FILES
                             include/sonus/version.hpp)
 
-install(
-  TARGETS sonus
-  EXPORT sonusTargets
-  FILE_SET HEADERS)
-install(
-  EXPORT sonusTargets
-  FILE sonusConfig.cmake
-  NAMESPACE sonus::
-  DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/sonus)
+sonus_development_options(sonus)
+include(cmake/Install.cmake)
 
 if(PROJECT_IS_TOP_LEVEL)
   include(CTest)
   if(BUILD_TESTING)
-    add_test(
-      NAME installed_consumer
-      COMMAND
-        "${CMAKE_COMMAND}" "-Dconfig=$<CONFIG>"
-        "-Dgenerator=${CMAKE_GENERATOR}" "-Dcompiler=${CMAKE_CXX_COMPILER}"
-        "-Dsource=${CMAKE_CURRENT_SOURCE_DIR}" "-Dversion=${PROJECT_VERSION}"
-        -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/install.cmake")
+    add_subdirectory(tests)
   endif()
 endif()

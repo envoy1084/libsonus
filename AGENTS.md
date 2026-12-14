@@ -7,3 +7,7 @@ Each numbered plan describes one implementation phase. Keep the same ID and slug
 Keep public C++ headers in include/sonus. Keep private implementation in src. Host and language integrations must stay optional. Protect existing consumer behavior. Document changes and run the full build and CTest sequence in README.md before each commit. For audio changes, record the fixture, seed, sample rate, block schedule, expected result and observed result. Record listening evidence separately from numerical tests.
 
 Commit self-contained changes locally using Conventional Commits. Do not push, publish or deploy without instruction.
+
+Use PascalCase for C++ types, snake_case for functions, fields, enum values and filenames, and a trailing underscore for private members. Group headers, sources and tests by domain. Keep public headers self-contained. Use RAII for ownership and explicit borrowing for views. Document lifetimes, edge conditions and numerical units. Keep allocation and deallocation out of processing. Mark fallible results nodiscard and use noexcept only for operations that uphold it.
+
+Run clang-format, clang-tidy, cmake-format and cmake-lint on changed files. Check debug, release and sanitizer profiles when supported. Keep developer diagnostics private to Sonus targets.

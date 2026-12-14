@@ -1,0 +1,24 @@
+# Build profiles
+
+Use CMake 3.23 or newer with a C++23 compiler and matching standard library. The default static library runs offline. Set `BUILD_TESTING=OFF` for a library-only build. Embedded projects skip the standalone test suite.
+
+| Target | Toolchain | Evidence |
+| --- | --- | --- |
+| macOS arm64 | Apple Clang 21, libc++, CMake 4.5.1 | Local debug, release, ASan and UBSan |
+| macOS x86-64 | Apple Clang | Untested |
+| Linux arm64 and x86-64 | GCC or Clang | Untested |
+| Windows x86-64 | MSVC | Untested |
+
+CMake must recognize C++23 for the compiler. C++26 is an optional local probe. No deployment minimum for older operating systems has been qualified.
+
+For a Ninja build, choose `debug`, `release` or `sanitize` in all three commands.
+
+```sh
+cmake --preset debug
+cmake --build --preset debug
+ctest --preset debug --output-on-failure
+```
+
+The sanitizer preset enables AddressSanitizer and UndefinedBehaviorSanitizer. Configuration rejects unsupported compiler families. Use GCC or Clang with Unix-style flags and installed sanitizer runtimes. Executables linking an instrumented static archive need the same sanitizer link flags. Use a regular release build for distribution.
+
+The installed target supports version requests within the same major and minor series, up to the installed patch. Use relative GNUInstallDirs destinations to keep installations movable.

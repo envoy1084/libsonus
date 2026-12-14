@@ -60,6 +60,7 @@ Install the pinned tools above and Node.js for the seed check. Run these command
 | `python3 tools/check.py quality` | Debug build and compilation database, CMake lint, Ruff, strict mypy, formatting and clang-tidy. |
 | `python3 tools/check.py full` | Debug, Release and ASan/UBSan, including consumers and quality checks. Use a GCC or Clang toolchain with Unix-style flags. |
 | `python3 tools/check.py coverage` | Native Clang build with LLVM profiles. Open build/coverage/html/index.html. Use matching llvm-profdata and llvm-cov on PATH or the active Apple toolchain. |
+| `python3 tools/check.py package` | [Rehearse unsigned local packages](distribution.md) from a clean commit. |
 | `python3 tools/check.py docs` | With Doxygen installed, generate build/debug/api/html/index.html from public headers. |
 
 Use `-j 4` to set build and test parallelism. The native test presets store JUnit reports in each build directory when invoked through the driver. The optional cached preset requires ccache on PATH. Machine-specific SDK settings belong in CMakeUserPresets.json.

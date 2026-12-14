@@ -5,7 +5,7 @@ This repository is unreleased. The owner has not chosen the project license. Kee
 Use a clean commit, Git, Python 3.12, CMake, CPack, Ninja and the native C++23 compiler. On Windows use a developer shell configured for the target architecture.
 
 ~~~sh
-python3 tools/release/rehearse.py -j 4
+python3 tools/check.py package -j 4
 ~~~
 
 Use the printed candidate path under build/rehearsals. Only a completed run writes SHA256SUMS. Each run creates a new directory and leaves the two build trees available for investigation. Verify the candidate in its directory with `shasum -a 256 -c SHA256SUMS` on macOS or `sha256sum -c SHA256SUMS` on Linux.

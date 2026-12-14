@@ -3,6 +3,7 @@
 import argparse
 import os
 import subprocess
+import sys
 from pathlib import Path
 
 from ci.coverage_report import coverage
@@ -49,7 +50,7 @@ def quality() -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "mode", choices=("quick", "full", "quality", "coverage", "docs")
+        "mode", choices=("quick", "full", "quality", "coverage", "docs", "package")
     )
     parser.add_argument("-j", "--jobs", type=int, default=4)
     parser.add_argument("-R", "--regex", help="Select tests in quick mode")
@@ -57,6 +58,9 @@ def main() -> None:
     if args.jobs < 1 or (args.regex and args.mode != "quick"):
         parser.error("Use a positive job count and limit -R to quick mode")
     os.chdir(ROOT)
+    if args.mode == "package":
+        run(sys.executable, "tools/release/rehearse.py", "-j", str(args.jobs))
+        return
     if args.mode == "coverage":
         build("coverage", args.jobs)
         coverage(ROOT / "build/coverage", args.jobs)

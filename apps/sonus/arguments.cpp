@@ -1,8 +1,12 @@
 #include "tone.hpp"
 
 #include <charconv>
+#include <expected>
 #include <set>
+#include <span>
+#include <string>
 #include <string_view>
+#include <system_error>
 
 namespace sonus::cli
 {

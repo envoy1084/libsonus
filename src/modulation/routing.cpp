@@ -1,7 +1,21 @@
+#include "../automation/program.hpp"
 #include "../catalog/identifier.hpp"
 #include "../graph/render_plan.hpp"
+#include "../graph/resolve.hpp"
+#include <algorithm>
+#include <array>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
 #include <set>
+#include <sonus/catalog/descriptor.hpp>
+#include <sonus/graph/validation.hpp>
+#include <sonus/modulation/routing.hpp>
+#include <sonus/patch/reader.hpp>
+#include <string>
+#include <tuple>
+#include <utility>
+#include <vector>
 namespace sonus::graph_detail
 {
 void register_sources(Graph &graph, RenderPlan &plan, TargetIndex &targets)

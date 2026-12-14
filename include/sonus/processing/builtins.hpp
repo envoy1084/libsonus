@@ -1,5 +1,7 @@
 #pragma once
 #include <memory>
+#include <sonus/core/render_spec.hpp>
+#include <sonus/core/status.hpp>
 #include <sonus/processing/processor.hpp>
 
 namespace sonus

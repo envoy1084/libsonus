@@ -1,7 +1,18 @@
 #include "reference_tone.hpp"
+#include <sonus/audio/audio_block.hpp>
+#include <sonus/core/render_spec.hpp>
+#include <sonus/core/status.hpp>
+#include <sonus/core/types.hpp>
+#include <sonus/processing/builtins.hpp>
+#include <sonus/processing/processor.hpp>
 
+#include <algorithm>
+#include <array>
 #include <cmath>
+#include <cstddef>
+#include <expected>
 #include <numbers>
+#include <span>
 
 namespace sonus
 {

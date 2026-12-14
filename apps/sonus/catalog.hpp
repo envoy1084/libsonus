@@ -1,7 +1,9 @@
 #pragma once
 #include "exit.hpp"
+#include <sonus/catalog/descriptor.hpp>
 #include <sonus/catalog/registry.hpp>
 #include <span>
+#include <string>
 
 namespace sonus::cli
 {

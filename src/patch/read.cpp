@@ -1,6 +1,15 @@
 #include "document.hpp"
+#include <algorithm>
 #include <array>
+#include <cstddef>
+#include <expected>
+#include <filesystem>
 #include <fstream>
+#include <ios>
+#include <sonus/catalog/registry.hpp>
+#include <sonus/patch/patch.hpp>
+#include <sonus/patch/reader.hpp>
+#include <string_view>
 
 namespace sonus
 {

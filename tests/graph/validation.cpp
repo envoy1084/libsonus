@@ -1,4 +1,13 @@
+#include "check.hpp"
 #include "fixture.hpp"
+#include <cstdio>
+#include <exception>
+#include <memory>
+#include <sonus/graph/validation.hpp>
+#include <sonus/patch/reader.hpp>
+#include <sonus/processing/processor.hpp>
+#include <span>
+#include <string_view>
 namespace
 {
 using namespace fixture;

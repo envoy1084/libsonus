@@ -1,6 +1,12 @@
 #pragma once
+#include "../automation/program.hpp"
 #include "../graph/render_plan.hpp"
+#include <cstddef>
+#include <optional>
+#include <sonus/core/types.hpp>
 #include <sonus/graph/render_instance.hpp>
+#include <span>
+#include <vector>
 
 namespace sonus::graph_detail
 {

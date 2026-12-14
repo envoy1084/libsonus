@@ -1,5 +1,14 @@
 #include "tone.hpp"
+#include "exit.hpp"
+#include "offline.hpp"
 #include <iostream>
+#include <optional>
+#include <sonus/catalog/registry.hpp>
+#include <sonus/core/status.hpp>
+#include <sonus/graph/compiler.hpp>
+#include <sonus/patch/patch.hpp>
+#include <sonus/processing/builtins.hpp>
+#include <string_view>
 
 namespace sonus::cli
 {

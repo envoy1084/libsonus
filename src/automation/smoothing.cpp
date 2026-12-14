@@ -1,5 +1,11 @@
 #include <cmath>
+#include <cstdint>
+#include <expected>
 #include <sonus/automation/smoothing.hpp>
+#include <sonus/catalog/descriptor.hpp>
+#include <sonus/core/render_spec.hpp>
+#include <sonus/core/status.hpp>
+#include <sonus/core/types.hpp>
 
 namespace sonus
 {

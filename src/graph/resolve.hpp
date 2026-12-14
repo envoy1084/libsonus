@@ -1,5 +1,12 @@
 #pragma once
+#include <cstddef>
+#include <sonus/catalog/descriptor.hpp>
+#include <sonus/catalog/registry.hpp>
 #include <sonus/graph/validation.hpp>
+#include <sonus/patch/patch.hpp>
+#include <sonus/patch/reader.hpp>
+#include <string>
+#include <vector>
 
 namespace sonus::graph_detail
 {

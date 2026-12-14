@@ -1,6 +1,9 @@
 #pragma once
+#include <memory>
 #include <nlohmann/json.hpp>
+#include <optional>
 #include <sonus/graph/compiler.hpp>
+#include <sonus/graph/validation.hpp>
 namespace sonus::cli
 {
 [[nodiscard]] std::optional<nlohmann::json> describe_controls(const std::shared_ptr<const RenderPlan> &plan);

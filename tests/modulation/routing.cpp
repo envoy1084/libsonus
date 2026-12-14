@@ -1,7 +1,19 @@
 #include "check.hpp"
+#include <algorithm>
 #include <cmath>
+#include <cstdio>
+#include <exception>
+#include <sonus/catalog/registry.hpp>
+#include <sonus/graph/compiler.hpp>
 #include <sonus/graph/render_instance.hpp>
+#include <sonus/graph/validation.hpp>
+#include <sonus/modulation/routing.hpp>
+#include <sonus/patch/reader.hpp>
 #include <sonus/patch/writer.hpp>
+#include <stdexcept>
+#include <string_view>
+#include <utility>
+#include <vector>
 
 namespace
 {

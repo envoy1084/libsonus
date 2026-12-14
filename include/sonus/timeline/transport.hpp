@@ -1,5 +1,15 @@
 #pragma once
+#include <cstddef>
+#include <cstdint>
+#include <expected>
+#include <memory>
+#include <optional>
+#include <sonus/audio/audio_block.hpp>
 #include <sonus/audio/prepared_buffer.hpp>
+#include <sonus/core/render_spec.hpp>
+#include <sonus/core/status.hpp>
+#include <sonus/core/types.hpp>
+#include <sonus/graph/compiler.hpp>
 #include <sonus/graph/render_instance.hpp>
 
 namespace sonus
@@ -34,7 +44,7 @@ struct TransportOptions
 class Transport
 {
   public:
-    [[nodiscard]] static std::expected<Transport, RenderError> create(std::shared_ptr<const RenderPlan> plan,
+    [[nodiscard]] static std::expected<Transport, RenderError> create(const std::shared_ptr<const RenderPlan> &plan,
                                                                       TransportOptions options = {}) noexcept;
     [[nodiscard]] Playback playback() const noexcept
     {

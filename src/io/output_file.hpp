@@ -2,6 +2,8 @@
 
 #include <filesystem>
 #include <fstream>
+#include <ostream>
+#include <system_error>
 
 namespace sonus::io
 {

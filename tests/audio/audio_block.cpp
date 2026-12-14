@@ -1,9 +1,15 @@
+#include <algorithm>
+#include <array>
+#include <expected>
 #include <sonus/audio/audio_block.hpp>
 
 #include "check.hpp"
+#include <sonus/core/status.hpp>
+#include <sonus/core/types.hpp>
 
 #include <limits>
 #include <numeric>
+#include <span>
 
 namespace
 {

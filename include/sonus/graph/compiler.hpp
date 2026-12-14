@@ -1,6 +1,8 @@
 #pragma once
 #include <memory>
+#include <sonus/catalog/registry.hpp>
 #include <sonus/graph/validation.hpp>
+#include <sonus/patch/patch.hpp>
 
 namespace sonus
 {

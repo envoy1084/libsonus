@@ -1,7 +1,16 @@
 #pragma once
+#include <cstddef>
+#include <map>
+#include <sonus/automation/lane.hpp>
+#include <sonus/automation/smoothing.hpp>
+#include <sonus/catalog/descriptor.hpp>
+#include <sonus/core/types.hpp>
+#include <sonus/modulation/routing.hpp>
 #include <sonus/patch/patch.hpp>
 #include <sonus/random/stream.hpp>
 #include <span>
+#include <string>
+#include <vector>
 namespace sonus::graph_detail
 {
 struct Segment

@@ -1,7 +1,19 @@
 #include "../catalog/identifier.hpp"
 #include "../graph/render_plan.hpp"
+#include "../graph/resolve.hpp"
+#include "program.hpp"
+#include <algorithm>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <optional>
 #include <set>
+#include <sonus/automation/lane.hpp>
+#include <sonus/catalog/descriptor.hpp>
+#include <sonus/modulation/routing.hpp>
+#include <sonus/patch/reader.hpp>
+#include <span>
+#include <string>
 
 namespace sonus::graph_detail
 {

@@ -1,5 +1,12 @@
 #include <cmath>
+#include <cstddef>
+#include <memory>
+#include <sonus/core/render_spec.hpp>
+#include <sonus/core/status.hpp>
+#include <sonus/core/types.hpp>
 #include <sonus/processing/builtins.hpp>
+#include <sonus/processing/processor.hpp>
+#include <span>
 
 namespace sonus
 {

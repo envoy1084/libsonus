@@ -1,5 +1,10 @@
 #include "../dsp/oscillators/reference_tone.hpp"
+#include <memory>
+#include <optional>
+#include <sonus/core/render_spec.hpp>
+#include <sonus/core/status.hpp>
 #include <sonus/processing/builtins.hpp>
+#include <sonus/processing/processor.hpp>
 
 namespace sonus
 {

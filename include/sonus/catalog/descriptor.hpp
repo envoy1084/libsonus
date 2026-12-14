@@ -1,6 +1,11 @@
 #pragma once
+#include <cstddef>
+#include <cstdint>
 #include <memory>
 #include <optional>
+#include <sonus/core/render_spec.hpp>
+#include <sonus/core/status.hpp>
+#include <sonus/core/types.hpp>
 #include <sonus/processing/processor.hpp>
 #include <span>
 #include <string>

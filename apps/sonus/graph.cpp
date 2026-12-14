@@ -1,11 +1,21 @@
 #include "graph.hpp"
+#include "exit.hpp"
 #include "inspect.hpp"
+#include "offline.hpp"
 #include <charconv>
 #include <cmath>
 #include <iostream>
 #include <nlohmann/json.hpp>
 #include <set>
+#include <sonus/catalog/registry.hpp>
+#include <sonus/graph/compiler.hpp>
 #include <sonus/graph/validation.hpp>
+#include <sonus/patch/reader.hpp>
+#include <span>
+#include <string>
+#include <string_view>
+#include <system_error>
+#include <utility>
 
 namespace sonus::cli
 {

@@ -1,7 +1,22 @@
+#include "check.hpp"
 #include "fixture.hpp"
 #include "graph/arena.hpp"
+#include "graph/render_plan.hpp"
+#include <algorithm>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <cstdio>
+#include <exception>
+#include <limits>
+#include <memory>
+#include <sonus/core/types.hpp>
+#include <sonus/graph/compiler.hpp>
 #include <sonus/graph/render_instance.hpp>
+#include <sonus/graph/validation.hpp>
+#include <sonus/patch/reader.hpp>
+#include <utility>
+#include <vector>
 
 namespace
 {

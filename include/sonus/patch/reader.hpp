@@ -1,8 +1,10 @@
 #pragma once
+#include <cstddef>
 #include <expected>
 #include <filesystem>
 #include <sonus/catalog/registry.hpp>
 #include <sonus/patch/patch.hpp>
+#include <string>
 #include <string_view>
 
 namespace sonus

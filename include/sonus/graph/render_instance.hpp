@@ -1,6 +1,16 @@
 #pragma once
 
+#include <cstddef>
+#include <expected>
+#include <memory>
+#include <optional>
+#include <sonus/audio/audio_block.hpp>
+#include <sonus/core/render_spec.hpp>
+#include <sonus/core/status.hpp>
+#include <sonus/core/types.hpp>
 #include <sonus/graph/compiler.hpp>
+#include <span>
+#include <string_view>
 
 namespace sonus
 {

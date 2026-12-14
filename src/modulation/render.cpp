@@ -1,6 +1,14 @@
 #include "render.hpp"
+#include "../automation/program.hpp"
+#include "../graph/render_plan.hpp"
+#include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <numbers>
+#include <optional>
+#include <sonus/core/render_spec.hpp>
+#include <sonus/core/types.hpp>
+#include <sonus/modulation/routing.hpp>
 
 namespace sonus::graph_detail
 {

@@ -1,7 +1,20 @@
 #include "../io/output_file.hpp"
 #include "document.hpp"
 #include <cmath>
+#include <cstddef>
+#include <expected>
+#include <filesystem>
+#include <ios>
+#include <sonus/automation/lane.hpp>
+#include <sonus/automation/smoothing.hpp>
+#include <sonus/catalog/descriptor.hpp>
+#include <sonus/catalog/registry.hpp>
+#include <sonus/patch/patch.hpp>
+#include <sonus/patch/reader.hpp>
 #include <sonus/patch/writer.hpp>
+#include <string>
+#include <system_error>
+#include <utility>
 
 namespace sonus
 {

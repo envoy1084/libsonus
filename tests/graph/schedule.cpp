@@ -1,6 +1,17 @@
+#include "check.hpp"
 #include "fixture.hpp"
 #include "graph/render_plan.hpp"
 #include <algorithm>
+#include <array>
+#include <cstddef>
+#include <cstdio>
+#include <exception>
+#include <sonus/catalog/registry.hpp>
+#include <sonus/graph/compiler.hpp>
+#include <sonus/patch/reader.hpp>
+#include <string>
+#include <string_view>
+#include <vector>
 
 namespace
 {

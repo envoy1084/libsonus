@@ -1,6 +1,22 @@
+#include "../automation/program.hpp"
 #include "../modulation/render.hpp"
 #include "arena.hpp"
+#include "render_plan.hpp"
+#include <algorithm>
+#include <cstddef>
+#include <expected>
+#include <memory>
+#include <new>
+#include <optional>
+#include <sonus/audio/audio_block.hpp>
+#include <sonus/core/render_spec.hpp>
+#include <sonus/core/status.hpp>
+#include <sonus/core/types.hpp>
 #include <sonus/graph/render_instance.hpp>
+#include <sonus/processing/processor.hpp>
+#include <span>
+#include <utility>
+#include <vector>
 
 namespace sonus
 {

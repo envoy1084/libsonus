@@ -1,5 +1,8 @@
 #include "program.hpp"
+#include <algorithm>
 #include <cmath>
+#include <sonus/automation/lane.hpp>
+#include <sonus/core/types.hpp>
 namespace sonus::graph_detail
 {
 double ControlState::evaluate(FrameIndex frame, const Target &target, double fallback) noexcept

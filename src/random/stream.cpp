@@ -1,4 +1,8 @@
+#include <array>
+#include <cstdint>
+#include <expected>
 #include <sonus/random/stream.hpp>
+#include <string_view>
 
 namespace sonus
 {

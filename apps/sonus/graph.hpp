@@ -1,5 +1,8 @@
 #pragma once
+#include "exit.hpp"
 #include "offline.hpp"
+#include <sonus/graph/validation.hpp>
+#include <span>
 namespace sonus::cli
 {
 struct GraphRequest

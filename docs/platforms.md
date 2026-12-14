@@ -40,7 +40,7 @@ cmake --build --preset debug --target format-check
 cmake --build --preset debug --target lint
 ```
 
-Use `cmake --build --preset debug --target format` to rewrite project C++ files. The other targets only check. Use clang-format's built-in Microsoft preset unchanged. It uses four spaces, a 120-column limit and separate lines for opening braces. The repository's .editorconfig matches the indentation width. The pinned formatter decides the final layout. Clang-Tidy checks the analyzer and bugprone groups with warnings as errors. Lint needs a compilation database. Targets appear only in standalone builds with the corresponding tools. Vendored headers stay untouched.
+Use `cmake --build --preset debug --target format` to rewrite project C++ files. The other targets only check. Use clang-format's built-in Microsoft preset unchanged. It uses four spaces, a 120-column limit and separate lines for opening braces. The repository's .editorconfig matches the indentation width. The pinned formatter decides the final layout. Clang-tidy treats the configured diagnostics as errors. Lint needs a compilation database. Targets appear only in standalone builds with the corresponding tools. Vendored headers stay untouched.
 
 ## Consumer checks
 
@@ -49,3 +49,19 @@ Standalone builds install the SDK by default. Embedded builds leave the host ins
 Use `-DSONUS_REQUIRE_TESTS=ON` for a complete native run. Missing Python, jsonschema or Node checks then fail configuration. Select `ctest -L package`, `-L integration` or `-L unit` to run one group.
 
 For a foreign target, supply the target toolchain file and use `-DSONUS_LINK_ONLY=ON`. This is the default when CMake reports cross-compilation. Both consumers inherit the toolchain and target settings. The two tests end in `_link` and stop after linking. Apple builds for a different architecture can require the explicit option. Run the full suite on a matching native host to qualify runtime support.
+
+## Developer commands
+
+Install the pinned tools above and Node.js for the seed check. Run these commands at the repository root.
+
+| Command | Scope |
+| --- | --- |
+| `python3 tools/check.py quick` | Debug build, tests except package checks, format check. Add `-R modulation` for a focused run. |
+| `python3 tools/check.py quality` | Debug build and compilation database, CMake lint, Ruff, strict mypy, formatting and clang-tidy. |
+| `python3 tools/check.py full` | Debug, Release and ASan/UBSan, including consumers and quality checks. Use a GCC or Clang toolchain with Unix-style flags. |
+| `python3 tools/check.py coverage` | Native Clang build with LLVM profiles. Open build/coverage/html/index.html. Use matching llvm-profdata and llvm-cov on PATH or the active Apple toolchain. |
+| `python3 tools/check.py docs` | With Doxygen installed, generate build/debug/api/html/index.html from public headers. |
+
+Use `-j 4` to set build and test parallelism. The native test presets store JUnit reports in each build directory when invoked through the driver. The optional cached preset requires ccache on PATH. Machine-specific SDK settings belong in CMakeUserPresets.json.
+
+The linter also checks direct includes, identifier naming, missing overrides and unnecessary copies. Include what each file uses. Keep third-party headers unchanged. Coverage excludes package builds and reports on source, public headers and the CLI. Inspect LLVM profile warnings before interpreting totals. No percentage gate is enforced.

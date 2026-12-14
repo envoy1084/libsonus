@@ -1,7 +1,14 @@
 #include "check.hpp"
+#include <cstdio>
+#include <exception>
+#include <filesystem>
 #include <limits>
 #include <random>
+#include <sonus/catalog/registry.hpp>
+#include <sonus/patch/patch.hpp>
+#include <sonus/patch/reader.hpp>
 #include <sonus/patch/writer.hpp>
+#include <string>
 
 namespace
 {

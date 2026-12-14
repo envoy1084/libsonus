@@ -1,6 +1,18 @@
 #include "../catalog/identifier.hpp"
 #include "document.hpp"
+#include <algorithm>
+#include <array>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <initializer_list>
+#include <sonus/core/types.hpp>
+#include <sonus/modulation/routing.hpp>
+#include <sonus/patch/patch.hpp>
+#include <sonus/patch/reader.hpp>
+#include <string>
+#include <string_view>
+#include <utility>
 
 namespace sonus::patch_detail
 {

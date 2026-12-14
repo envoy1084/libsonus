@@ -1,6 +1,13 @@
 #include "check.hpp"
+#include <cstdint>
+#include <cstdio>
+#include <exception>
+#include <initializer_list>
 #include <limits>
+#include <sonus/catalog/registry.hpp>
 #include <sonus/patch/reader.hpp>
+#include <string>
+#include <string_view>
 
 namespace
 {

@@ -1,4 +1,15 @@
 #include "check.hpp"
+#include <algorithm>
+#include <cstddef>
+#include <cstdio>
+#include <exception>
+#include <memory>
+#include <optional>
+#include <sonus/catalog/registry.hpp>
+#include <sonus/core/status.hpp>
+#include <sonus/core/types.hpp>
+#include <sonus/graph/compiler.hpp>
+#include <sonus/patch/reader.hpp>
 #include <sonus/timeline/transport.hpp>
 
 namespace

@@ -1,6 +1,16 @@
 #include "render_plan.hpp"
+#include "resolve.hpp"
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
 #include <limits>
 #include <sonus/audio/prepared_buffer.hpp>
+#include <sonus/core/render_spec.hpp>
+#include <sonus/core/types.hpp>
+#include <sonus/graph/validation.hpp>
+#include <sonus/patch/reader.hpp>
+#include <string>
+#include <vector>
 
 namespace sonus::graph_detail
 {

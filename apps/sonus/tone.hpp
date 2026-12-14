@@ -1,6 +1,9 @@
 #pragma once
+#include "exit.hpp"
 #include "offline.hpp"
+#include <sonus/core/render_spec.hpp>
 
+#include <expected>
 #include <sonus/processing/builtins.hpp>
 
 #include <span>

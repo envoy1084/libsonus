@@ -1,7 +1,16 @@
 #include "inspect.hpp"
+#include "automation/program.hpp"
 #include "graph/render_plan.hpp"
+#include <algorithm>
+#include <cstddef>
 #include <iostream>
+#include <memory>
+#include <nlohmann/json.hpp>
+#include <optional>
+#include <sonus/core/types.hpp>
 #include <sonus/graph/render_instance.hpp>
+#include <string>
+#include <utility>
 
 namespace sonus::cli
 {

@@ -1,6 +1,12 @@
+#include <algorithm>
+#include <cstdint>
+#include <expected>
 #include <sonus/audio/prepared_buffer.hpp>
 
 #include "check.hpp"
+#include <sonus/audio/audio_block.hpp>
+#include <sonus/core/status.hpp>
+#include <sonus/core/types.hpp>
 
 #include <utility>
 

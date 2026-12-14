@@ -1,6 +1,13 @@
+#include <exception>
+#include <sonus/audio/audio_block.hpp>
 #include <sonus/audio/prepared_buffer.hpp>
+#include <sonus/automation/smoothing.hpp>
+#include <sonus/catalog/registry.hpp>
+#include <sonus/core/status.hpp>
 #include <sonus/graph/compiler.hpp>
 #include <sonus/graph/render_instance.hpp>
+#include <sonus/patch/patch.hpp>
+#include <sonus/patch/reader.hpp>
 #include <sonus/patch/writer.hpp>
 #include <sonus/processing/builtins.hpp>
 #include <sonus/random/stream.hpp>

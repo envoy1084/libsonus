@@ -2,7 +2,17 @@
 #include "../automation/program.hpp"
 #include "memory_layout.hpp"
 #include "resolve.hpp"
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <sonus/automation/smoothing.hpp>
+#include <sonus/catalog/descriptor.hpp>
+#include <sonus/core/render_spec.hpp>
+#include <sonus/core/types.hpp>
 #include <sonus/graph/compiler.hpp>
+#include <span>
+#include <string>
+#include <vector>
 
 namespace sonus::graph_detail
 {

@@ -1,6 +1,18 @@
+#include "check.hpp"
 #include "fixture.hpp"
+#include <cstdio>
+#include <exception>
+#include <memory>
+#include <sonus/catalog/descriptor.hpp>
+#include <sonus/catalog/registry.hpp>
+#include <sonus/core/status.hpp>
+#include <sonus/core/types.hpp>
+#include <sonus/graph/compiler.hpp>
 #include <sonus/graph/render_instance.hpp>
 #include <sonus/processing/builtins.hpp>
+#include <sonus/processing/processor.hpp>
+#include <span>
+#include <utility>
 
 namespace
 {

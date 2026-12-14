@@ -1,4 +1,6 @@
 #include <sonus/audio/audio_block.hpp>
+#include <sonus/core/status.hpp>
+#include <sonus/core/types.hpp>
 
 namespace sonus
 {

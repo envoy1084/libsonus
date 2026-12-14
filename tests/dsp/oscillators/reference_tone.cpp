@@ -1,7 +1,14 @@
 #include "dsp/oscillators/reference_tone.hpp"
 #include "check.hpp"
+#include <sonus/audio/audio_block.hpp>
+#include <sonus/core/render_spec.hpp>
+#include <sonus/core/status.hpp>
+#include <sonus/core/types.hpp>
 
+#include <algorithm>
+#include <array>
 #include <cmath>
+#include <expected>
 #include <limits>
 
 namespace

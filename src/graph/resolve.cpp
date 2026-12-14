@@ -2,6 +2,18 @@
 #include "../catalog/identifier.hpp"
 #include <algorithm>
 #include <array>
+#include <cstddef>
+#include <map>
+#include <optional>
+#include <sonus/catalog/descriptor.hpp>
+#include <sonus/catalog/registry.hpp>
+#include <sonus/core/status.hpp>
+#include <sonus/graph/validation.hpp>
+#include <sonus/patch/patch.hpp>
+#include <sonus/patch/reader.hpp>
+#include <string>
+#include <string_view>
+#include <utility>
 
 namespace sonus::graph_detail
 {

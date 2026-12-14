@@ -1,7 +1,17 @@
 #pragma once
 #include "exit.hpp"
 #include "io/pcm16_writer.hpp"
+#include <cstddef>
+#include <expected>
+#include <filesystem>
+#include <memory>
+#include <optional>
+#include <sonus/core/types.hpp>
+#include <sonus/graph/compiler.hpp>
+#include <sonus/graph/render_instance.hpp>
 #include <sonus/timeline/transport.hpp>
+#include <string>
+#include <string_view>
 
 namespace sonus::cli
 {

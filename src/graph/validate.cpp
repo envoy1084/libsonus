@@ -1,5 +1,20 @@
 #include "render_plan.hpp"
+#include "resolve.hpp"
+#include <algorithm>
 #include <bit>
+#include <cstddef>
+#include <limits>
+#include <memory>
+#include <sonus/catalog/registry.hpp>
+#include <sonus/core/render_spec.hpp>
+#include <sonus/core/status.hpp>
+#include <sonus/graph/validation.hpp>
+#include <sonus/patch/patch.hpp>
+#include <sonus/patch/reader.hpp>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <vector>
 
 namespace sonus::graph_detail
 {

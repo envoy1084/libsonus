@@ -1,5 +1,10 @@
 #include "check.hpp"
 #include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <cstdio>
+#include <exception>
+#include <expected>
 #include <sonus/random/stream.hpp>
 #include <vector>
 

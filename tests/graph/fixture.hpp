@@ -1,6 +1,10 @@
 #pragma once
 #include "check.hpp"
+#include <sonus/catalog/descriptor.hpp>
+#include <sonus/catalog/registry.hpp>
 #include <sonus/graph/validation.hpp>
+#include <sonus/patch/patch.hpp>
+#include <utility>
 
 namespace fixture
 {

@@ -1,10 +1,23 @@
+#include "exit.hpp"
 #include "graph.hpp"
 #include "inspect.hpp"
+#include "io/pcm16_writer.hpp"
+#include "offline.hpp"
+#include <sonus/catalog/registry.hpp>
+#include <sonus/core/types.hpp>
+#include <sonus/graph/compiler.hpp>
+#include <sonus/graph/validation.hpp>
+#include <sonus/patch/reader.hpp>
 
 #include <algorithm>
 #include <cmath>
 #include <iostream>
+#include <nlohmann/json.hpp>
 #include <sonus/version.hpp>
+#include <span>
+#include <string>
+#include <string_view>
+#include <utility>
 
 namespace sonus::cli
 {

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstdint>
 #include <sonus/core/status.hpp>
 #include <sonus/core/types.hpp>
 

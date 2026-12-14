@@ -1,6 +1,9 @@
 #pragma once
 
+#include <expected>
 #include <sonus/core/render_spec.hpp>
+#include <sonus/core/status.hpp>
+#include <sonus/core/types.hpp>
 
 #include <algorithm>
 #include <array>

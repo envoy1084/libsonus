@@ -1,6 +1,12 @@
 #pragma once
+#include <cstddef>
+#include <exception>
 #include <nlohmann/json.hpp>
+#include <sonus/catalog/registry.hpp>
+#include <sonus/patch/patch.hpp>
 #include <sonus/patch/reader.hpp>
+#include <string_view>
+#include <utility>
 
 namespace sonus::patch_detail
 {

@@ -1,4 +1,8 @@
 #include <bit>
+#include <cstdint>
+#include <sonus/audio/audio_block.hpp>
+#include <sonus/core/render_spec.hpp>
+#include <sonus/core/status.hpp>
 #include <sonus/processing/processor.hpp>
 
 namespace sonus

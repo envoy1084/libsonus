@@ -1,6 +1,17 @@
 #include "check.hpp"
+#include <algorithm>
 #include <cmath>
+#include <cstdio>
+#include <exception>
+#include <sonus/automation/lane.hpp>
+#include <sonus/automation/smoothing.hpp>
+#include <sonus/catalog/descriptor.hpp>
+#include <sonus/catalog/registry.hpp>
+#include <sonus/core/status.hpp>
+#include <sonus/graph/compiler.hpp>
 #include <sonus/graph/render_instance.hpp>
+#include <sonus/patch/patch.hpp>
+#include <sonus/patch/reader.hpp>
 #include <sonus/patch/writer.hpp>
 
 namespace

@@ -1,9 +1,16 @@
 #include "catalog.hpp"
+#include "exit.hpp"
+#include <array>
+#include <cstddef>
 #include <iomanip>
 #include <iostream>
 #include <limits>
 #include <locale>
+#include <sonus/catalog/descriptor.hpp>
+#include <sonus/catalog/registry.hpp>
+#include <span>
 #include <sstream>
+#include <string>
 #include <string_view>
 
 namespace sonus::cli

@@ -1,7 +1,11 @@
 #include "output_file.hpp"
 
 #include <cstdio>
+#include <filesystem>
+#include <ios>
 #include <random>
+#include <string>
+#include <system_error>
 
 namespace sonus::io
 {

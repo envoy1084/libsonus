@@ -1,5 +1,9 @@
 #pragma once
+#include <expected>
 #include <sonus/catalog/descriptor.hpp>
+#include <sonus/core/render_spec.hpp>
+#include <sonus/core/status.hpp>
+#include <sonus/core/types.hpp>
 
 namespace sonus
 {

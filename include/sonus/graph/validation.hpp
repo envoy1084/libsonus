@@ -1,5 +1,14 @@
 #pragma once
+#include <cstddef>
+#include <map>
+#include <optional>
+#include <sonus/catalog/registry.hpp>
+#include <sonus/core/types.hpp>
+#include <sonus/patch/patch.hpp>
 #include <sonus/patch/reader.hpp>
+#include <string>
+#include <string_view>
+#include <vector>
 
 namespace sonus
 {

@@ -1,9 +1,16 @@
 #include "check.hpp"
 #include <array>
 #include <cmath>
+#include <cstdio>
+#include <exception>
 #include <limits>
+#include <sonus/catalog/descriptor.hpp>
 #include <sonus/catalog/registry.hpp>
+#include <sonus/core/render_spec.hpp>
+#include <sonus/core/status.hpp>
 #include <sonus/processing/builtins.hpp>
+#include <string_view>
+#include <utility>
 #ifdef SONUS_TEST_CATALOG_EXPORT
 #include "catalog.hpp"
 #endif

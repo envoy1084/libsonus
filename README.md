@@ -14,6 +14,8 @@ ctest --test-dir build -C Release --output-on-failure
 
 The tests cover render arithmetic, buffers, synthesis, encoding and both installed and embedded consumers. Python 3.10 or newer enables independent CLI verification. See the [consumer project](tests/consumer/CMakeLists.txt) and [example caller](tests/consumer/main.cpp) for the installed API. When embedding the source with `add_subdirectory`, link the same `sonus::core` target.
 
+For development, use the [toolchain setup and check commands](docs/platforms.md#developer-commands). Run `python3 tools/check.py quick` locally or `python3 tools/check.py full` for the native matrix.
+
 ## Render a tone
 
 With a single-configuration build, run the following command in a directory where `tone.wav` does not exist.

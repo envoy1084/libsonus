@@ -1,7 +1,17 @@
 #include "io/pcm16_writer.hpp"
 #include "check.hpp"
+#include <sonus/audio/audio_block.hpp>
+#include <sonus/core/render_spec.hpp>
+#include <sonus/core/types.hpp>
 
+#include <algorithm>
+#include <array>
+#include <cstdio>
+#include <exception>
+#include <expected>
+#include <ios>
 #include <limits>
+#include <ostream>
 #include <sstream>
 
 namespace

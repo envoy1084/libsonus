@@ -1,6 +1,10 @@
 #pragma once
+#include <expected>
 #include <sonus/catalog/descriptor.hpp>
+#include <span>
+#include <string>
 #include <string_view>
+#include <vector>
 
 namespace sonus
 {

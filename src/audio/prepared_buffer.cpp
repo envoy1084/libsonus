@@ -1,4 +1,11 @@
+#include <cstddef>
+#include <expected>
+#include <memory>
+#include <sonus/audio/audio_block.hpp>
 #include <sonus/audio/prepared_buffer.hpp>
+#include <sonus/core/render_spec.hpp>
+#include <sonus/core/status.hpp>
+#include <sonus/core/types.hpp>
 
 #include <limits>
 #include <new>

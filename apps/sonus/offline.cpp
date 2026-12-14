@@ -1,9 +1,21 @@
 #include "offline.hpp"
+#include "exit.hpp"
 #include "io/output_file.hpp"
+#include "io/pcm16_writer.hpp"
 #include <algorithm>
 #include <cmath>
 #include <csignal>
+#include <cstdint>
+#include <expected>
+#include <filesystem>
 #include <limits>
+#include <memory>
+#include <sonus/core/render_spec.hpp>
+#include <sonus/core/status.hpp>
+#include <sonus/core/types.hpp>
+#include <sonus/graph/compiler.hpp>
+#include <sonus/timeline/transport.hpp>
+#include <system_error>
 
 namespace sonus::cli
 {

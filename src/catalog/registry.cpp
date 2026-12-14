@@ -1,8 +1,16 @@
 #include "identifier.hpp"
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
+#include <expected>
+#include <optional>
 #include <set>
+#include <sonus/catalog/descriptor.hpp>
 #include <sonus/catalog/registry.hpp>
+#include <sonus/core/render_spec.hpp>
+#include <string>
+#include <string_view>
+#include <utility>
 
 namespace sonus
 {

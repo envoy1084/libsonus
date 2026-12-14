@@ -1,5 +1,18 @@
 #include "arena.hpp"
+#include "render_plan.hpp"
+#include <algorithm>
+#include <array>
+#include <cstddef>
+#include <expected>
 #include <limits>
+#include <memory>
+#include <new>
+#include <sonus/audio/audio_block.hpp>
+#include <sonus/core/render_spec.hpp>
+#include <sonus/core/status.hpp>
+#include <sonus/core/types.hpp>
+#include <span>
+#include <utility>
 
 namespace sonus::graph_detail
 {

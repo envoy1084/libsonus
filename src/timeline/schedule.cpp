@@ -1,6 +1,16 @@
 #include "../graph/render_plan.hpp"
+#include "../graph/resolve.hpp"
 #include <algorithm>
+#include <cstddef>
+#include <cstdint>
 #include <map>
+#include <sonus/automation/smoothing.hpp>
+#include <sonus/catalog/descriptor.hpp>
+#include <sonus/graph/validation.hpp>
+#include <sonus/patch/reader.hpp>
+#include <span>
+#include <string>
+#include <string_view>
 
 namespace sonus::graph_detail
 {

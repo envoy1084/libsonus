@@ -1,3 +1,15 @@
-Checks: '-*,clang-analyzer-*,bugprone-*'
+Checks: >
+  -*,clang-analyzer-*,bugprone-*,performance-for-range-copy,
+  performance-unnecessary-value-param,modernize-use-override,
+  readability-identifier-naming,misc-include-cleaner
 WarningsAsErrors: '*'
-HeaderFilterRegex: '(^|/)(include/sonus|src|tests)/'
+HeaderFilterRegex: '(^|/)(include/sonus|src|tests|apps/sonus|benchmarks)/'
+CheckOptions:
+  misc-include-cleaner.UnusedIncludes: false
+  readability-identifier-naming.ClassCase: CamelCase
+  readability-identifier-naming.StructCase: CamelCase
+  readability-identifier-naming.EnumCase: CamelCase
+  readability-identifier-naming.EnumConstantCase: lower_case
+  readability-identifier-naming.FunctionCase: lower_case
+  readability-identifier-naming.MemberCase: lower_case
+  readability-identifier-naming.PrivateMemberSuffix: '_'

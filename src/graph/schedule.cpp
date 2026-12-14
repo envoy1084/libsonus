@@ -1,6 +1,15 @@
+#include "../automation/program.hpp"
 #include "render_plan.hpp"
+#include "resolve.hpp"
 #include <algorithm>
+#include <cstddef>
 #include <set>
+#include <sonus/catalog/descriptor.hpp>
+#include <sonus/graph/validation.hpp>
+#include <sonus/patch/reader.hpp>
+#include <string>
+#include <utility>
+#include <vector>
 
 namespace sonus::graph_detail
 {

@@ -1,6 +1,13 @@
 #pragma once
 #include "render_plan.hpp"
+#include <cstddef>
+#include <expected>
+#include <memory>
 #include <new>
+#include <sonus/audio/audio_block.hpp>
+#include <sonus/core/status.hpp>
+#include <sonus/core/types.hpp>
+#include <span>
 
 namespace sonus::graph_detail
 {

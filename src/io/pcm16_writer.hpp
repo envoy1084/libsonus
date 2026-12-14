@@ -1,6 +1,10 @@
 #pragma once
 
+#include <cstdint>
+#include <expected>
 #include <sonus/audio/audio_block.hpp>
+#include <sonus/core/render_spec.hpp>
+#include <sonus/core/types.hpp>
 
 #include <array>
 #include <iosfwd>

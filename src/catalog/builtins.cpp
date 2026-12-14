@@ -1,5 +1,9 @@
+#include <sonus/catalog/descriptor.hpp>
 #include <sonus/catalog/registry.hpp>
+#include <sonus/core/render_spec.hpp>
+#include <sonus/core/status.hpp>
 #include <sonus/processing/builtins.hpp>
+#include <span>
 #include <stdexcept>
 
 namespace sonus

@@ -1,5 +1,9 @@
 #pragma once
+#include <filesystem>
+#include <sonus/catalog/registry.hpp>
+#include <sonus/patch/patch.hpp>
 #include <sonus/patch/reader.hpp>
+#include <string>
 
 namespace sonus
 {

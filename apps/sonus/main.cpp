@@ -1,12 +1,16 @@
 #include "catalog.hpp"
+#include "exit.hpp"
 #include "graph.hpp"
+#include "offline.hpp"
 #include "tone.hpp"
 
+#include <exception>
 #include <sonus/version.hpp>
 
 #include <csignal>
 #include <cstdio>
 #include <iostream>
+#include <span>
 #include <string_view>
 
 namespace

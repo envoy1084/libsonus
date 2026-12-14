@@ -1,4 +1,17 @@
+#include <algorithm>
+#include <cstdint>
+#include <expected>
+#include <memory>
+#include <optional>
+#include <sonus/audio/audio_block.hpp>
+#include <sonus/audio/prepared_buffer.hpp>
+#include <sonus/core/render_spec.hpp>
+#include <sonus/core/status.hpp>
+#include <sonus/core/types.hpp>
+#include <sonus/graph/compiler.hpp>
+#include <sonus/graph/render_instance.hpp>
 #include <sonus/timeline/transport.hpp>
+#include <utility>
 
 namespace sonus
 {
@@ -7,10 +20,10 @@ Transport::Transport(RenderInstance instance, PreparedBuffer output, TransportOp
 {
 }
 
-std::expected<Transport, RenderError> Transport::create(std::shared_ptr<const RenderPlan> plan,
+std::expected<Transport, RenderError> Transport::create(const std::shared_ptr<const RenderPlan> &plan,
                                                         TransportOptions options) noexcept
 {
-    auto instance = RenderInstance::create(std::move(plan));
+    auto instance = RenderInstance::create(plan);
     if (!instance)
         return std::unexpected(instance.error());
     auto output = PreparedBuffer::create(instance->format());

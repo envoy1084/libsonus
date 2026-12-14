@@ -1,6 +1,10 @@
+#include <cstddef>
+#include <expected>
 #include <sonus/core/render_spec.hpp>
 
 #include "check.hpp"
+#include <sonus/core/status.hpp>
+#include <sonus/core/types.hpp>
 
 #include <limits>
 

@@ -1,4 +1,5 @@
 #include <sonus/version.hpp>
+#include <string_view>
 
 namespace sonus
 {

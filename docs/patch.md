@@ -15,3 +15,35 @@ Use UTF-8 JSON and the [Draft 2020-12 schema](../schemas/patch-v1.schema.json). 
 The schema checks structure. Numeric seed overflow, duplicate names, node identity, port lookup and processor constraints need semantic checks. The [invalid connection](../tests/fixtures/patches/invalid-connection.json) should fail at /connections/0/to because volume.out is an output. Graph compilation must still check cycles, required inputs, reachability and budgets.
 
 With Python jsonschema and Node.js available at configure time, CTest runs patch_schema and patch_seed. Neither tool is needed by the library.
+
+## Read a patch
+
+Include `<sonus/patch/reader.hpp>`. Build the registry once on the control thread. Pass it to `read_patch(text, registry)` for memory or `load_patch(path, registry)` for files. Both return an expected result. Success owns a patch and migration log. Failure returns the first error code, field path and message. Allocation failure can throw. Neither function creates processors.
+
+```cpp
+auto catalog = sonus::builtin_catalog();
+auto loaded = sonus::load_patch("examples/tone.sonus.json", catalog);
+if (!loaded) {
+  std::cerr << loaded.error().path << " " << loaded.error().message << '\n';
+  return 1;
+}
+const auto& patch = loaded->patch;
+std::cout << patch.nodes.size() << " nodes\n";
+```
+
+This example also needs `<iostream>`. Run it from the source tree. Parameter validation uses the document rate and channel count with one frame. Block-dependent constraints still need host validation.
+
+Pass a third argument of type PatchLimits to change the defaults.
+
+| Limit | Default |
+| --- | ---: |
+| Input bytes | 1048576 |
+| Nested containers including root | 32 |
+| Decoded UTF-8 bytes per key or string | 16384 |
+| JSON values including containers | 32768 |
+| Nodes | 1024 |
+| Connections | 4096 |
+
+The reader caps bytes at 16 MiB and depth at 64 even for larger settings. File reads stop after at most one excess byte. The lexer can buffer a token up to the document byte budget. String limits apply on token delivery before insertion. Duplicate decoded keys fail. JSON integers must fit signed or unsigned 64-bit storage. Decimal numbers and processor controls use finite doubles. Store exact large identifiers as strings.
+
+Error paths start at the empty root and use slash-separated segments with ~0 and ~1 for tilde and slash. For display safety, paths replace nonprintable and non-ASCII bytes with question marks and stop at 192 bytes. Messages omit untrusted source excerpts. Treat paths as diagnostic hints. A successful read does not establish that a complete graph can run.

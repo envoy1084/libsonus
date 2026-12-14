@@ -1,3 +1,4 @@
+#include "identifier.hpp"
 #include <algorithm>
 #include <cmath>
 #include <set>
@@ -5,19 +6,6 @@
 
 namespace sonus {
 namespace {
-bool identifier(std::string_view id, bool dotted = false) {
-  bool first = true;
-  for (char ch : id) {
-    if (ch >= 'a' && ch <= 'z')
-      first = false;
-    else if (!first && ch == '.' && dotted)
-      first = true;
-    else if (first || (ch != '_' && (ch < '0' || ch > '9')))
-      return false;
-  }
-  return !first;
-}
-
 using Issue = std::optional<DescriptorError>;
 Issue parameter_issue(const ParameterDescriptor &p) {
   if (p.label.empty())
@@ -38,7 +26,7 @@ Issue parameter_issue(const ParameterDescriptor &p) {
   if (p.type == ParameterType::enumeration) {
     std::set<std::string_view> choices;
     for (const auto &choice : p.choices)
-      if (!identifier(choice) || !choices.insert(choice).second)
+      if (!detail::identifier(choice) || !choices.insert(choice).second)
         return DescriptorError{"choices", "expected unique choice IDs"};
     if (p.choices.empty() || r.minimum != 0 ||
         r.maximum != static_cast<double>(p.choices.size() - 1))
@@ -90,7 +78,7 @@ Issue inspect(std::string_view field, const std::vector<T> &entries,
   for (std::size_t i = 0; i < entries.size(); ++i) {
     const auto &entry = entries[i];
     std::string prefix = std::string(field) + "[" + std::to_string(i) + "].";
-    if (!identifier(entry.id) || !ids.insert(entry.id).second)
+    if (!detail::identifier(entry.id) || !ids.insert(entry.id).second)
       return DescriptorError{prefix + "id", "invalid or duplicate ID"};
     if (auto issue = check(entry)) {
       issue->path = prefix + issue->path;
@@ -102,7 +90,7 @@ Issue inspect(std::string_view field, const std::vector<T> &entries,
 } // namespace
 
 std::expected<void, DescriptorError> Registry::add(NodeDescriptor node) {
-  if (!identifier(node.id, true) || find(node.id))
+  if (!detail::identifier(node.id, true) || find(node.id))
     return std::unexpected(DescriptorError{"id", "invalid or duplicate node ID"});
   if (!node.version)
     return std::unexpected(DescriptorError{"version", "version starts at one"});

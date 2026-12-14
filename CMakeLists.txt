@@ -19,7 +19,10 @@ add_library(
   src/processing/gain.cpp
   src/catalog/builtins.cpp
   src/catalog/registry.cpp
-  src/catalog/descriptor.cpp)
+  src/catalog/descriptor.cpp
+  src/patch/parse.cpp
+  src/patch/read.cpp
+  src/patch/decode.cpp)
 add_library(sonus::core ALIAS sonus)
 set_target_properties(
   sonus
@@ -45,7 +48,8 @@ target_sources(
          include/sonus/processing/builtins.hpp
          include/sonus/catalog/descriptor.hpp
          include/sonus/catalog/registry.hpp
-         include/sonus/patch/patch.hpp)
+         include/sonus/patch/patch.hpp
+         include/sonus/patch/reader.hpp)
 
 sonus_development_options(sonus)
 include(cmake/Install.cmake)
@@ -64,3 +68,7 @@ if(PROJECT_IS_TOP_LEVEL)
 endif()
 install(FILES schemas/patch-v1.schema.json
         DESTINATION "${CMAKE_INSTALL_DATADIR}/sonus/schemas")
+target_include_directories(sonus SYSTEM
+                           PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/third_party")
+install(FILES third_party/nlohmann/LICENSE.MIT
+        DESTINATION "${CMAKE_INSTALL_DATADIR}/sonus/licenses/nlohmann")

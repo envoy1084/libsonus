@@ -8,9 +8,15 @@ include(cmake/Development.cmake)
 
 add_library(
   sonus STATIC
-  src/version.cpp src/core/render_spec.cpp src/audio/audio_block.cpp
-  src/audio/prepared_buffer.cpp src/dsp/oscillators/reference_tone.cpp
-  src/io/pcm16_writer.cpp)
+  src/version.cpp
+  src/core/render_spec.cpp
+  src/audio/audio_block.cpp
+  src/audio/prepared_buffer.cpp
+  src/dsp/oscillators/reference_tone.cpp
+  src/io/pcm16_writer.cpp
+  src/processing/processor.cpp
+  src/processing/sine.cpp
+  src/processing/gain.cpp)
 add_library(sonus::core ALIAS sonus)
 set_target_properties(
   sonus
@@ -31,7 +37,9 @@ target_sources(
          include/sonus/core/status.hpp
          include/sonus/core/render_spec.hpp
          include/sonus/audio/audio_block.hpp
-         include/sonus/audio/prepared_buffer.hpp)
+         include/sonus/audio/prepared_buffer.hpp
+         include/sonus/processing/processor.hpp
+         include/sonus/processing/builtins.hpp)
 
 sonus_development_options(sonus)
 include(cmake/Install.cmake)

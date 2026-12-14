@@ -1,0 +1,55 @@
+#pragma once
+#include <optional>
+#include <sonus/audio/audio_block.hpp>
+
+namespace sonus {
+enum class TailKind { none, finite, infinite, unknown };
+struct Tail {
+  TailKind kind{TailKind::none};
+  FrameIndex frames{};
+};
+struct ScratchRequirement {
+  std::size_t bytes{};
+  std::size_t alignment{1};
+};
+
+struct ProcessorInfo {
+  bool has_input{};
+  bool in_place{};
+  FrameIndex latency{};
+  Tail tail{};
+  ScratchRequirement scratch{};
+};
+
+// One output port. Its active span determines the frame count for every port.
+struct ProcessContext {
+  FrameIndex origin;
+  AudioBlock output;
+  std::span<const ReadBlock> inputs{};
+  std::span<std::byte> scratch{};
+};
+
+class Processor {
+public:
+  virtual ~Processor() = default;
+  Processor(const Processor &) = delete;
+  Processor &operator=(const Processor &) = delete;
+  [[nodiscard]] ProcessorInfo info() const noexcept { return info_; }
+  [[nodiscard]] bool prepared() const noexcept { return render_.has_value(); }
+  [[nodiscard]] Status prepare(RenderSpec render) noexcept;
+  void reset() noexcept;
+  // Failure silences the entire supplied output, including any aliased input.
+  [[nodiscard]] Status process(ProcessContext context) noexcept;
+
+protected:
+  explicit Processor(ProcessorInfo info) noexcept : info_(info) {}
+
+private:
+  [[nodiscard]] Status validate_context(const ProcessContext &context) const noexcept;
+  virtual Status configure(RenderSpec render) noexcept = 0;
+  virtual void restart() noexcept = 0;
+  virtual Status render_block(ProcessContext context) noexcept = 0;
+  ProcessorInfo info_;
+  std::optional<RenderSpec> render_;
+};
+} // namespace sonus

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "dsp/oscillators/reference_tone.hpp"
+#include <sonus/processing/builtins.hpp>
 
 #include <filesystem>
 #include <optional>
@@ -20,7 +20,7 @@ enum class Exit {
 
 struct ToneOptions {
   RenderSpec render{48'000, 2, 512};
-  dsp::ToneSpec tone{440, 0.1};
+  SineSettings tone{};
   std::optional<FrameIndex> frames;
   double duration{1};
   std::filesystem::path destination;

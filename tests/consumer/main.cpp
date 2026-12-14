@@ -1,4 +1,5 @@
 #include <sonus/audio/prepared_buffer.hpp>
+#include <sonus/processing/builtins.hpp>
 #include <sonus/version.hpp>
 
 #include <iostream>
@@ -12,6 +13,9 @@ int main(int argc, char **argv) {
   if (!buffer)
     return 1;
   auto output = buffer->block();
-  output.clear();
+  auto sine = sonus::make_sine();
+  if (sine->prepare({48000, 2, 512}) != sonus::Status::ok ||
+      sine->process({0, output}) != sonus::Status::ok || (*output.channel(0))[1] <= 0)
+    return 1;
   return sonus::validate_io(output.read(), output) == sonus::Status::ok ? 0 : 1;
 }

@@ -1,0 +1,87 @@
+#include "check.hpp"
+#include <cmath>
+#include <sonus/processing/builtins.hpp>
+
+namespace {
+using namespace sonus;
+AudioBlock mono(std::span<Sample> samples) {
+  return *AudioBlock::bind(std::array<AudioBlock::Plane, 1>{samples});
+}
+
+void instances_keep_independent_phase() {
+  auto a = make_sine({12000, 1});
+  auto b = make_sine({12000, 1});
+  std::array<Sample, 2> samples{1, 1};
+  auto one = *mono(samples).subblock(0, 1);
+  check(a->process({0, one}) == Status::unprepared && samples[0] == 0 && samples[1] == 1);
+  check(a->prepare({48000, 1, 1}) == Status::ok);
+  check(b->prepare({96000, 1, 1}) == Status::ok);
+  check(a->process({0, one}) == Status::ok && samples[0] == 0);
+  check(b->process({0, one}) == Status::ok && samples[0] == 0);
+  check(a->process({1, *one.subblock(0, 0)}) == Status::ok);
+  check(a->process({1, mono(samples)}) == Status::invalid_block_size && samples[1] == 0);
+  check(a->process({std::numeric_limits<FrameIndex>::max(), one}) ==
+        Status::frame_overflow);
+  check(a->process({1, one}) == Status::ok && samples[0] == 1);
+  a->reset();
+  check(b->process({1, one}) == Status::ok && std::abs(samples[0] - 0.707107F) < 0.000001F);
+  check(a->process({2, one}) == Status::ok && samples[0] == 0);
+  check(a->prepare({24000, 1, 1}) == Status::invalid_frequency);
+  a->reset();
+  check(!a->prepared() && a->process({0, one}) == Status::unprepared);
+  check(a->prepare({96000, 1, 2}) == Status::ok);
+  check(a->process({0, mono(samples)}) == Status::ok && samples[0] == 0 &&
+        std::abs(samples[1] - 0.707107F) < 0.000001F);
+}
+
+void gain_accepts_only_matching_or_separate_storage() {
+  auto gain = make_gain({2});
+  check(gain->info().in_place && gain->prepare({48000, 1, 2}) == Status::ok);
+  std::array<Sample, 3> samples{0.75F, -0.25F, 1};
+  std::array<Sample, 2> out{};
+  auto first = *mono(samples).subblock(0, 2);
+  std::array inputs{first.read()};
+  check(gain->process({0, mono(out), inputs}) == Status::ok);
+  check(out[0] == 1.5F && out[1] == -0.5F && samples[0] == 0.75F);
+  check(gain->process({0, first, inputs}) == Status::ok && samples[0] == 1.5F &&
+        samples[1] == -0.5F);
+  check(gain->process({0, *mono(samples).subblock(1, 2), inputs}) ==
+        Status::overlapping_samples);
+  check(samples[0] == 1.5F && samples[1] == 0 && samples[2] == 0);
+  check(gain->process({0, mono(out)}) == Status::invalid_port_count && out[0] == 0);
+  check(gain->process({0, *first.subblock(0, 1), inputs}) == Status::channel_size_mismatch);
+  check(make_gain({4.01})->prepare({48000, 1, 1}) == Status::invalid_gain);
+}
+
+class ScratchProbe final : public Processor {
+public:
+  ScratchProbe() : Processor({.scratch = {4, 4}}) {}
+
+private:
+  Status configure(RenderSpec) noexcept override { return Status::ok; }
+  void restart() noexcept override {}
+  Status render_block(ProcessContext context) noexcept override {
+    context.scratch[0] = std::byte{1};
+    (*context.output.channel(0))[0] = 1;
+    return Status::out_of_bounds;
+  }
+};
+
+void checks_scratch_before_dispatch_and_clears_partial_work() {
+  ScratchProbe probe;
+  check(probe.prepare({48000, 1, 1}) == Status::ok);
+  std::array<Sample, 1> out{1};
+  alignas(4) std::array<std::byte, 5> scratch{};
+  auto bytes = std::span(scratch);
+  check(probe.process({0, mono(out), {}, bytes.first(3)}) == Status::invalid_scratch &&
+        out[0] == 0);
+  check(probe.process({0, mono(out), {}, bytes.subspan(1)}) == Status::invalid_scratch);
+  check(probe.process({0, mono(out), {}, bytes}) == Status::out_of_bounds);
+  check(scratch[0] == std::byte{1} && out[0] == 0);
+}
+} // namespace
+int main() {
+  instances_keep_independent_phase();
+  gain_accepts_only_matching_or_separate_storage();
+  checks_scratch_before_dispatch_and_clears_partial_work();
+}

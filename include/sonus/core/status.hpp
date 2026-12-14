@@ -16,5 +16,9 @@ enum class Status : std::uint8_t {
   allocation_failed = 9,
   invalid_frequency = 10,
   invalid_amplitude = 11,
+  unprepared = 12,
+  invalid_port_count = 13,
+  invalid_scratch = 14,
+  invalid_gain = 15,
 };
 } // namespace sonus

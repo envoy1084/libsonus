@@ -3,16 +3,23 @@
 #include <cmath>
 #include <numbers>
 
+namespace sonus {
+Status validate(RenderSpec render, SineSettings tone) noexcept {
+  if (const auto status = validate(render); status != Status::ok)
+    return status;
+  if (!std::isfinite(tone.frequency) || tone.frequency <= 0 ||
+      tone.frequency >= render.sample_rate / 2.0)
+    return Status::invalid_frequency;
+  if (!std::isfinite(tone.amplitude) || tone.amplitude < 0 || tone.amplitude > 1)
+    return Status::invalid_amplitude;
+  return Status::ok;
+}
+} // namespace sonus
 namespace sonus::dsp {
 std::expected<ReferenceTone, Status> ReferenceTone::create(RenderSpec render,
                                                            ToneSpec tone) noexcept {
-  if (const auto status = validate(render); status != Status::ok)
+  if (auto status = validate(render, tone); status != Status::ok)
     return std::unexpected(status);
-  if (!std::isfinite(tone.frequency) || tone.frequency <= 0 ||
-      tone.frequency >= render.sample_rate / 2.0)
-    return std::unexpected(Status::invalid_frequency);
-  if (!std::isfinite(tone.amplitude) || tone.amplitude < 0 || tone.amplitude > 1)
-    return std::unexpected(Status::invalid_amplitude);
   return ReferenceTone(render, tone);
 }
 

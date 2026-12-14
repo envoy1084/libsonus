@@ -1,12 +1,9 @@
 #pragma once
 
-#include <sonus/audio/audio_block.hpp>
+#include <sonus/processing/builtins.hpp>
 
 namespace sonus::dsp {
-struct ToneSpec {
-  double frequency;
-  double amplitude;
-};
+using ToneSpec = SineSettings;
 
 class ReferenceTone {
 public:

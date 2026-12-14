@@ -1,0 +1,38 @@
+#include <cmath>
+#include <sonus/processing/builtins.hpp>
+
+namespace sonus {
+Status validate(RenderSpec render, GainSettings settings) noexcept {
+  if (auto status = validate(render); status != Status::ok)
+    return status;
+  if (!std::isfinite(settings.gain) || settings.gain < 0 || settings.gain > max_linear_gain)
+    return Status::invalid_gain;
+  return Status::ok;
+}
+namespace {
+class Gain final : public Processor {
+public:
+  explicit Gain(GainSettings settings)
+      : Processor({.has_input = true, .in_place = true}), settings_(settings) {}
+
+private:
+  Status configure(RenderSpec render) noexcept override {
+    return validate(render, settings_);
+  }
+  void restart() noexcept override {}
+  Status render_block(ProcessContext context) noexcept override {
+    for (ChannelCount i = 0; i < context.output.channels(); ++i) {
+      auto input = *context.inputs.front().channel(i);
+      auto output = *context.output.channel(i);
+      for (std::size_t frame = 0; frame < output.size(); ++frame)
+        output[frame] = static_cast<Sample>(input[frame] * settings_.gain);
+    }
+    return Status::ok;
+  }
+  GainSettings settings_;
+};
+} // namespace
+std::unique_ptr<Processor> make_gain(GainSettings settings) {
+  return std::make_unique<Gain>(settings);
+}
+} // namespace sonus

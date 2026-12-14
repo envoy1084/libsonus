@@ -51,9 +51,9 @@ void cancel_render(int) noexcept { cancelled = 1; }
 
 Exit render_tone(const ToneOptions &options) {
   const auto &spec = options.render;
-  auto tone = dsp::ReferenceTone::create(spec, options.tone);
-  if (!tone)
-    return fail(Exit::configuration, invalid_setting(tone.error()));
+  auto tone = make_sine(options.tone);
+  if (auto result = tone->prepare(spec); result != Status::ok)
+    return fail(Exit::configuration, invalid_setting(result));
   const auto frames = frame_count(options);
   if (!frames || !*frames || !io::Pcm16Writer::fits(spec.channels, *frames))
     return fail(Exit::configuration,
@@ -83,7 +83,7 @@ Exit render_tone(const ToneOptions &options) {
     const auto count =
         static_cast<FrameCount>(std::min<FrameIndex>(spec.max_block_size, remaining));
     auto block = buffer->block().subblock(0, count);
-    if (!block || tone->process(*block) != Status::ok)
+    if (!block || tone->process({*frames - remaining, *block}) != Status::ok)
       return fail(Exit::internal, "could not render the requested block");
     if (!writer.write(block->read()))
       return fail(Exit::output, "could not write WAV samples");

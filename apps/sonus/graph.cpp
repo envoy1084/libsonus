@@ -43,6 +43,15 @@ bool parse_graph(GraphRequest &request, std::span<char *> args, OutputOptions *o
       } else if (flag == "--max-scratch") {
         if (!number(args.front(), request.options.limits.scratch_bytes))
           return false;
+      } else if (output && flag == "--start-frame") {
+        if (!number(args.front(), output->start.emplace()))
+          return false;
+      } else if (output && (flag == "--loop-start" || flag == "--loop-end")) {
+        if (!output->loop)
+          output->loop.emplace();
+        auto &region = *output->loop;
+        if (!number(args.front(), flag == "--loop-start" ? region.start : region.end))
+          return false;
       } else if (output && flag == "--frames") {
         if (!number(args.front(), output->frames.emplace()))
           return false;
@@ -56,7 +65,8 @@ bool parse_graph(GraphRequest &request, std::span<char *> args, OutputOptions *o
       args = args.subspan(1);
     }
   }
-  return !output || (!request.plan && !request.memory && !output->destination.empty() &&
+  return !output || (seen.contains("--loop-start") == seen.contains("--loop-end") &&
+                     !request.plan && !request.memory && !output->destination.empty() &&
                      !(output->frames && seen.contains("--duration")));
 }
 Json describe_graph(const GraphReport &report, bool accepted) {

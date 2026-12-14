@@ -1,17 +1,20 @@
 #pragma once
 #include "exit.hpp"
 #include "io/pcm16_writer.hpp"
-#include <sonus/graph/render_instance.hpp>
+#include <sonus/timeline/transport.hpp>
 
 namespace sonus::cli {
 struct OutputOptions {
   std::optional<FrameIndex> frames;
   double duration{1};
+  std::optional<FrameIndex> start;
+  std::optional<LoopRegion> loop;
   std::filesystem::path destination;
 };
 struct ExportReport {
   io::WriteReport levels;
   EventProgress events{};
+  TransportPosition final_position{};
   FrameIndex blocks{};
   FrameCount last_block{};
 };

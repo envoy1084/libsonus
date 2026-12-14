@@ -114,6 +114,11 @@ Exit render(std::span<char *> args) {
                           {"applied_events", report->events.applied},
                           {"pending_events", report->events.pending},
                           {"processing_splits", report->events.splits}};
+    const auto pos = report->final_position;
+    result["transport"] = {{"project_frame", std::to_string(pos.project_frame)},
+                           {"rendered_frames", pos.rendered_frames},
+                           {"generation", pos.generation},
+                           {"wraps", pos.wraps}};
     result["audio"] = std::move(audio);
     return emit(result, Exit::success);
   }
@@ -127,6 +132,8 @@ Exit render(std::span<char *> args) {
             << ", final block " << report->last_block << " frames\n"
             << report->events.applied << " events applied, " << report->events.pending
             << " pending, " << report->events.splits << " event splits\n"
+            << report->final_position.wraps << " wraps, next project frame "
+            << report->final_position.project_frame << '\n'
             << graph.operations << " operations, " << graph.scratch_bytes
             << " scratch bytes (" << result["graph"]["buffer_mode"].get<std::string>()
             << "), " << graph.warnings << " warnings\n"

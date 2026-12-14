@@ -4,7 +4,6 @@
 #include <cmath>
 #include <csignal>
 #include <limits>
-#include <sonus/graph/render_instance.hpp>
 
 namespace sonus::cli {
 namespace {
@@ -23,7 +22,8 @@ void cancel_render(int) noexcept { cancelled = 1; }
 
 std::expected<ExportReport, ExportFailure>
 export_wave(const std::shared_ptr<const RenderPlan> &plan, const OutputOptions &options) {
-  auto instance = RenderInstance::create(plan);
+  auto instance =
+      Transport::create(plan, {.cancelled = []() noexcept { return cancelled != 0; }});
   if (!instance)
     return std::unexpected(ExportFailure{Exit::internal, "prepare",
                                          "could not prepare the render instance",
@@ -34,6 +34,16 @@ export_wave(const std::shared_ptr<const RenderPlan> &plan, const OutputOptions &
     return std::unexpected(
         ExportFailure{Exit::configuration, "length",
                       "length must fit PCM16 RIFF and contain at least one frame"});
+
+  const auto start = options.start.value_or(options.loop ? options.loop->start : 0);
+  if (instance->set_loop(options.loop) != Status::ok ||
+      (options.loop && start >= options.loop->end))
+    return std::unexpected(
+        ExportFailure{Exit::configuration, "loop",
+                      "loop start and playback start must precede loop end"});
+  if (!options.loop && start > UINT64_MAX - frames)
+    return std::unexpected(ExportFailure{Exit::configuration, "position",
+                                         "requested range exceeds frame clock"});
 
   std::error_code ec;
   const auto status = std::filesystem::symlink_status(options.destination, ec);
@@ -55,12 +65,27 @@ export_wave(const std::shared_ptr<const RenderPlan> &plan, const OutputOptions &
 
   ExportReport report{};
   const ExportFailure interrupted{Exit::cancelled, "cancelled", "render cancelled"};
-  while (instance->position() < frames) {
+  if (start) {
+    auto seek_status = instance->seek(start);
+    if (seek_status == Status::cancelled)
+      return std::unexpected(interrupted);
+    if (seek_status != Status::ok)
+      return std::unexpected(ExportFailure{Exit::internal, "seek",
+                                           "could not reconstruct the requested position",
+                                           instance->failed_slot()});
+  }
+  instance->play();
+  while (instance->position().rendered_frames < frames) {
     if (cancelled)
       return std::unexpected(interrupted);
-    report.last_block = static_cast<FrameCount>(
-        std::min<FrameIndex>(spec.max_block_size, frames - instance->position()));
+    report.last_block = static_cast<FrameCount>(std::min<FrameIndex>(
+        spec.max_block_size, frames - instance->position().rendered_frames));
     auto block = instance->process(report.last_block);
+    if (!block && block.error() == Status::cancelled)
+      return std::unexpected(interrupted);
+    if (!block && block.error() == Status::wrap_limit)
+      return std::unexpected(ExportFailure{Exit::configuration, "wrap_limit",
+                                           "too many loop wraps, reduce --block-size"});
     if (!block)
       return std::unexpected(ExportFailure{Exit::internal, "process",
                                            "could not render the requested block",
@@ -83,6 +108,7 @@ export_wave(const std::shared_ptr<const RenderPlan> &plan, const OutputOptions &
     return std::unexpected(interrupted);
   if (const auto error = output.publish())
     return std::unexpected(ExportFailure{Exit::output, "publish", error.message()});
+  report.final_position = instance->position();
   report.events = instance->event_progress();
   report.levels = *levels;
   return report;

@@ -29,3 +29,5 @@ With `--json`, stdout contains one object. Check `success` and the exit code. Fa
 - `audio` measures samples before quantization. Peak is the largest absolute value. RMS uses all samples across all channels. Per-channel values follow output order. Peak dBFS is null for silence. Clipped samples count individual values outside the inclusive range from −1 to 1. The writer clamps them. A nonfinite sample aborts publication.
 
 Use the [audio analysis tool](../tools/audio_report.py) to measure the encoded file separately.
+
+See [offline transport](transport.md) for section exports, loop flags and the transport report. The [event guide](events.md) explains the timeline counters.

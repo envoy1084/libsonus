@@ -1,0 +1,131 @@
+{
+  "channels": 2,
+  "connections": [
+    {
+      "from": "oscillator.out",
+      "to": "volume1.in"
+    }
+  ],
+  "events": [
+    {
+      "frame": "0",
+      "node": "volume1",
+      "parameter": "gain",
+      "value": 0.3293256163597107
+    },
+    {
+      "frame": "3600",
+      "node": "volume1",
+      "parameter": "gain",
+      "value": 0.0
+    },
+    {
+      "frame": "6000",
+      "node": "volume1",
+      "parameter": "gain",
+      "value": 0.5820957064628601
+    },
+    {
+      "frame": "9600",
+      "node": "volume1",
+      "parameter": "gain",
+      "value": 0.0
+    },
+    {
+      "frame": "12000",
+      "node": "volume1",
+      "parameter": "gain",
+      "value": 0.4418954610824585
+    },
+    {
+      "frame": "15600",
+      "node": "volume1",
+      "parameter": "gain",
+      "value": 0.0
+    },
+    {
+      "frame": "18000",
+      "node": "volume1",
+      "parameter": "gain",
+      "value": 0.42352858781814573
+    },
+    {
+      "frame": "21600",
+      "node": "volume1",
+      "parameter": "gain",
+      "value": 0.0
+    },
+    {
+      "frame": "24000",
+      "node": "volume1",
+      "parameter": "gain",
+      "value": 0.644982099533081
+    },
+    {
+      "frame": "27600",
+      "node": "volume1",
+      "parameter": "gain",
+      "value": 0.0
+    },
+    {
+      "frame": "30000",
+      "node": "volume1",
+      "parameter": "gain",
+      "value": 0.25168246030807495
+    },
+    {
+      "frame": "33600",
+      "node": "volume1",
+      "parameter": "gain",
+      "value": 0.0
+    },
+    {
+      "frame": "36000",
+      "node": "volume1",
+      "parameter": "gain",
+      "value": 0.35748841762542727
+    },
+    {
+      "frame": "39600",
+      "node": "volume1",
+      "parameter": "gain",
+      "value": 0.0
+    },
+    {
+      "frame": "42000",
+      "node": "volume1",
+      "parameter": "gain",
+      "value": 0.5359344601631164
+    },
+    {
+      "frame": "45600",
+      "node": "volume1",
+      "parameter": "gain",
+      "value": 0.0
+    }
+  ],
+  "nodes": [
+    {
+      "id": "oscillator",
+      "label": "Reference tone",
+      "parameters": {
+        "amplitude": 0.5,
+        "frequency": 440.0
+      },
+      "type": "sonus.oscillator.sine",
+      "version": 1
+    },
+    {
+      "id": "volume1",
+      "parameters": {
+        "gain": 0.5
+      },
+      "type": "sonus.effect.gain",
+      "version": 1
+    }
+  ],
+  "output": "volume1.out",
+  "sample_rate": 48000,
+  "seed": "42",
+  "version": 2
+}

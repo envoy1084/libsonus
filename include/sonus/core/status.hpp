@@ -24,5 +24,8 @@ enum class Status : std::uint8_t {
   factory_failed = 17,
   incompatible_processor = 18,
   reset_required = 19,
+  invalid_loop = 20,
+  wrap_limit = 21,
+  cancelled = 22,
 };
 } // namespace sonus

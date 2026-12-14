@@ -4,6 +4,7 @@
 #include <sonus/patch/writer.hpp>
 #include <sonus/processing/builtins.hpp>
 #include <sonus/random/stream.hpp>
+#include <sonus/timeline/transport.hpp>
 #include <sonus/version.hpp>
 
 #include <iostream>
@@ -27,6 +28,9 @@ int main(int argc, char **argv) try {
     return 1;
   auto instance = sonus::RenderInstance::create(compiled.plan);
   if (!instance || !instance->process(17) || instance->position() != 17)
+    return 1;
+  auto player = sonus::Transport::create(compiled.plan);
+  if (!player || player->seek(7) != sonus::Status::ok)
     return 1;
   auto buffer = sonus::PreparedBuffer::create({48'000, 2, 512});
   if (!buffer)

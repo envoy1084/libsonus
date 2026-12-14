@@ -181,7 +181,79 @@ def verify_timeline(root: Path) -> None:
     assert not (root / "bad.wav").exists()
 
 
+def verify_transport(root: Path) -> None:
+    trace = json.loads(
+        (examples.parent / "tests/fixtures/timeline/transport-trace.json").read_text()
+    )
+    source = examples / "seeded-pattern.sonus.json"
+    full = root / "full.wav"
+    render(source, full)
+    with wave.open(str(full), "rb") as reader:
+        original = reader.readframes(48000)
+    section = root / "section.wav"
+    report = render(
+        source,
+        section,
+        "--start-frame",
+        "5997",
+        "--frames",
+        "6001",
+        "--block-size",
+        "17",
+    )
+    assert report["transport"]["project_frame"] == "11998"
+    assert report["timeline"]["applied_events"] == 2
+    assert section.read_bytes()[44:] == original[5997 * 4 : 11998 * 4]
+    for capacity in ("1", "19"):
+        path = root / f"loop-{capacity}.wav"
+        loop = render(
+            source,
+            path,
+            "--loop-start",
+            str(trace["loop_start"]),
+            "--loop-end",
+            str(trace["loop_end"]),
+            "--frames",
+            "19",
+            "--block-size",
+            capacity,
+        )
+        assert loop["transport"]["wraps"] == trace["wraps"]
+        assert loop["transport"]["project_frame"] == str(trace["next_project_frame"])
+        assert path.read_bytes()[44:] == b"".join(
+            original[i * 4 : i * 4 + 4] for i in trace["frames"]
+        )
+    bad = root / "rejected.wav"
+    render(source, bad, "--loop-start", "0", code=2)
+    render(source, bad, "--loop-start", "8", "--loop-end", "8", code=3)
+    render(
+        source,
+        bad,
+        "--start-frame",
+        "10",
+        "--loop-start",
+        "3",
+        "--loop-end",
+        "10",
+        code=3,
+    )
+    render(source, bad, "--start-frame", "18446744073709551615", code=3)
+    render(
+        source,
+        bad,
+        "--loop-start",
+        "0",
+        "--loop-end",
+        "1",
+        "--block-size",
+        "4097",
+        code=3,
+    )
+    assert not bad.exists() and not list(root.glob(".sonus-*.tmp"))
+
+
 with tempfile.TemporaryDirectory() as folder:
+    verify_transport(Path(folder))
     verify_timeline(Path(folder))
     verify_blocks(Path(folder))
     verify_levels(Path(folder))

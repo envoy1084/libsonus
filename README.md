@@ -68,3 +68,5 @@ Use the [render instance](docs/graph-execution.md) to process an editable patch 
 Use [independent random streams](docs/randomness.md) for reproducible variation.
 
 Render [sample-accurate gain changes](docs/events.md) with the [stepped patch](examples/stepped-gain.sonus.json).
+
+Use [offline transport](docs/transport.md) to seek or loop a [seeded pattern](examples/seeded-pattern.sonus.json).

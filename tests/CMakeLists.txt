@@ -101,3 +101,6 @@ sonus_test(graph_render_instance graph/render_instance.cpp)
 
 sonus_test(random_stream random/stream.cpp)
 sonus_test(timeline_events timeline/events.cpp)
+sonus_test(transport timeline/transport.cpp)
+set_tests_properties(transport PROPERTIES WORKING_DIRECTORY
+                                          "${PROJECT_SOURCE_DIR}")

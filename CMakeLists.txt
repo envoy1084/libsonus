@@ -31,6 +31,7 @@ add_library(
   src/graph/resolve.cpp
   src/graph/schedule.cpp
   src/timeline/schedule.cpp
+  src/timeline/transport.cpp
   src/graph/liveness.cpp
   src/graph/arena.cpp
   src/graph/execute.cpp)
@@ -51,6 +52,7 @@ target_sources(
          FILES
          include/sonus/version.hpp
          include/sonus/random/stream.hpp
+         include/sonus/timeline/transport.hpp
          include/sonus/core/types.hpp
          include/sonus/core/status.hpp
          include/sonus/core/render_spec.hpp

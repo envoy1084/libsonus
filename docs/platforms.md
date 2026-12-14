@@ -5,10 +5,10 @@ Use CMake 3.23 or newer with a C++23 compiler and matching standard library. The
 | Target | Toolchain | Evidence |
 | --- | --- | --- |
 | macOS arm64 | Apple Clang 21, libc++, CMake 4.5.1 | Local Debug, Release, ASan, UBSan and TSan. LLVM 23 also passed the realtime and fuzz probes. |
-| macOS x86-64 | Apple Clang 21 | Cross-built on arm64. CLI and relocated SDK consumer linked. No runtime qualification. |
+| macOS x86-64 | Apple Clang 21 | [Intel macOS 26](https://github.com/envoy1084/libsonus/actions/runs/49328616244/job/151791263282) passed all 28 Release tests, installed CLI and standalone library build. |
 | Linux arm64 | GCC 14.2, libstdc++, CMake 3.23.3 | Ubuntu 24.04 container, Release and both consumers |
-| Linux x86-64 | GCC 14.2 and Clang 21.1.8 | [Native CI](https://github.com/envoy1084/libsonus/actions/runs/49327685063) passed all 28 tests on Ubuntu 24.04 Release and Ubuntu 26.04 Debug with ASan/UBSan. Clang 20.1.2 also passed under Docker emulation. |
-| Windows x86-64 | MSVC | Untested |
+| Linux x86-64 | GCC 14.2 and Clang 21.1.8 | [Native CI](https://github.com/envoy1084/libsonus/actions/runs/49328616244) passed all 28 tests on Ubuntu 24.04 Release and Ubuntu 26.04 Debug with ASan/UBSan. Clang 20.1.2 also passed under Docker emulation. |
+| Windows x86-64 | MSVC 19.52, Visual Studio 2026 | [Windows Server 2025](https://github.com/envoy1084/libsonus/actions/runs/49328616244/job/151791262974) passed all 28 Release tests, installed CLI and standalone library build. |
 
 Clang 18 with Ubuntu 24.04 libstdc++ 14 failed to expose std::expected. Use the tested Clang 20 combination. CMake must recognize C++23 for the compiler. C++26 is an optional local probe. No deployment minimum for older operating systems has been qualified.
 

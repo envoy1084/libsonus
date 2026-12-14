@@ -91,7 +91,7 @@ void smoothing_preserves_position_on_retarget()
 {
     Smoother smooth;
     smooth.reset(0);
-    check(smoothing_frames(0.01, {48000, 1, 17}) == 480);
+    check(smoothing_frames(0.01, {48000, 1, 17}) == 480U);
     check(!smoothing_frames(-1, {48000, 1, 17}));
     check(smooth.retarget({1, {Smoothing::linear, 4}}) == Status::ok);
     check(smooth.next() == 0 && smooth.next() == 0.25);

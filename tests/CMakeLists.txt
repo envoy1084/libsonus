@@ -28,3 +28,14 @@ target_include_directories(reference_tone PRIVATE "${PROJECT_SOURCE_DIR}/src")
 
 sonus_test(pcm16_writer io/pcm16_writer.cpp)
 target_include_directories(pcm16_writer PRIVATE "${PROJECT_SOURCE_DIR}/src")
+
+if(TARGET sonus_cli)
+  find_package(Python3 3.10 COMPONENTS Interpreter)
+  if(Python3_Interpreter_FOUND)
+    add_test(
+      NAME tone_cli
+      COMMAND
+        "${Python3_EXECUTABLE}" -I "${CMAKE_CURRENT_SOURCE_DIR}/cli/tone.py"
+        "$<TARGET_FILE:sonus_cli>")
+  endif()
+endif()

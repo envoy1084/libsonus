@@ -1,6 +1,6 @@
 # libsonus
 
-A C++23 library for editable procedural sound. The static target `sonus::core` validates render formats and provides aligned audio buffers with checked views. An internal [reference sine](docs/oscillators.md) exercises the processing contract.
+A C++23 library for editable procedural sound. The static target `sonus::core` validates render formats and provides aligned audio buffers with checked views. The native `sonus` command renders a [reference sine](docs/oscillators.md) to a [PCM16 WAV file](docs/wav.md).
 
 ## Build and check
 
@@ -12,7 +12,17 @@ cmake --build build --config Release
 ctest --test-dir build -C Release --output-on-failure
 ```
 
-The tests cover render arithmetic, audio storage and both installed and embedded consumers. See [its CMake project](tests/consumer/CMakeLists.txt) and [its caller](tests/consumer/main.cpp) for the installed API. When embedding the source with `add_subdirectory`, link the same `sonus::core` target.
+The tests cover render arithmetic, buffers, synthesis, encoding and both installed and embedded consumers. Python 3.10 or newer enables independent CLI verification. See the [consumer project](tests/consumer/CMakeLists.txt) and [example caller](tests/consumer/main.cpp) for the installed API. When embedding the source with `add_subdirectory`, link the same `sonus::core` target.
+
+## Render a tone
+
+With a single-configuration build, run the following command in a directory where `tone.wav` does not exist.
+
+```sh
+./build/sonus tone --frequency 440 --rate 48000 --frames 48000 --gain 0.1 --out tone.wav
+```
+
+The result is one second of stereo audio. The command writes a file without starting playback. See the [CLI guide](docs/cli.md) for presets, duration, file behavior and exit codes.
 
 ## Direction
 

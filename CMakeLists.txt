@@ -36,6 +36,12 @@ target_sources(
 sonus_development_options(sonus)
 include(cmake/Install.cmake)
 
+option(SONUS_BUILD_CLI "Build the offline sonus executable"
+       ${PROJECT_IS_TOP_LEVEL})
+if(SONUS_BUILD_CLI)
+  add_subdirectory(apps/sonus)
+endif()
+
 if(PROJECT_IS_TOP_LEVEL)
   include(CTest)
   if(BUILD_TESTING)

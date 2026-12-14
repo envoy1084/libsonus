@@ -14,5 +14,7 @@ enum class Status : std::uint8_t {
   channel_size_mismatch = 7,
   overlapping_samples = 8,
   allocation_failed = 9,
+  invalid_frequency = 10,
+  invalid_amplitude = 11,
 };
 } // namespace sonus

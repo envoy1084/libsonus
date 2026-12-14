@@ -1,6 +1,6 @@
 # libsonus
 
-A C++23 library for editable procedural sound. The static target `sonus::core` validates render formats and provides aligned audio buffers with checked views. Sound generation is planned.
+A C++23 library for editable procedural sound. The static target `sonus::core` validates render formats and provides aligned audio buffers with checked views. An internal [reference sine](docs/oscillators.md) exercises the processing contract.
 
 ## Build and check
 

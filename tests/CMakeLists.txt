@@ -22,3 +22,6 @@ endfunction()
 sonus_test(render_spec core/render_spec.cpp)
 sonus_test(audio_block audio/audio_block.cpp)
 sonus_test(prepared_buffer audio/prepared_buffer.cpp)
+
+sonus_test(reference_tone dsp/oscillators/reference_tone.cpp)
+target_include_directories(reference_tone PRIVATE "${PROJECT_SOURCE_DIR}/src")

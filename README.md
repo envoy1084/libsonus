@@ -46,3 +46,5 @@ target_link_libraries(my_app PRIVATE sonus::core)
 See [build profiles](docs/platforms.md) for presets, sanitizers and version compatibility. See [dependency boundaries](docs/dependencies.md) for the offline build.
 
 See [render formats and frame arithmetic](docs/rendering.md) for the supported offline profile. The [buffer guide](docs/memory.md) includes a complete C++ example.
+
+See [audio measurements](docs/analysis.md) and the [listening sheet](docs/listening.md).

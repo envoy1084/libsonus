@@ -1,5 +1,6 @@
 """Check the installed-format audio and command contract without using the encoder."""
 
+import json
 import math
 import struct
 import subprocess
@@ -52,6 +53,32 @@ def verify_tone(root: Path) -> None:
         max(abs(x - 0.1 * y) for x, y in zip(samples, expected, strict=True))
         <= 1 / 32768
     )
+
+    tool = Path(__file__).resolve().parents[2] / "tools/audio_report.py"
+    report = json.loads(
+        subprocess.check_output(
+            [
+                sys.executable,
+                "-I",
+                tool,
+                path,
+                "--json",
+                "--tone",
+                "440",
+                "--block-size",
+                "512",
+                "--gain",
+                "0.1",
+                "--build",
+                "test",
+            ],
+            timeout=10,
+        )
+    )
+    assert report["correlation"] == 1 and report["duration_seconds"] == 1
+    assert report["block_size"] == 512 and report["build"] == "test"
+    assert abs(report["levels"][0]["tone_amplitude"] - 0.1) <= 1 / 32768
+    assert abs(report["levels"][0]["rms_dbfs"] + 23.0103) < 0.001
 
     odd = root / "odd.wav"
     run("--block-size", "113", "--duration", "1", "--out", str(odd))

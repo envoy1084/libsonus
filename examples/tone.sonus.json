@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "seed": "18446744073709551615",
+  "sample_rate": 48000,
+  "channels": 2,
+  "nodes": [
+    {
+      "id": "oscillator",
+      "type": "sonus.oscillator.sine",
+      "version": 1,
+      "label": "Reference tone",
+      "parameters": { "frequency": 440, "amplitude": 0.5 }
+    },
+    {
+      "id": "volume",
+      "type": "sonus.effect.gain",
+      "version": 1,
+      "parameters": { "gain": 0.2 }
+    }
+  ],
+  "connections": [
+    { "from": "oscillator.out", "to": "volume.in" }
+  ],
+  "output": "volume.out",
+  "metadata": { "title": "Stereo reference" },
+  "extensions": { "example.editor": { "zoom": 1.25 } }
+}

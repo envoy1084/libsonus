@@ -44,7 +44,8 @@ target_sources(
          include/sonus/processing/processor.hpp
          include/sonus/processing/builtins.hpp
          include/sonus/catalog/descriptor.hpp
-         include/sonus/catalog/registry.hpp)
+         include/sonus/catalog/registry.hpp
+         include/sonus/patch/patch.hpp)
 
 sonus_development_options(sonus)
 include(cmake/Install.cmake)
@@ -61,3 +62,5 @@ if(PROJECT_IS_TOP_LEVEL)
     add_subdirectory(tests)
   endif()
 endif()
+install(FILES schemas/patch-v1.schema.json
+        DESTINATION "${CMAKE_INSTALL_DATADIR}/sonus/schemas")

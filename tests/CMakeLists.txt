@@ -57,3 +57,21 @@ if(TARGET sonus_cli)
         "$<TARGET_FILE:sonus_cli>")
   endif()
 endif()
+
+if(Python3_Interpreter_FOUND)
+  execute_process(
+    COMMAND "${Python3_EXECUTABLE}" -I -c
+            "from jsonschema import Draft202012Validator"
+    RESULT_VARIABLE schema_import
+    ERROR_QUIET)
+  if(schema_import EQUAL 0)
+    add_test(NAME patch_schema
+             COMMAND "${Python3_EXECUTABLE}" -I
+                     "${CMAKE_CURRENT_SOURCE_DIR}/patch/schema.py")
+  endif()
+endif()
+find_program(SONUS_NODE_EXECUTABLE node)
+if(SONUS_NODE_EXECUTABLE)
+  add_test(NAME patch_seed COMMAND "${SONUS_NODE_EXECUTABLE}"
+                                   "${CMAKE_CURRENT_SOURCE_DIR}/patch/seed.mjs")
+endif()

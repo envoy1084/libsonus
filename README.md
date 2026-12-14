@@ -52,3 +52,5 @@ See [audio measurements](docs/analysis.md) and the [listening sheet](docs/listen
 Use the [processor API](docs/processing.md) to render a sine and apply gain in place.
 
 List available processors with `./build/sonus catalog --json`. See the [catalog guide](docs/catalog.md).
+
+Explore the [editable patch format](docs/patch.md) and the [stereo tone example](examples/tone.sonus.json).

@@ -1,6 +1,6 @@
 # libsonus
 
-A C++23 library for editable procedural sound. The first build exports a static library, the CMake target `sonus::core` and `sonus::version()`. Audio rendering is planned.
+A C++23 library for editable procedural sound. The static target `sonus::core` validates render formats and provides aligned audio buffers with checked views. Sound generation is planned.
 
 ## Build and check
 
@@ -12,7 +12,7 @@ cmake --build build --config Release
 ctest --test-dir build -C Release --output-on-failure
 ```
 
-The test installs into the build tree and builds a separate consumer. See [its CMake project](tests/consumer/CMakeLists.txt) and [its caller](tests/consumer/main.cpp) for the installed API. When embedding the source with `add_subdirectory`, link the same `sonus::core` target.
+The tests cover render arithmetic, audio storage and both installed and embedded consumers. See [its CMake project](tests/consumer/CMakeLists.txt) and [its caller](tests/consumer/main.cpp) for the installed API. When embedding the source with `add_subdirectory`, link the same `sonus::core` target.
 
 ## Direction
 
@@ -35,4 +35,4 @@ target_link_libraries(my_app PRIVATE sonus::core)
 
 See [build profiles](docs/platforms.md) for presets, sanitizers and version compatibility. See [dependency boundaries](docs/dependencies.md) for the offline build.
 
-See [render formats and frame arithmetic](docs/rendering.md) for the supported offline profile.
+See [render formats and frame arithmetic](docs/rendering.md) for the supported offline profile. The [buffer guide](docs/memory.md) includes a complete C++ example.

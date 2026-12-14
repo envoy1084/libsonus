@@ -6,7 +6,9 @@ project(
 
 include(cmake/Development.cmake)
 
-add_library(sonus STATIC src/version.cpp src/core/render_spec.cpp)
+add_library(
+  sonus STATIC src/version.cpp src/core/render_spec.cpp
+               src/audio/audio_block.cpp src/audio/prepared_buffer.cpp)
 add_library(sonus::core ALIAS sonus)
 set_target_properties(
   sonus
@@ -25,7 +27,9 @@ target_sources(
          include/sonus/version.hpp
          include/sonus/core/types.hpp
          include/sonus/core/status.hpp
-         include/sonus/core/render_spec.hpp)
+         include/sonus/core/render_spec.hpp
+         include/sonus/audio/audio_block.hpp
+         include/sonus/audio/prepared_buffer.hpp)
 
 sonus_development_options(sonus)
 include(cmake/Install.cmake)

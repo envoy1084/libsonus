@@ -20,3 +20,5 @@ function(sonus_test name source)
 endfunction()
 
 sonus_test(render_spec core/render_spec.cpp)
+sonus_test(audio_block audio/audio_block.cpp)
+sonus_test(prepared_buffer audio/prepared_buffer.cpp)

@@ -4,11 +4,14 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <cstdint>
 #include <numbers>
 #include <optional>
 #include <sonus/core/render_spec.hpp>
 #include <sonus/core/types.hpp>
 #include <sonus/modulation/routing.hpp>
+#include <sonus/random/stream.hpp>
+#include <span>
 
 namespace sonus::graph_detail
 {
@@ -47,6 +50,32 @@ double signal(const Target &target, ControlState &state, double value, const Ren
     return target.kind == SourceKind::sine ? 0.5 + 0.5 * std::sin(2 * std::numbers::pi * phase)
                                            : 1 - std::abs(2 * phase - 1);
 }
+// Standalone sources have no parameter events. Their validated rate or value
+// stays fixed until a lane or an incoming route takes ownership.
+void render_source(const Target &target, ControlState &state, FrameIndex frame, std::span<double> out,
+                   const RenderSpec &format) noexcept
+{
+    if (target.kind == SourceKind::constant)
+    {
+        std::ranges::fill(out, target.initial);
+        return;
+    }
+    if (target.kind == SourceKind::sample_hold)
+    {
+        const RandomStream stream(target.random);
+        while (!out.empty())
+        {
+            const auto remaining = target.period - frame % target.period;
+            const auto count = std::min<std::size_t>(static_cast<std::size_t>(remaining), out.size());
+            std::ranges::fill(out.first(count), stream.uniform({frame / target.period}));
+            out = out.subspan(count);
+            frame += count;
+        }
+        return;
+    }
+    for (auto &sample : out)
+        sample = signal(target, state, target.initial, format);
+}
 double limit(double value, const Range &r) noexcept
 {
     const double low = r.min_inclusive ? r.minimum : std::nextafter(r.minimum, r.maximum);
@@ -58,11 +87,18 @@ std::optional<std::size_t> render_controls(const RenderPlan &plan, ControlBlock 
 {
     std::size_t index = 0;
     const auto stride = plan.format.max_block_size;
+    const bool tracing_block =
+        plan.trace_frame && *plan.trace_frame >= block.origin && *plan.trace_frame - block.origin < block.frames;
     for (const auto slot : plan.control_order)
     {
         const auto &target = plan.targets[slot];
         auto &state = block.states[slot];
         auto out = block.storage.subspan(slot * stride, block.frames);
+        if (!tracing_block && target.slot == SIZE_MAX && target.segments.empty() && target.routes.empty())
+        {
+            render_source(target, state, block.origin, out, plan.format);
+            continue;
+        }
         for (FrameCount j = 0; j < block.frames; ++j)
         {
             const auto frame = block.origin + j;

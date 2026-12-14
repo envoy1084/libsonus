@@ -3,11 +3,14 @@
 #include <cmath>
 #include <cstdio>
 #include <exception>
+#include <sonus/audio/audio_block.hpp>
 #include <sonus/catalog/registry.hpp>
+#include <sonus/core/types.hpp>
 #include <sonus/graph/compiler.hpp>
 #include <sonus/graph/render_instance.hpp>
 #include <sonus/graph/validation.hpp>
 #include <sonus/modulation/routing.hpp>
+#include <sonus/patch/patch.hpp>
 #include <sonus/patch/reader.hpp>
 #include <sonus/patch/writer.hpp>
 #include <stdexcept>
@@ -57,6 +60,21 @@ void macro_mapping_and_trace()
     p.routes.front().depth = 2;
     check(!write_patch(p, registry));
 }
+void tracing_preserves_audio_across_hold_boundaries()
+{
+    const auto registry = builtin_catalog();
+    auto patch = load_patch("examples/seeded-modulation.sonus.json", registry).value();
+    patch.controls.front().period = 7;
+    auto plain = RenderInstance::create(compile_graph(patch, registry).plan).value();
+    auto traced = RenderInstance::create(compile_graph(patch, registry, {.trace_frame = 21}).plan).value();
+    for (FrameCount frames : {13U, 27U, 19U})
+    {
+        const auto actual = plain.process(frames).value();
+        const auto expected = traced.process(frames).value();
+        check(std::ranges::equal(actual.channel(0).value(), expected.channel(0).value()));
+    }
+    check(!traced.control_trace().empty());
+}
 void dependency_and_range_errors()
 {
     const auto registry = builtin_catalog();
@@ -77,6 +95,7 @@ int main()
 try
 {
     macro_mapping_and_trace();
+    tracing_preserves_audio_across_hold_boundaries();
     dependency_and_range_errors();
 }
 catch (const std::exception &error)

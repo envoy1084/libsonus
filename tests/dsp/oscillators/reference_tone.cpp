@@ -4,6 +4,7 @@
 #include <sonus/core/render_spec.hpp>
 #include <sonus/core/status.hpp>
 #include <sonus/core/types.hpp>
+#include <sonus/processing/processor.hpp>
 
 #include <algorithm>
 #include <array>
@@ -66,6 +67,30 @@ void invalid_blocks_leave_samples_and_phase_unchanged()
     check(samples[0] == 0 && samples[1] == 0);
 }
 
+void invalid_controls_leave_output_and_tuning_intact()
+{
+    std::array<Sample, 2> samples{2, 3};
+    auto mono = AudioBlock::bind(std::array<AudioBlock::Plane, 1>{samples});
+    auto tone = ReferenceTone::create({48'000, 1, 2}, {440, 1});
+    check(mono && tone);
+    check(tone->update({0, 12'000}) == Status::ok);
+    check(tone->update({1, 0.25}) == Status::ok);
+    check(tone->update({0, 24'000}) == Status::invalid_frequency);
+    check(tone->update({1, -0.1}) == Status::invalid_amplitude);
+    check(tone->update({2, 0}) == Status::invalid_parameter);
+
+    const std::array<double, 2> hz{440, 0};
+    const std::array<double, 2> gain{0.5, std::numeric_limits<double>::quiet_NaN()};
+    const std::array<double, 2> valid{0, 1};
+    check(tone->process(*mono, std::array{ParameterBlock{0, hz}}) == Status::invalid_frequency);
+    check(tone->process(*mono, std::array{ParameterBlock{1, gain}}) == Status::invalid_amplitude);
+    check(tone->process(*mono, std::array{ParameterBlock{1, valid}, ParameterBlock{1, valid}}) ==
+          Status::invalid_parameter);
+    check(samples[0] == 2 && samples[1] == 3);
+    check(tone->process(*mono) == Status::ok);
+    check(samples[0] == 0 && samples[1] == 0.25F);
+}
+
 void rejects_invalid_parameters_before_processing()
 {
     constexpr RenderSpec spec{48'000, 1, 1};
@@ -84,5 +109,6 @@ int main()
     matches_quarter_cycles_and_preserves_guards();
     phase_depends_only_on_processed_frames();
     invalid_blocks_leave_samples_and_phase_unchanged();
+    invalid_controls_leave_output_and_tuning_intact();
     rejects_invalid_parameters_before_processing();
 }

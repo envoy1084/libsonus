@@ -16,15 +16,25 @@
 
 namespace sonus
 {
+namespace
+{
+Status validate_frequency(double frequency, double nyquist) noexcept
+{
+    return frequency > 0 && frequency < nyquist ? Status::ok : Status::invalid_frequency;
+}
+Status validate_amplitude(double amplitude) noexcept
+{
+    return amplitude >= 0 && amplitude <= 1 ? Status::ok : Status::invalid_amplitude;
+}
+} // namespace
+
 Status validate(RenderSpec render, SineSettings tone) noexcept
 {
     if (const auto status = validate(render); status != Status::ok)
         return status;
-    if (!std::isfinite(tone.frequency) || tone.frequency <= 0 || tone.frequency >= render.sample_rate / 2.0)
-        return Status::invalid_frequency;
-    if (!std::isfinite(tone.amplitude) || tone.amplitude < 0 || tone.amplitude > 1)
-        return Status::invalid_amplitude;
-    return Status::ok;
+    if (const auto status = validate_frequency(tone.frequency, render.sample_rate / 2.0); status != Status::ok)
+        return status;
+    return validate_amplitude(tone.amplitude);
 }
 } // namespace sonus
 namespace sonus::dsp
@@ -46,7 +56,8 @@ Status ReferenceTone::update(ParameterUpdate parameter) noexcept
     if (parameter.index > 1)
         return Status::invalid_parameter;
     const bool pitch = parameter.index == 0;
-    auto status = validate(render_, SineSettings{pitch ? parameter.value : 1, pitch ? 0 : parameter.value});
+    auto status =
+        pitch ? validate_frequency(parameter.value, render_.sample_rate / 2.0) : validate_amplitude(parameter.value);
     if (status != Status::ok)
         return status;
     if (pitch)
@@ -70,7 +81,8 @@ Status ReferenceTone::process(AudioBlock output, std::span<const ParameterBlock>
         controls[p.index] = p.values;
         for (double value : p.values)
         {
-            const auto status = validate(render_, SineSettings{p.index == 0 ? value : 1, p.index == 1 ? value : 0});
+            const auto status =
+                p.index == 0 ? validate_frequency(value, render_.sample_rate / 2.0) : validate_amplitude(value);
             if (status != Status::ok)
                 return status;
         }

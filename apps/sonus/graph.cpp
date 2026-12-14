@@ -75,13 +75,10 @@ Json describe_graph(const GraphReport &report, bool accepted) {
       item["cycle"] = d.cycle;
     diagnostics.push_back(std::move(item));
   }
-  return {{"valid", report.valid()},
-          {"accepted", accepted},
-          {"errors", report.errors},
-          {"warnings", report.warnings},
-          {"operations", report.operations},
-          {"truncated", report.truncated()},
-          {"diagnostics", std::move(diagnostics)}};
+  return {{"valid", report.valid()},         {"accepted", accepted},
+          {"errors", report.errors},         {"warnings", report.warnings},
+          {"operations", report.operations}, {"event_slots", report.events},
+          {"truncated", report.truncated()}, {"diagnostics", std::move(diagnostics)}};
 }
 Exit graph(std::span<char *> args, bool inspect) {
   GraphRequest request;
@@ -110,6 +107,7 @@ Exit graph(std::span<char *> args, bool inspect) {
     const auto &patch = loaded->patch;
     result["sample_rate"] = patch.sample_rate;
     result["channels"] = patch.channels;
+    result["scheduled_events"] = patch.events.size();
     result["nodes"] = patch.nodes.size();
     result["connections"] = patch.connections.size();
     result["output"] = patch.output.node.value + "." + patch.output.port;

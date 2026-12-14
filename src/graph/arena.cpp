@@ -46,15 +46,17 @@ std::span<std::byte> Arena::scratch(std::size_t slot) & noexcept {
   return {storage_.get() + plan_->memory.scratch_offset,
           plan_->operations[slot].execution.processor.scratch.bytes};
 }
-void Arena::retire(std::size_t slot) noexcept {
+void Arena::retire(ActiveBlock active, FrameCount offset) noexcept {
+  const auto [slot, frames] = active;
   if (!poison_ || !plan_ || slot >= plan_->memory.values.size())
     return;
   const auto &layout = plan_->memory;
   for (auto index : layout.values[slot].retired) {
     auto *samples =
         reinterpret_cast<Sample *>(storage_.get() + index * layout.buffer_bytes);
-    std::fill_n(samples, layout.buffer_bytes / sizeof(Sample),
-                std::numeric_limits<Sample>::quiet_NaN());
+    for (ChannelCount ch = 0; ch < plan_->format.channels; ++ch)
+      std::fill_n(samples + ch * (layout.plane_bytes / sizeof(Sample)) + offset, frames,
+                  std::numeric_limits<Sample>::quiet_NaN());
   }
 }
 } // namespace sonus::graph_detail

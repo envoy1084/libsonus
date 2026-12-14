@@ -42,14 +42,14 @@ std::uint32_t integer(const Json &value, const std::string &path) {
   reject(PatchError::invalid_number, path, "Expected an unsigned 32-bit integer");
 }
 
-std::uint64_t seed(const Json &value) {
-  const auto &digits = text(value, "/seed");
+std::uint64_t decimal(const Json &value, const std::string &path) {
+  const auto &digits = text(value, path);
   std::uint64_t result{};
   const auto *end = digits.data() + digits.size();
   auto parsed = std::from_chars(digits.data(), end, result);
   if (parsed.ec != std::errc{} || parsed.ptr != end ||
       (digits.size() > 1 && digits.front() == '0'))
-    reject(PatchError::invalid_number, "/seed",
+    reject(PatchError::invalid_number, path,
            "Expected canonical unsigned 64-bit decimal text");
   return result;
 }
@@ -153,12 +153,40 @@ std::optional<std::string> optional_object(const Json &root, std::string_view na
 Patch decode(const Json &root, const Registry &registry) {
   Patch patch;
   patch.version = integer(required(root, "version"), "/version");
-  if (patch.version != patch_version)
+  if (patch.version != patch_version && patch.version != timeline_version)
     reject(PatchError::unsupported_version, "/version",
-           "Unsupported patch version. Expected version 1");
+           "Unsupported patch version. Expected version 1 or 2");
   fields(root, {},
          {"version", "sample_rate", "channels", "seed", "nodes", "connections", "output",
-          "metadata", "extensions"});
+          "metadata", "extensions", "events"});
+  if (auto it = root.find("events"); it != root.end()) {
+    if (patch.version != timeline_version || !it->is_array())
+      reject(PatchError::invalid_field, "/events", "Expected a version 2 event array");
+    for (const auto &event : *it) {
+      auto path = "/events/" + std::to_string(patch.events.size());
+      fields(event, path, {"frame", "node", "parameter", "value"});
+      const auto &frame = required(event, "frame", path);
+      const auto index = frame.is_string()
+                             ? decimal(frame, path + "/frame")
+                             : (frame.is_number_unsigned() &&
+                                        frame.get<FrameIndex>() <= 9007199254740991ULL
+                                    ? frame.get<FrameIndex>()
+                                    : UINT64_MAX);
+      if (index == UINT64_MAX)
+        reject(PatchError::event_frame, path + "/frame",
+               "Expected a frame with a representable end");
+      const auto &value = required(event, "value", path);
+      if (!value.is_number() || !std::isfinite(value.get<double>()))
+        reject(PatchError::invalid_number, path + "/value", "Expected a finite number");
+      const auto &id = text(required(event, "node", path), path + "/node");
+      const auto &parameter = text(required(event, "parameter", path), path + "/parameter");
+      if (!detail::identifier(id, false))
+        reject(PatchError::invalid_field, path + "/node", "Invalid node ID");
+      if (!detail::identifier(parameter, false))
+        reject(PatchError::invalid_field, path + "/parameter", "Invalid parameter ID");
+      patch.events.push_back({index, {id}, parameter, value.get<double>()});
+    }
+  }
   patch.sample_rate = integer(required(root, "sample_rate"), "/sample_rate");
   patch.channels = integer(required(root, "channels"), "/channels");
   const RenderSpec format{patch.sample_rate, patch.channels, 1};
@@ -166,7 +194,7 @@ Patch decode(const Json &root, const Registry &registry) {
     reject(PatchError::invalid_field, "/sample_rate", "Unsupported sample rate");
   if (validate(format) != Status::ok)
     reject(PatchError::invalid_field, "/channels", "Expected mono or stereo");
-  patch.seed = seed(required(root, "seed"));
+  patch.seed = decimal(required(root, "seed"), "/seed");
   const auto &nodes = required(root, "nodes");
   if (!nodes.is_array() || nodes.empty())
     reject(PatchError::invalid_field, "/nodes", "Expected a nonempty node array");

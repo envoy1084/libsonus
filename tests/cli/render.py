@@ -146,7 +146,43 @@ def verify_failures(root: Path) -> None:
     assert target.read_bytes() == before and not list(root.glob(".sonus-*.tmp"))
 
 
+def verify_timeline(root: Path) -> None:
+    source = examples / "stepped-gain.sonus.json"
+    path = root / "steps.wav"
+    report = render(source, path, "--block-size", "48000")
+    assert report["timeline"] == {
+        "scheduled_events": 4,
+        "applied_events": 4,
+        "pending_events": 0,
+        "processing_splits": 3,
+    }
+    other = root / "sliced.wav"
+    render(source, other, "--block-size", "257", "--unique")
+    assert path.read_bytes() == other.read_bytes()
+    with wave.open(str(path), "rb") as reader:
+        samples = struct.unpack("<96000h", reader.readframes(48000))[::2]
+        for i, g in enumerate([0.1, 0.8, 0.3, 0.0]):
+            assert (
+                abs(max(samples[i * 12000 : (i + 1) * 12000]) - round(16384 * g)) <= 1
+            )
+    patch = json.loads(source.read_text())
+    bad = root / "bad-event.json"
+    for field, value in [
+        ("frame", -1),
+        ("frame", "18446744073709551615"),
+        ("node", "missing"),
+        ("value", 5),
+    ]:
+        patch["events"][0][field] = value
+        bad.write_text(json.dumps(patch))
+        result = render(bad, root / "bad.wav", code=3)
+        assert result["graph"]["diagnostics"][0]["path"] == "/events/0/" + field
+        patch = json.loads(source.read_text())
+    assert not (root / "bad.wav").exists()
+
+
 with tempfile.TemporaryDirectory() as folder:
+    verify_timeline(Path(folder))
     verify_blocks(Path(folder))
     verify_levels(Path(folder))
     verify_failures(Path(folder))

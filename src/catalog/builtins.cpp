@@ -49,7 +49,12 @@ NodeDescriptor gain() {
             Unit::linear_gain,
             GainSettings{}.gain,
             {0, max_linear_gain},
-            {0, max_linear_gain}}},
+            {0, max_linear_gain},
+            Scale::linear,
+            {},
+            UpdateRate::sample,
+            Smoothing::none,
+            true}},
           [](RenderSpec spec, std::span<const double> values) noexcept {
             if (values.size() != 1)
               return Status::invalid_parameter;

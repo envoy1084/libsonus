@@ -1,0 +1,59 @@
+{
+  "version": 2,
+  "seed": "18446744073709551615",
+  "sample_rate": 48000,
+  "channels": 2,
+  "nodes": [
+    {
+      "id": "oscillator",
+      "type": "sonus.oscillator.sine",
+      "version": 1,
+      "label": "Reference tone",
+      "parameters": {
+        "frequency": 440,
+        "amplitude": 0.5
+      }
+    },
+    {
+      "id": "volume1",
+      "type": "sonus.effect.gain",
+      "version": 1,
+      "parameters": {
+        "gain": 0.5
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "oscillator.out",
+      "to": "volume1.in"
+    }
+  ],
+  "output": "volume1.out",
+  "events": [
+    {
+      "frame": 0,
+      "node": "volume1",
+      "parameter": "gain",
+      "value": 0.1
+    },
+    {
+      "frame": 12000,
+      "node": "volume1",
+      "parameter": "gain",
+      "value": 0.8
+    },
+    {
+      "frame": 24000,
+      "node": "volume1",
+      "parameter": "gain",
+      "value": 0.3
+    },
+    {
+      "frame": 36000,
+      "node": "volume1",
+      "parameter": "gain",
+      "value": 0
+    }
+  ]
+}

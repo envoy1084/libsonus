@@ -33,6 +33,6 @@ Include `<array>` for this example. Only one version of each ID can be registere
 | sonus.oscillator.sine | None | out | frequency, amplitude |
 | sonus.effect.gain | in | out | gain |
 
-Both processors use the render format on every port. Each audio port supports one or two channels. Gain requires one input. The catalog can also describe control and event ports with zero audio channels. A single input accepts one connection. Sum allows multiple audio or control sources. Merge allows multiple event sources. These declarations describe connections for a future graph compiler. The current [processor host](processing.md) runs one processor per call.
+Both processors use the render format on every port. Each audio port supports one or two channels. Gain requires one input. The catalog can also describe control and event ports with zero audio channels. A single input accepts one connection. Sum allows multiple audio or control sources. Merge allows multiple event sources. The [graph compiler](graph-compilation.md) currently executes audio ports. Gain supports scheduled changes at sample boundaries.
 
 See [parameter domains and mapping](parameters.md) before generating settings.

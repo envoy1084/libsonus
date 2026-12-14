@@ -25,10 +25,11 @@ bool compatible(const ProcessorInfo &actual, const ProcessorInfo &declared) noex
 struct BlockTime {
   FrameIndex origin;
   FrameCount frames;
+  FrameCount offset;
 };
 Status run(Step &step, BlockTime time) noexcept {
-  const auto [origin, frames] = time;
-  auto output = *step.output.subblock(0, frames);
+  const auto [origin, frames, offset] = time;
+  auto output = *step.output.subblock(offset, frames);
   ProcessContext context{origin, output, {}, step.scratch};
   if (!step.processor->info().has_input)
     return step.processor->process(context);
@@ -37,7 +38,7 @@ Status run(Step &step, BlockTime time) noexcept {
   // unconnected input uses the same path to supply silence.
   auto input = output.read();
   if (step.sources.size() == 1)
-    input = *step.sources.front().subblock(0, frames);
+    input = *step.sources.front().subblock(offset, frames);
   else {
     output.clear();
     for (const auto &source : step.sources) {
@@ -58,6 +59,9 @@ struct RenderInstance::State {
   Arena arena;
   RenderSpec format;
   std::size_t output_slot;
+  std::span<const graph_detail::ScheduledEvent> events;
+  std::size_t cursor{};
+  FrameIndex splits{};
   std::vector<Step> steps{};
   FrameIndex position{};
   std::optional<std::size_t> failed{};
@@ -77,8 +81,8 @@ RenderInstance::create(std::shared_ptr<const RenderPlan> plan,
     return std::unexpected(RenderError{arena.error()});
   std::optional<std::size_t> slot;
   try {
-    auto state =
-        std::make_unique<State>(State{std::move(*arena), plan->format, plan->output_slot});
+    auto state = std::make_unique<State>(
+        State{std::move(*arena), plan->format, plan->output_slot, plan->events});
     state->steps.reserve(plan->operations.size());
     for (const auto &op : plan->operations) {
       const auto index = state->steps.size();
@@ -124,24 +128,53 @@ std::expected<ReadBlock, Status> RenderInstance::process(FrameCount frames) & no
   auto output = *state.steps[state.output_slot].output.subblock(0, frames);
   if (!frames)
     return output.read();
-  for (std::size_t i = 0; i < state.steps.size(); ++i) {
-    if (auto status = run(state.steps[i], {state.position, frames}); status != Status::ok) {
-      // Earlier processors may have advanced. Retrying would desynchronize them.
-      state.failed = i;
-      output.clear();
-      return std::unexpected(status);
+  auto fail = [&](std::size_t slot, Status status) -> std::expected<ReadBlock, Status> {
+    state.failed = slot;
+    output.clear();
+    return std::unexpected(status);
+  };
+  auto cursor = state.cursor;
+  auto origin = state.position;
+  FrameIndex splits = 0;
+  while (origin < end) {
+    while (cursor < state.events.size() && state.events[cursor].frame == origin) {
+      const auto &event = state.events[cursor++];
+      if (auto status = state.steps[event.slot].processor->set_parameter(
+              {event.parameter, event.value});
+          status != Status::ok)
+        return fail(event.slot, status);
     }
-    state.arena.retire(i);
+    const auto next =
+        cursor == state.events.size() ? end : std::min(end, state.events[cursor].frame);
+    const BlockTime time{origin, static_cast<FrameCount>(next - origin),
+                         static_cast<FrameCount>(origin - state.position)};
+    for (std::size_t i = 0; i < state.steps.size(); ++i) {
+      if (auto status = run(state.steps[i], time); status != Status::ok)
+        return fail(i, status);
+      state.arena.retire({i, time.frames}, time.offset);
+    }
+    if (next < end)
+      ++splits;
+    origin = next;
   }
+  state.cursor = cursor;
+  state.splits += splits;
   state.position = end;
   return output.read();
 }
 
+EventProgress RenderInstance::event_progress() const noexcept {
+  if (!state_)
+    return {};
+  return {state_->cursor, state_->events.size() - state_->cursor, state_->splits};
+}
 void RenderInstance::reset() noexcept {
   if (!state_)
     return;
   for (auto &step : state_->steps)
     step.processor->reset();
+  state_->cursor = 0;
+  state_->splits = 0;
   state_->position = 0;
   state_->failed.reset();
 }

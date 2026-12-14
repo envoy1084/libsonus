@@ -1,7 +1,7 @@
 #pragma once
 #include "exit.hpp"
 #include "io/pcm16_writer.hpp"
-#include <sonus/graph/compiler.hpp>
+#include <sonus/graph/render_instance.hpp>
 
 namespace sonus::cli {
 struct OutputOptions {
@@ -11,6 +11,7 @@ struct OutputOptions {
 };
 struct ExportReport {
   io::WriteReport levels;
+  EventProgress events{};
   FrameIndex blocks{};
   FrameCount last_block{};
 };

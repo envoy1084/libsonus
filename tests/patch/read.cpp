@@ -36,7 +36,7 @@ void rejects_bad_documents(const Registry &catalog) {
            {"{\"x\":\"\xff\"}", PatchError::syntax, "/x"},
            {R"({"x":1e999})", PatchError::invalid_number, "/x"},
            {R"({"x":1e-999})", PatchError::invalid_number, "/x"},
-           {R"({"version":2})", PatchError::unsupported_version, "/version"},
+           {R"({"version":3})", PatchError::unsupported_version, "/version"},
            {std::string(source) + std::string(1, '\0'), PatchError::syntax, ""},
            {R"({"version":1,"x\n~/":true})", PatchError::invalid_field, "/x?~0~1"},
        }) {

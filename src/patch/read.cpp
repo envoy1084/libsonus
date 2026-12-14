@@ -7,6 +7,8 @@ PatchResult<LoadedPatch> read_patch(std::string_view document, const Registry &r
                                     PatchLimits limits) try {
   auto root = patch_detail::parse(document, limits);
   auto migrations = patch_detail::migrate(root);
+  if (auto it = root.find("events"); it != root.end() && it->size() > limits.events)
+    patch_detail::reject(PatchError::event_limit, "/events", "Too many events");
   return LoadedPatch{patch_detail::decode(root, registry), std::move(migrations)};
 } catch (const patch_detail::Rejection &error) {
   return std::unexpected(error.issue);

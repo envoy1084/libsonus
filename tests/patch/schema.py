@@ -20,3 +20,9 @@ assert not validator.is_valid({**tone, "nodes": [{**tone["nodes"][0], "id": "bad
 assert not validator.is_valid({**tone, "output": "no_port"})
 del tone["version"]
 assert not validator.is_valid(tone)
+
+timeline = json.loads((root / "schemas/patch-v2.schema.json").read_text())
+Draft202012Validator.check_schema(timeline)
+events = json.loads((root / "examples/stepped-gain.sonus.json").read_text())
+Draft202012Validator(timeline).validate(events)
+assert not validator.is_valid({**events, "version": 1})

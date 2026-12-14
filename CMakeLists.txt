@@ -30,6 +30,7 @@ add_library(
   src/graph/validate.cpp
   src/graph/resolve.cpp
   src/graph/schedule.cpp
+  src/timeline/schedule.cpp
   src/graph/liveness.cpp
   src/graph/arena.cpp
   src/graph/execute.cpp)
@@ -81,7 +82,7 @@ if(PROJECT_IS_TOP_LEVEL)
     add_subdirectory(tests)
   endif()
 endif()
-install(FILES schemas/patch-v1.schema.json
+install(FILES schemas/patch-v1.schema.json schemas/patch-v2.schema.json
         DESTINATION "${CMAKE_INSTALL_DATADIR}/sonus/schemas")
 target_include_directories(sonus SYSTEM
                            PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/third_party")

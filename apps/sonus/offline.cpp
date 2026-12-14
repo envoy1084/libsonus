@@ -83,6 +83,7 @@ export_wave(const std::shared_ptr<const RenderPlan> &plan, const OutputOptions &
     return std::unexpected(interrupted);
   if (const auto error = output.publish())
     return std::unexpected(ExportFailure{Exit::output, "publish", error.message()});
+  report.events = instance->event_progress();
   report.levels = *levels;
   return report;
 }

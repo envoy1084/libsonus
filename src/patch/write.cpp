@@ -11,9 +11,8 @@ std::string reference(const Endpoint &endpoint) {
 }
 
 Json encode(const Patch &patch, const PatchLimits &limits) {
-  if (patch.version != patch_version)
-    reject(PatchError::unsupported_version, "/version",
-           "Only patch version 1 can be written");
+  if (patch.version != patch_version && patch.version != timeline_version)
+    reject(PatchError::unsupported_version, "/version", "Expected version 1 or 2");
   if (patch.nodes.size() > limits.nodes || patch.connections.size() > limits.connections)
     reject(PatchError::limit, {}, "Too many patch entries");
   Json root = {{"version", patch.version},
@@ -21,6 +20,18 @@ Json encode(const Patch &patch, const PatchLimits &limits) {
                {"sample_rate", patch.sample_rate},
                {"channels", patch.channels},
                {"output", reference(patch.output)}};
+  if (patch.events.size() > limits.events)
+    reject(PatchError::event_limit, "/events", "Too many events");
+  for (const auto &event : patch.events) {
+    if (!std::isfinite(event.value))
+      reject(PatchError::invalid_number,
+             "/events/" + std::to_string(root["events"].size()) + "/value",
+             "Expected a finite number");
+    root["events"].push_back({{"frame", std::to_string(event.frame)},
+                              {"node", event.node.value},
+                              {"parameter", event.parameter},
+                              {"value", event.value}});
+  }
   auto &nodes = root["nodes"] = Json::array();
   for (const auto &node : patch.nodes) {
     Json object = {{"id", node.id.value}, {"type", node.type}, {"version", node.version}};

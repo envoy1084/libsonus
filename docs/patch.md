@@ -4,7 +4,7 @@ The [stereo example](../examples/tone.sonus.json) routes a 440 Hz sine with ampl
 
 ## Version 1
 
-Use UTF-8 JSON and the [Draft 2020-12 schema](../schemas/patch-v1.schema.json). CMake installs the schema under share/sonus/schemas. Include `<sonus/patch/patch.hpp>` for the owning C++ records. Each patch declares sample_rate in Hz and channels for all audio ports. Store the seed as an unsigned decimal string from "0" through "18446744073709551615" without leading zeroes. This preserves all bits through JavaScript. Future 64-bit frame positions follow the same rule.
+Use UTF-8 JSON and the [Draft 2020-12 schema](../schemas/patch-v1.schema.json). CMake installs the schema under share/sonus/schemas. Include `<sonus/patch/patch.hpp>` for the owning C++ records. Each patch declares sample_rate in Hz and channels for all audio ports. Store the seed as an unsigned decimal string from "0" through "18446744073709551615" without leading zeroes. This preserves all bits through JavaScript. Version 2 writes frame positions as decimal strings and also accepts safe unsigned JSON integers.
 
 - The root version describes the document. Each node has a separate [processor version](catalog.md). Neither identifies the renderer build.
 - Node IDs are unique and start with a lowercase ASCII letter. Other characters can be lowercase ASCII letters, digits or underscores. Labels can change without changing references.
@@ -66,6 +66,6 @@ Use `write_patch(edited, catalog)` for an in-memory UTF-8 string. Serialization 
 
 The writer expects a trusted in-memory model. It checks the completed document with the same reader limits before saving. An existing destination is replaced by renaming a closed sibling file. Validation, write, close and rename errors leave the previous file alone. This assumes a filesystem with atomic same-directory replacement. Concurrent writers can replace each other's edits. A process kill can leave a temporary file. The API provides no power-loss durability guarantee.
 
-The reader upgrades the [synthetic version 0 fixture](../tests/fixtures/patches/legacy-v0.json) in memory. Missing gain on a revision 1 gain node becomes an explicit 0.25. Authored gain stays unchanged. Inspect `loaded->migrations` before saving. Only version 1 is written.
+The reader upgrades the [synthetic version 0 fixture](../tests/fixtures/patches/legacy-v0.json) in memory. Missing gain on a revision 1 gain node becomes an explicit 0.25. Authored gain stays unchanged. Inspect `loaded->migrations` before saving. The writer preserves versions 1 and 2. Set the version to 2 before adding [events](events.md).
 
 An unsupported schema or processor revision fails without guessing an alternative. Required information must use a supported schema and registered revision. Unknown optional extensions remain inert. Retire a supported revision only after documenting a migration and checking its audible defaults against a reference. The synthetic fixture supplies no compatibility promise for other pre-release documents.

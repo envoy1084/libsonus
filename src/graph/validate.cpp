@@ -39,12 +39,16 @@ void validate(Graph &graph, const Registry &registry) {
   const auto &patch = graph.patch;
   const auto &limits = graph.options.limits;
   const RenderSpec spec{patch.sample_rate, patch.channels, graph.options.block_size};
-  if (patch.version != patch_version)
+  if (patch.version != timeline_version &&
+      (patch.version != patch_version || !patch.events.empty()))
     graph.error(PatchError::unsupported_version, "/version", "Unknown patch version",
                 "Migrate the patch first.");
   if (sonus::validate(spec) != Status::ok)
     graph.error(PatchError::invalid_field, "", "Invalid render format",
                 "Check sample rate, channels and block size.");
+  if (patch.events.size() > limits.events)
+    graph.error(PatchError::event_limit, "/events", "Too many events",
+                "Reduce the event count.");
   if (patch.nodes.empty() || patch.nodes.size() > limits.nodes)
     graph.error(PatchError::limit, "/nodes", "Node count outside budget",
                 "Check the node budget.");
@@ -162,6 +166,14 @@ std::string_view diagnostic_code(PatchError error) noexcept {
     return "scratch_limit";
   case PatchError::size_overflow:
     return "size_overflow";
+  case PatchError::unknown_event_target:
+    return "unknown_event_target";
+  case PatchError::unsupported_update:
+    return "unsupported_update";
+  case PatchError::event_density:
+    return "event_density";
+  case PatchError::event_frame:
+    return "event_frame";
   case PatchError::io:
     return "io";
   }

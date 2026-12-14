@@ -13,7 +13,7 @@ public:
   create(std::shared_ptr<const RenderPlan> plan, bool poison = false) noexcept;
   [[nodiscard]] std::expected<AudioBlock, Status> block(ActiveBlock active) & noexcept;
   [[nodiscard]] std::span<std::byte> scratch(std::size_t slot) & noexcept;
-  void retire(std::size_t slot) noexcept;
+  void retire(ActiveBlock active, FrameCount offset) noexcept;
 
 private:
   struct Release {

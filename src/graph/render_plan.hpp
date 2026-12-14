@@ -4,6 +4,12 @@
 #include <sonus/graph/compiler.hpp>
 
 namespace sonus::graph_detail {
+struct ScheduledEvent {
+  FrameIndex frame;
+  std::size_t slot;
+  std::size_t parameter;
+  double value;
+};
 struct Binding {
   std::size_t slot;
   std::size_t source_port;
@@ -26,10 +32,12 @@ public:
   graph_detail::MemoryLayout memory;
   std::uint64_t seed{};
   std::vector<graph_detail::Operation> operations;
+  std::vector<graph_detail::ScheduledEvent> events;
   std::size_t output_slot{};
   std::size_t output_port{};
 };
 namespace graph_detail {
+void schedule_events(Graph &graph, RenderPlan &plan, std::span<const std::size_t> slots);
 void layout(Graph &graph, RenderPlan &plan);
 void schedule(Graph &graph, RenderPlan &plan);
 } // namespace graph_detail

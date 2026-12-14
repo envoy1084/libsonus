@@ -13,6 +13,7 @@ struct PatchLimits {
   std::size_t values{32768};
   std::size_t nodes{1024};
   std::size_t connections{4096};
+  std::size_t events{65536};
 };
 
 enum class PatchError {
@@ -40,7 +41,11 @@ enum class PatchError {
   operation_limit,
   event_limit,
   scratch_limit,
-  size_overflow
+  size_overflow,
+  unknown_event_target,
+  unsupported_update,
+  event_density,
+  event_frame
 };
 
 struct PatchDiagnostic {

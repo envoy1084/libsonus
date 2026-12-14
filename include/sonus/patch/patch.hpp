@@ -36,6 +36,15 @@ struct PatchNode {
   bool operator==(const PatchNode &) const = default;
 };
 
+inline constexpr std::uint32_t timeline_version = 2;
+struct ParameterEvent {
+  FrameIndex frame{};
+  NodeId node;
+  std::string parameter;
+  double value{};
+  bool operator==(const ParameterEvent &) const = default;
+};
+
 struct Patch {
   std::uint32_t version{patch_version};
   std::uint64_t seed{};
@@ -47,6 +56,7 @@ struct Patch {
   // Opaque JSON objects on the wire. Hosts can preserve them without a JSON dependency.
   std::optional<std::string> metadata_json;
   std::optional<std::string> extensions_json;
+  std::vector<ParameterEvent> events{};
   bool operator==(const Patch &) const = default;
 };
 } // namespace sonus

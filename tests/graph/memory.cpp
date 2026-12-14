@@ -61,7 +61,7 @@ void preserves_branches_and_partial_blocks() {
   auto debug = Arena::create(unique.plan, true);
   check(debug.has_value());
   auto source = debug->block({0, 17}).value();
-  debug->retire(1);
+  debug->retire({1, 17}, 0);
   check(std::isnan((*source.channel(0))[0]));
 }
 

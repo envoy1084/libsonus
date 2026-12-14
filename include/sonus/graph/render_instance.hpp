@@ -3,6 +3,11 @@
 #include <sonus/graph/compiler.hpp>
 
 namespace sonus {
+struct EventProgress {
+  std::size_t applied{};
+  std::size_t pending{};
+  FrameIndex splits{};
+};
 struct RenderError {
   Status status;
   std::optional<std::size_t> slot{};
@@ -21,6 +26,7 @@ public:
 
   // The returned planes are borrowed until the next process, reset or destruction.
   [[nodiscard]] std::expected<ReadBlock, Status> process(FrameCount frames) & noexcept;
+  [[nodiscard]] EventProgress event_progress() const noexcept;
   void reset() noexcept;
   [[nodiscard]] FrameIndex position() const noexcept;
   [[nodiscard]] RenderSpec format() const noexcept;

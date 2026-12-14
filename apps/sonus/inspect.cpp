@@ -20,13 +20,23 @@ nlohmann::json describe_plan(const RenderPlan &plan) {
                      {"settings", op.settings},
                      {"inputs", std::move(inputs)}});
   }
+  Json events = Json::array();
+  for (const auto &event : plan.events)
+    events.push_back({{"frame", std::to_string(event.frame)},
+                      {"slot", event.slot},
+                      {"parameter", event.parameter},
+                      {"value", event.value}});
   return {{"block_size", plan.format.max_block_size},
+          {"events", std::move(events)},
 
           {"steps", std::move(steps)},
           {"output_slot", plan.output_slot},
           {"output_port", plan.output_port}};
 }
 void print_plan(const RenderPlan &plan) {
+  for (const auto &event : plan.events)
+    std::cout << "Frame " << event.frame << ", " << plan.operations[event.slot].id
+              << " parameter " << event.parameter << " = " << event.value << '\n';
   std::cout << "Block capacity " << plan.format.max_block_size << " frames\n";
   for (std::size_t i = 0; i < plan.operations.size(); ++i) {
     const auto &op = plan.operations[i];

@@ -29,6 +29,10 @@ struct ProcessContext {
   std::span<std::byte> scratch{};
 };
 
+struct ParameterUpdate {
+  std::size_t index;
+  double value;
+};
 class Processor {
 public:
   virtual ~Processor() = default;
@@ -38,6 +42,9 @@ public:
   [[nodiscard]] bool prepared() const noexcept { return render_.has_value(); }
   [[nodiscard]] Status prepare(RenderSpec render) noexcept;
   void reset() noexcept;
+  [[nodiscard]] Status set_parameter(ParameterUpdate parameter) noexcept {
+    return prepared() ? update(parameter) : Status::unprepared;
+  }
   // Failure silences the entire supplied output, including any aliased input.
   [[nodiscard]] Status process(ProcessContext context) noexcept;
 
@@ -46,6 +53,7 @@ protected:
 
 private:
   [[nodiscard]] Status validate_context(const ProcessContext &context) const noexcept;
+  virtual Status update(ParameterUpdate) noexcept { return Status::invalid_parameter; }
   virtual Status configure(RenderSpec render) noexcept = 0;
   virtual void restart() noexcept = 0;
   virtual Status render_block(ProcessContext context) noexcept = 0;

@@ -110,6 +110,10 @@ Exit render(std::span<char *> args) {
                         {"block_capacity", request.options.block_size},
                         {"blocks", report->blocks},
                         {"last_block_frames", report->last_block}};
+    result["timeline"] = {{"scheduled_events", patch.events.size()},
+                          {"applied_events", report->events.applied},
+                          {"pending_events", report->events.pending},
+                          {"processing_splits", report->events.splits}};
     result["audio"] = std::move(audio);
     return emit(result, Exit::success);
   }
@@ -121,6 +125,8 @@ Exit render(std::span<char *> args) {
             << frames << " frames, " << seconds << " s\n"
             << report->blocks << " blocks of up to " << request.options.block_size
             << ", final block " << report->last_block << " frames\n"
+            << report->events.applied << " events applied, " << report->events.pending
+            << " pending, " << report->events.splits << " event splits\n"
             << graph.operations << " operations, " << graph.scratch_bytes
             << " scratch bytes (" << result["graph"]["buffer_mode"].get<std::string>()
             << "), " << graph.warnings << " warnings\n"

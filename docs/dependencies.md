@@ -11,3 +11,5 @@ Keep host frameworks, device SDKs, language bindings, models and content packs i
 The private patch implementation uses the upstream [nlohmann/json 3.12.0 single header](https://github.com/nlohmann/json/blob/v3.12.0/single_include/nlohmann/json.hpp), SHA-256 `aaf127c04cb31c406e5b04a63f1ae89369fccde6d8fa7cdda1ed4f32dfc5de63`. Its [MIT license](https://github.com/nlohmann/json/blob/v3.12.0/LICENSE.MIT) ships with the installation. Keep the embedded notices when updating the amalgamated header. No external libraries or generated build steps are needed.
 
 The standard library has no JSON reader. A DOM-only load can discard duplicate names before validation. The SAX API preserves decoded keys, exposes numeric tokens and allows early termination. We chose it over yyjson's document-first API and RapidJSON's separate reader and writer adapters. The host enforces its own limits. Public headers expose no JSON implementation types. Python jsonschema and Node.js are optional test tools.
+
+See [local distribution rehearsal](distribution.md) for unsigned SDK and source archive verification.

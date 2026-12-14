@@ -80,12 +80,6 @@ void validate(Graph &graph, const Registry &registry) {
   if (!bytes || extra > std::numeric_limits<std::size_t>::max() - *bytes)
     graph.error(PatchError::size_overflow, "/nodes", "Memory size overflow",
                 "Reduce the working set.");
-  else {
-    graph.report.scratch_bytes = *bytes + extra;
-    if (graph.report.scratch_bytes > limits.scratch_bytes)
-      graph.error(PatchError::scratch_limit, "/nodes", "Scratch budget exceeded",
-                  "Reduce block size or increase the budget.");
-  }
   for (const auto &node : graph.nodes)
     if (!node.active)
       graph.report_issue(
@@ -110,6 +104,8 @@ Compilation compile_graph(const Patch &patch, const Registry &registry,
     return {std::move(graph.report), {}};
   auto plan = std::make_shared<RenderPlan>();
   graph_detail::schedule(graph, *plan);
+  if (graph.report.valid())
+    graph_detail::layout(graph, *plan);
   if (!graph.report.valid())
     plan.reset();
   return {std::move(graph.report), std::move(plan)};

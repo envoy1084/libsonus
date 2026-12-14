@@ -58,3 +58,5 @@ Explore the [editable patch format](docs/patch.md) and the [stereo tone example]
 Check a patch with `./build/sonus validate examples/tone.sonus.json --json`. See [graph validation](docs/graph-validation.md).
 
 Inspect execution order with `./build/sonus inspect examples/tone.sonus.json --plan`. See [graph compilation](docs/graph-compilation.md).
+
+Compare [working memory](docs/graph-memory.md) with `./build/sonus inspect examples/tone.sonus.json --memory` and the same command with `--unique`.

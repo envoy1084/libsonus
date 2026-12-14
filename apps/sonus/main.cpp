@@ -23,7 +23,7 @@ constexpr std::string_view usage = R"(Usage: sonus tone --out FILE [options]
   --out FILE       New PCM16 WAV file, never overwritten
   --help           Show help
   --version        Show version
-Usage: sonus inspect FILE --plan [--json] [--block-size N]
+Usage: sonus inspect FILE [--plan] [--memory] [--unique] [--json] [--block-size N]
 Usage: sonus validate FILE [--json] [--strict] [--block-size N] [--max-scratch BYTES]
 Usage: sonus catalog [describe ID] [--json]
 )";

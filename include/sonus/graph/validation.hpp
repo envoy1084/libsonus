@@ -10,9 +10,11 @@ struct GraphLimits {
   std::size_t events{65536};
   std::size_t diagnostics{64};
 };
+enum class BufferMode { reuse, unique };
 struct GraphOptions {
   FrameCount block_size{512};
   GraphLimits limits{};
+  BufferMode buffers{BufferMode::reuse};
 };
 enum class Severity { error, warning };
 struct GraphDiagnostic {

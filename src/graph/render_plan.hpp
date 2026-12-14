@@ -1,4 +1,5 @@
 #pragma once
+#include "memory_layout.hpp"
 #include "resolve.hpp"
 #include <sonus/graph/compiler.hpp>
 
@@ -22,12 +23,14 @@ namespace sonus {
 class RenderPlan {
 public:
   RenderSpec format{};
+  graph_detail::MemoryLayout memory;
   std::uint64_t seed{};
   std::vector<graph_detail::Operation> operations;
   std::size_t output_slot{};
   std::size_t output_port{};
 };
 namespace graph_detail {
+void layout(Graph &graph, RenderPlan &plan);
 void schedule(Graph &graph, RenderPlan &plan);
-}
+} // namespace graph_detail
 } // namespace sonus

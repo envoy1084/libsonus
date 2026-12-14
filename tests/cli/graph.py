@@ -59,3 +59,16 @@ with tempfile.TemporaryDirectory() as folder:
     rejected = run(path, "--plan", command="inspect", code=3)
     assert "plan" not in rejected
     assert rejected["diagnostics"][-1]["cycle"] == ["volume.out -> volume.in"]
+
+memory = run(tone, "--memory", command="inspect")["memory"]
+assert memory["physical_buffers"] == 1 and memory["total_bytes"] == 4096
+assert memory["saved_bytes"] == 4096 and memory["values"][-1]["pinned"]
+unique = run(tone, "--memory", "--unique", "--block-size", "257", command="inspect")[
+    "memory"
+]
+assert unique["total_bytes"] == 4352 and unique["plane_bytes"] == 1088
+assert run(tone, "--block-size", "257", "--max-scratch", "2176")["accepted"]
+assert (
+    run(tone, "--block-size", "257", "--max-scratch", "2175", code=3)["scratch_bytes"]
+    == 2176
+)

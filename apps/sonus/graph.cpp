@@ -14,6 +14,7 @@ struct Request {
   bool json{};
   bool strict{};
   bool plan{};
+  bool memory{};
 };
 template <typename T> bool number(std::string_view text, T &value) {
   const auto *begin = text.data();
@@ -28,7 +29,11 @@ bool parse(Request &request, std::span<char *> args) {
     args = args.subspan(1);
     if (!seen.insert(flag).second)
       return false;
-    if (flag == "--plan")
+    if (flag == "--memory")
+      request.memory = true;
+    else if (flag == "--unique")
+      request.options.buffers = BufferMode::unique;
+    else if (flag == "--plan")
       request.plan = true;
     else if (flag == "--json")
       request.json = true;
@@ -78,8 +83,9 @@ Json describe(const GraphReport &report, bool accepted) {
 Exit graph(std::span<char *> args, bool inspect) {
   Request request;
   if (args.empty() || std::string_view(args.front()).starts_with("--") ||
-      !parse(request, args.subspan(1)) || inspect != request.plan) {
-    std::cerr << "Usage: sonus inspect FILE --plan | sonus validate FILE [--strict] "
+      !parse(request, args.subspan(1)) || inspect != (request.plan || request.memory)) {
+    std::cerr << "Usage: sonus inspect FILE [--plan] [--memory] [--unique] | sonus "
+                 "validate FILE [--strict] "
                  "[--json] [--block-size N] "
                  "[--max-scratch BYTES]\n";
     return Exit::arguments;
@@ -106,6 +112,10 @@ Exit graph(std::span<char *> args, bool inspect) {
   }
   if (request.plan && compiled.plan)
     result["plan"] = describe_plan(*compiled.plan);
+  if ((request.memory || request.plan) && compiled.plan)
+    result["memory"] = describe_memory(*compiled.plan);
+  if (loaded)
+    result["scratch_bytes"] = report.scratch_bytes;
   if (request.json)
     std::cout << result.dump() << '\n';
   else {
@@ -128,6 +138,8 @@ Exit graph(std::span<char *> args, bool inspect) {
     }
     if (request.plan && compiled.plan)
       print_plan(*compiled.plan);
+    if (request.memory && compiled.plan)
+      print_memory(*compiled.plan);
     if (report.truncated())
       std::cout << "Additional diagnostics omitted\n";
   }

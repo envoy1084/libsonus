@@ -42,3 +42,7 @@ Successful summaries go to standard output. Errors go to standard error.
 ## Inspect built-in processors
 
 Run `sonus catalog` to list IDs and `sonus catalog describe sonus.effect.gain` for details. Append `--json` to either command for [structured metadata](catalog.md). Invalid syntax returns 2 and an unknown node returns 3.
+
+## Check a patch before playback
+
+Run `sonus validate FILE` for diagnostics. Use `sonus inspect FILE --plan --memory` to see the active schedule and aligned buffer offsets. Both accept `--strict`, `--json`, `--unique`, `--block-size N` and `--max-scratch BYTES`. See [graph validation](graph-validation.md) for the reporting contract.

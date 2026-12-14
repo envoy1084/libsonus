@@ -8,6 +8,6 @@ Connections require a known source output and destination input of the same kind
 
 The compiler walks backward from the audio output and required side effects. A disconnected branch stays in the project and gets a warning. Validation still checks its ports and settings. Only active nodes contribute to operation and event totals.
 
-GraphLimits defaults to 1024 nodes, 4096 routes, 1024 operations, 65536 event slots, 64 MiB of working memory and 64 diagnostics. The structural pass checks a lower bound of one audio block plus the largest processor scratch request. CPU cost and persistent processor state are outside the scratch budget.
+GraphLimits defaults to 1024 nodes, 4096 routes, 1024 operations, 65536 event slots, 64 MiB of working memory and 64 diagnostics. The compiler checks the exact [aligned memory layout](graph-memory.md) after scheduling. Use `--unique` to budget a separate buffer per operation. CPU cost and persistent processor state are outside the scratch budget.
 
 The report counts errors and warnings even after the diagnostic cap. Each diagnostic carries a patch error, a suggested fix and applicable endpoint or related route. Paths refer to the original document. JSON valid reflects errors. Accepted also accounts for strict mode. Exit codes are 0 for accepted, 2 for command syntax, 3 for rejection and 4 for file errors.

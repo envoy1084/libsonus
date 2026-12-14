@@ -28,7 +28,9 @@ add_library(
   src/io/output_file.cpp
   src/graph/validate.cpp
   src/graph/resolve.cpp
-  src/graph/schedule.cpp)
+  src/graph/schedule.cpp
+  src/graph/liveness.cpp
+  src/graph/arena.cpp)
 add_library(sonus::core ALIAS sonus)
 set_target_properties(
   sonus

@@ -1,0 +1,152 @@
+"""Verify patch export against an independent PCM decoder and analytic sine."""
+
+import json
+import math
+import struct
+import subprocess
+import sys
+import tempfile
+import wave
+from pathlib import Path
+from typing import Any
+
+exe = sys.argv[1]
+examples = Path(__file__).resolve().parents[2] / "examples"
+gain = examples / "gain.sonus.json"
+
+
+def render(source: Path, target: Path, *options: str, code: int = 0) -> dict[str, Any]:
+    result = subprocess.run(
+        [exe, "render", source, "--out", target, *options, "--json"],
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=20,
+    )
+    assert result.returncode == code, result
+    report = json.loads(result.stdout)
+    assert report["success"] == (code == 0)
+    if code:
+        assert report["error"]["code"] and report["error"]["message"]
+    return dict(report)
+
+
+def verify_blocks(root: Path) -> None:
+    frames = 48001
+    reference = root / "1.wav"
+    for size in (1, 64, 257):
+        path = root / f"{size}.wav"
+        result = render(gain, path, "--frames", str(frames), "--block-size", str(size))
+        assert result["seed"] == "18446744073709551615"
+        assert result["schema_version"] == 1 and result["engine_version"]
+        assert result["render"] == {
+            "frames": frames,
+            "blocks": math.ceil(frames / size),
+            "last_block_frames": frames % size or size,
+            "duration_seconds": frames / 48000,
+            "block_capacity": size,
+        }
+        assert path.read_bytes() == reference.read_bytes()
+        with wave.open(str(path), "rb") as reader:
+            assert reader.getparams()[:4] == (2, 2, 48000, frames)
+            pcm = struct.unpack(f"<{2 * frames}h", reader.readframes(frames))
+        assert pcm[::2] == pcm[1::2]
+        for i, sample in enumerate(pcm[::2]):
+            assert abs(sample - round(8192 * math.sin(math.tau * 440 * i / 48000))) <= 1
+        audio = result["audio"]
+        assert audio["peak"] == max(pcm) / 32768 == 0.25
+        assert math.isclose(audio["peak_dbfs"], 20 * math.log10(0.25))
+        rms = math.sqrt(sum(x * x for x in pcm) / len(pcm)) / 32768
+        assert abs(audio["rms"] - rms) < 1 / 32768
+        assert audio["channels"] == [{"peak": 0.25, "rms": audio["rms"]}] * 2
+
+    chain = examples / "gain-chain.sonus.json"
+    reused = render(chain, root / "reuse.wav", "--frames", str(frames))
+    unique = render(chain, root / "unique.wav", "--frames", str(frames), "--unique")
+    assert reused["graph"]["scratch_bytes"] < unique["graph"]["scratch_bytes"]
+    assert (
+        (root / "reuse.wav").read_bytes()
+        == (root / "unique.wav").read_bytes()
+        == reference.read_bytes()
+    )
+    source = json.loads(gain.read_text())
+    source["nodes"].pop()
+    source.update(connections=[], output="oscillator.out")
+    patch = root / "source.json"
+    patch.write_text(json.dumps(source))
+    unity = render(patch, root / "unity.wav")
+    assert unity["audio"]["peak"] == 2 * reused["audio"]["peak"]
+    tone = root / "tone.wav"
+    subprocess.run(
+        [exe, "tone", "--gain", "0.5", "--out", tone], check=True, timeout=10
+    )
+    assert tone.read_bytes() == (root / "unity.wav").read_bytes()
+
+
+def verify_levels(root: Path) -> None:
+    silence = root / "silence.wav"
+    quiet = render(examples / "silence.sonus.json", silence)
+    assert quiet["audio"]["peak_dbfs"] is None and quiet["audio"]["rms"] == 0
+    assert silence.read_bytes()[44:] == bytes(48000 * 4)
+    source = json.loads(gain.read_text())
+    source.update(channels=1, sample_rate=8000)
+    source["nodes"][0]["parameters"]["frequency"] = 2000
+    source["nodes"][1]["parameters"]["gain"] = 4
+    patch = root / "loud.json"
+    patch.write_text(json.dumps(source))
+    target = root / "loud.wav"
+    loud = render(patch, target, "--duration", "0.0003125")
+    assert loud["audio"]["peak"] == 2 and loud["audio"]["clipped_samples"] == 1
+    with wave.open(str(target), "rb") as reader:
+        assert reader.getparams()[:4] == (1, 2, 8000, 3)
+        assert struct.unpack("<hhh", reader.readframes(3)) == (0, 32767, 0)
+    for i in range(70):
+        name = f"boost{i}"
+        source["nodes"].append({**source["nodes"][1], "id": name})
+        source["connections"].append({"from": source["output"], "to": name + ".in"})
+        source["output"] = name + ".out"
+    patch.write_text(json.dumps(source))
+    overflow = root / "overflow.wav"
+    assert render(patch, overflow, code=3)["error"]["code"] == "nonfinite"
+    assert not overflow.exists()
+
+
+def verify_failures(root: Path) -> None:
+    target = root / "new.wav"
+    for flags, code in [
+        (["--duration", "1", "--frames", "2"], 2),
+        (["--rate", "44100"], 2),
+        (["--unique", "--unique"], 2),
+        (["--block-size", "3x"], 2),
+        (["--frames"], 2),
+        (["--duration", "nan"], 3),
+        (["--frames", "0"], 3),
+        (["--frames", "1073741815"], 3),
+        (["--max-scratch", "4095"], 3),
+    ]:
+        render(gain, target, *flags, code=code)
+    patch = root / "invalid.json"
+    render(patch, target, code=4)
+    render(gain, root / "missing" / "test.wav", code=4)
+    source = json.loads(gain.read_text())
+    source["nodes"].append({**source["nodes"][0], "id": "unused"})
+    patch.write_text(json.dumps(source))
+    strict = render(patch, target, "--strict", code=3)
+    assert strict["graph"]["valid"] and not strict["graph"]["accepted"]
+    assert not target.exists()
+    assert render(patch, target)["graph"]["warnings"] == 1
+    before = target.read_bytes()
+    render(gain, target, code=4)
+    source["connections"][0]["from"] = source["output"]
+    patch.write_text(json.dumps(source))
+    bad = render(patch, target, code=3)
+    assert any(d.get("cycle") for d in bad["graph"]["diagnostics"])
+    patch.write_text("{")
+    assert render(patch, target, code=3)["graph"]["errors"] == 1
+    assert target.read_bytes() == before and not list(root.glob(".sonus-*.tmp"))
+
+
+with tempfile.TemporaryDirectory() as folder:
+    verify_blocks(Path(folder))
+    verify_levels(Path(folder))
+    verify_failures(Path(folder))

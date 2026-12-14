@@ -1,5 +1,6 @@
 #include "pcm16_writer.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <limits>
 #include <ostream>
@@ -91,6 +92,10 @@ std::expected<void, WriteError> Pcm16Writer::write(ReadBlock block) {
       const auto sample = planes[c][i];
       if (!std::isfinite(sample))
         return std::unexpected(WriteError::nonfinite_sample);
+      auto &levels = report_.channels[c];
+      const double value = sample;
+      levels.peak = std::max(levels.peak, std::abs(value));
+      levels.sum_squares += value * value;
       if (std::abs(sample) > 1)
         ++report_.clipped_samples;
       put16(bytes.data() + used, quantize(sample));

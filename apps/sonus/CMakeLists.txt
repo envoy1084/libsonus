@@ -1,5 +1,13 @@
-add_executable(sonus_cli main.cpp catalog.cpp arguments.cpp tone.cpp graph.cpp
-                         inspect.cpp)
+add_executable(
+  sonus_cli
+  main.cpp
+  catalog.cpp
+  arguments.cpp
+  tone.cpp
+  graph.cpp
+  inspect.cpp
+  offline.cpp
+  render.cpp)
 set_target_properties(
   sonus_cli
   PROPERTIES OUTPUT_NAME sonus

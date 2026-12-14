@@ -10,7 +10,7 @@ using namespace sonus::io;
 
 void writes_interleaved_pcm_and_counts_only_out_of_range_samples() {
   const std::array<Sample, 4> left{-1, -0.5F, 0, 2};
-  const std::array<Sample, 4> right{1, 0.5F, -2, 0};
+  const std::array<Sample, 4> right{1, 0.5F, -3, 0};
   auto input = ReadBlock::bind(std::array<ReadBlock::Plane, 2>{left, right});
   std::ostringstream stream;
   Pcm16Writer writer(stream);
@@ -19,6 +19,8 @@ void writes_interleaved_pcm_and_counts_only_out_of_range_samples() {
   check(writer.write(*input->subblock(3, 1)).has_value());
   auto report = writer.finish();
   check(report && report->frames_written == 4 && report->clipped_samples == 2);
+  check(report->channels[0].peak == 2 && report->channels[0].sum_squares == 5.25);
+  check(report->channels[1].peak == 3 && report->channels[1].sum_squares == 10.25);
   const auto wav = stream.str();
   check(wav.size() == 60);
   check(wav.substr(0, 4) == "RIFF" && wav[4] == 52 && wav.substr(8, 8) == "WAVEfmt ");

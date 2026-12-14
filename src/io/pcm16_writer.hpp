@@ -2,6 +2,7 @@
 
 #include <sonus/audio/audio_block.hpp>
 
+#include <array>
 #include <iosfwd>
 
 namespace sonus::io {
@@ -15,7 +16,12 @@ enum class WriteError {
   inactive,
 };
 
+struct ChannelLevels {
+  double peak{};
+  double sum_squares{};
+};
 struct WriteReport {
+  std::array<ChannelLevels, max_channels> channels{};
   FrameIndex frames_written{};
   std::uint64_t clipped_samples{};
 };

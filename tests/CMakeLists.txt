@@ -35,6 +35,11 @@ if(Python3_Interpreter_FOUND)
                                      "${CMAKE_CURRENT_SOURCE_DIR}/analysis.py")
   if(TARGET sonus_cli)
     add_test(
+      NAME render_cli
+      COMMAND
+        "${Python3_EXECUTABLE}" -I "${CMAKE_CURRENT_SOURCE_DIR}/cli/render.py"
+        "$<TARGET_FILE:sonus_cli>")
+    add_test(
       NAME tone_cli
       COMMAND
         "${Python3_EXECUTABLE}" -I "${CMAKE_CURRENT_SOURCE_DIR}/cli/tone.py"

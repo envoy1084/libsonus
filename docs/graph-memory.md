@@ -16,4 +16,4 @@ Each playback instance needs its own arena. The internal arena allocates once be
 
 The budget includes audio, alignment padding and processor scratch. It excludes plan metadata, allocation overhead and persistent processor state. A failure returns no plan. A successful compile computes sizes without reserving audio memory. Allocation can still fail during preparation. Event slots have a separate limit.
 
-The tests run real sine and gain blocks with a test-only summing operation. The command line inspects plans. Rendering a patch to a WAV file is a separate step.
+The tests run real sine and gain blocks with a test-only summing operation. Use the [render command](rendering-cli.md) to compare WAV exports with and without reuse.

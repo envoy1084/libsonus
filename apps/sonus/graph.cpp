@@ -9,20 +9,14 @@
 namespace sonus::cli {
 namespace {
 using Json = nlohmann::json;
-struct Request {
-  GraphOptions options{};
-  bool json{};
-  bool strict{};
-  bool plan{};
-  bool memory{};
-};
 template <typename T> bool number(std::string_view text, T &value) {
   const auto *begin = text.data();
   auto end = begin + text.size();
   auto result = std::from_chars(begin, end, value);
   return result.ec == std::errc{} && result.ptr == end;
 }
-bool parse(Request &request, std::span<char *> args) {
+} // namespace
+bool parse_graph(GraphRequest &request, std::span<char *> args, OutputOptions *output) {
   std::set<std::string_view> seen;
   while (!args.empty()) {
     std::string_view flag = args.front();
@@ -40,7 +34,8 @@ bool parse(Request &request, std::span<char *> args) {
     else if (flag == "--strict")
       request.strict = true;
     else {
-      if (args.empty())
+      if (args.empty() || !*args.front() ||
+          std::string_view(args.front()).starts_with("--"))
         return false;
       if (flag == "--block-size") {
         if (!number(args.front(), request.options.block_size))
@@ -48,14 +43,23 @@ bool parse(Request &request, std::span<char *> args) {
       } else if (flag == "--max-scratch") {
         if (!number(args.front(), request.options.limits.scratch_bytes))
           return false;
+      } else if (output && flag == "--frames") {
+        if (!number(args.front(), output->frames.emplace()))
+          return false;
+      } else if (output && flag == "--duration") {
+        if (!number(args.front(), output->duration))
+          return false;
+      } else if (output && flag == "--out") {
+        output->destination = args.front();
       } else
         return false;
       args = args.subspan(1);
     }
   }
-  return true;
+  return !output || (!request.plan && !request.memory && !output->destination.empty() &&
+                     !(output->frames && seen.contains("--duration")));
 }
-Json describe(const GraphReport &report, bool accepted) {
+Json describe_graph(const GraphReport &report, bool accepted) {
   Json diagnostics = Json::array();
   for (const auto &d : report.diagnostics) {
     Json item = {{"code", diagnostic_code(d.issue.code)},
@@ -79,11 +83,11 @@ Json describe(const GraphReport &report, bool accepted) {
           {"truncated", report.truncated()},
           {"diagnostics", std::move(diagnostics)}};
 }
-} // namespace
 Exit graph(std::span<char *> args, bool inspect) {
-  Request request;
+  GraphRequest request;
   if (args.empty() || std::string_view(args.front()).starts_with("--") ||
-      !parse(request, args.subspan(1)) || inspect != (request.plan || request.memory)) {
+      !parse_graph(request, args.subspan(1)) ||
+      inspect != (request.plan || request.memory)) {
     std::cerr << "Usage: sonus inspect FILE [--plan] [--memory] [--unique] | sonus "
                  "validate FILE [--strict] "
                  "[--json] [--block-size N] "
@@ -101,7 +105,7 @@ Exit graph(std::span<char *> args, bool inspect) {
   } else
     compiled = compile_graph(loaded->patch, catalog, request.options);
   const bool accepted = report.valid() && (!request.strict || !report.warnings);
-  auto result = describe(report, accepted);
+  auto result = describe_graph(report, accepted);
   if (loaded) {
     const auto &patch = loaded->patch;
     result["sample_rate"] = patch.sample_rate;

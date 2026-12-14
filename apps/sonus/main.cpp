@@ -23,6 +23,8 @@ constexpr std::string_view usage = R"(Usage: sonus tone --out FILE [options]
   --out FILE       New PCM16 WAV file, never overwritten
   --help           Show help
   --version        Show version
+Usage: sonus render FILE --out FILE [--duration SEC | --frames N] [--block-size N]
+  [--max-scratch BYTES] [--unique] [--strict] [--json]
 Usage: sonus inspect FILE [--plan] [--memory] [--unique] [--json] [--block-size N]
 Usage: sonus validate FILE [--json] [--strict] [--block-size N] [--max-scratch BYTES]
 Usage: sonus catalog [describe ID] [--json]
@@ -35,6 +37,15 @@ Exit run(std::span<char *> args) {
     return sonus::cli::graph(args.subspan(1));
   if (!args.empty() && std::string_view(args.front()) == "catalog")
     return sonus::cli::catalog(args.subspan(1));
+  if (!args.empty() && std::string_view(args.front()) == "render") {
+    if (args.size() == 2 && std::string_view(args[1]) == "--help") {
+      std::cout << usage;
+      return Exit::success;
+    }
+    std::signal(SIGINT, sonus::cli::cancel_render);
+    std::signal(SIGTERM, sonus::cli::cancel_render);
+    return sonus::cli::render(args.subspan(1));
+  }
   const bool tone = !args.empty() && std::string_view(args.front()) == "tone";
   if (tone)
     args = args.subspan(1);

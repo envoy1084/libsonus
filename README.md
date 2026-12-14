@@ -1,6 +1,6 @@
 # libsonus
 
-A C++23 library for editable procedural sound. The static target `sonus::core` validates render formats and provides aligned audio buffers with checked views. The native `sonus` command renders a [reference sine](docs/oscillators.md) to a [PCM16 WAV file](docs/wav.md).
+A C++23 library for editable procedural sound. The static target `sonus::core` validates render formats and provides aligned audio buffers with checked views. The native `sonus` command renders editable patches and a [reference sine](docs/oscillators.md) to a [PCM16 WAV file](docs/wav.md).
 
 ## Build and check
 
@@ -24,9 +24,11 @@ With a single-configuration build, run the following command in a directory wher
 
 The result is one second of stereo audio. The command writes a file without starting playback. See the [CLI guide](docs/cli.md) for presets, duration, file behavior and exit codes.
 
-## Direction
+## Render an editable patch
 
-The planned renderer accepts a versioned sound program. A person, editor or optional AI tool can edit that program. Audio playback should work offline without inference. The local research workspace is excluded from Git. Its entry point is `research/README.md` on the planning machine.
+Run `./build/sonus render examples/gain.sonus.json --out gain.wav --json` from the project root. Edit the frequency in the [patch](examples/gain.sonus.json) and choose another filename to hear the change. See [render options and reports](docs/rendering-cli.md).
+
+Rendering runs offline. The local research workspace is excluded from Git. Its entry point is `research/README.md` on the planning machine.
 
 The public target requests C++23. Check each new standard library facility against the supported compiler and runtime matrix. C++26 builds are optional compatibility probes.
 

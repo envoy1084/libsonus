@@ -1,6 +1,7 @@
 #pragma once
-#include "tone.hpp"
+#include "exit.hpp"
 #include <sonus/catalog/registry.hpp>
+#include <span>
 
 namespace sonus::cli {
 [[nodiscard]] Exit catalog(std::span<char *> args);

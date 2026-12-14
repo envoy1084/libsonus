@@ -38,19 +38,19 @@ std::expected<ToneOptions, std::string> parse_tone(std::span<char *> args) {
     else if (key == "--block-size")
       valid = parse_number(value, options.render.max_block_size);
     else if (key == "--frames")
-      valid = parse_number(value, options.frames.emplace());
+      valid = parse_number(value, options.output.frames.emplace());
     else if (key == "--duration")
-      valid = parse_number(value, options.duration);
+      valid = parse_number(value, options.output.duration);
     else if (key == "--out")
-      options.destination = value;
+      options.output.destination = value;
     else
       return std::unexpected("unknown option " + std::string(key));
     if (!valid)
       return std::unexpected("invalid number for " + std::string(key));
   }
-  if (options.destination.empty())
+  if (options.output.destination.empty())
     return std::unexpected("--out requires a destination");
-  if (options.frames && seen.contains("--duration"))
+  if (options.output.frames && seen.contains("--duration"))
     return std::unexpected("choose either --frames or --duration");
   return options;
 }

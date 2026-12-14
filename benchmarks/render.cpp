@@ -55,6 +55,21 @@ void compile(benchmark::State &state, const std::string &name)
     }
 }
 
+void prepare(benchmark::State &state, const std::string &name)
+{
+    auto registry = builtin_catalog();
+    const auto compiled = compile_graph(fixture(registry, name), registry, {.block_size = 128});
+    for (auto iteration : state)
+    {
+        (void)iteration;
+        auto player = RenderInstance::create(compiled.plan);
+        if (!player)
+            std::abort();
+        benchmark::DoNotOptimize(player);
+    }
+}
+
+constexpr std::size_t blocks = 1000;
 void render(benchmark::State &state, const std::string &name)
 {
     using Clock = std::chrono::steady_clock;
@@ -67,7 +82,6 @@ void render(benchmark::State &state, const std::string &name)
         if (!player.process(frames))
             std::abort();
     player.reset();
-    constexpr std::size_t blocks = 1000;
     std::array<double, blocks> times{};
     std::size_t index = 0;
     for (auto iteration : state)
@@ -87,6 +101,10 @@ void render(benchmark::State &state, const std::string &name)
     state.counters["p50_us"] = times[499];
     state.counters["p95_us"] = times[949];
     state.counters["p99_us"] = times[989];
+    state.counters["p999_us"] = times[998];
+    state.counters["p99_deadline_percent"] = 100 * times[989] / deadline;
+    state.counters["rate_hz"] = patch.sample_rate;
+    state.counters["channels"] = patch.channels;
     state.counters["worst_us"] = times.back();
     state.counters["deadline_us"] = deadline;
     state.counters["overruns"] =
@@ -100,14 +118,21 @@ try
     benchmark::Initialize(&argc, argv);
     if (benchmark::ReportUnrecognizedArguments(argc, argv))
         return 1;
-    for (const std::string name : {"gain", "pitch-sweep", "dense"})
+    benchmark::AddCustomContext("compiler", SONUS_BENCH_CXX);
+    benchmark::AddCustomContext("build", SONUS_BENCH_BUILD);
+    benchmark::AddCustomContext("platform", SONUS_BENCH_SYSTEM);
+    for (const std::string name :
+         {"gain", "gain-chain", "stepped-gain", "pitch-sweep", "macro", "vibrato", "seeded-modulation", "dense"})
     {
         benchmark::RegisterBenchmark(("compile/" + name).c_str(), compile, name)->Iterations(100);
+        benchmark::RegisterBenchmark(("prepare/" + name).c_str(), prepare, name)->Iterations(100);
         benchmark::RegisterBenchmark(("render/" + name).c_str(), render, name)
+            ->Arg(32)
             ->Arg(64)
             ->Arg(128)
             ->Arg(257)
-            ->Iterations(1000);
+            ->Arg(512)
+            ->Iterations(blocks);
     }
     benchmark::RunSpecifiedBenchmarks();
     benchmark::Shutdown();

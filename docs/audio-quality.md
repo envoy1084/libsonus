@@ -48,10 +48,12 @@ Install Google Benchmark with its CMake package. Pass benchmark_DIR at configure
 ~~~sh
 cmake --preset bench
 cmake --build --preset bench
-build/bench/benchmarks/render_benchmark --benchmark_out=build/bench/results.json --benchmark_out_format=json
-python3 tools/ci/compare.py baseline.json build/bench/results.json --max-percent 10
+build/bench/benchmarks/render_benchmark --benchmark_repetitions=7 --benchmark_out=build/bench/baseline.json --benchmark_out_format=json
+# Rebuild the same benchmark with the candidate engine before the next command.
+build/bench/benchmarks/render_benchmark --benchmark_repetitions=7 --benchmark_out=build/bench/results.json --benchmark_out_format=json
+python3 tools/ci/compare.py build/bench/baseline.json build/bench/results.json --max-percent 10
 ~~~
 
-Choose the threshold after measuring variance. The example uses 10 percent. The comparison checks matching case names, host and library build type. It rejects overruns, missing cases and slowdowns beyond the selected budget. Compare identical compiler settings and one run per case. Keep the baseline file separate from the output.
+Choose a budget after measuring variance. The example uses 10 percent. The comparison takes the median of each run’s render p99 or compile and preparation CPU time. Use --percentile p50, p95 or p999 to select another render percentile. Keep raw repetitions. Missing or duplicate repetitions, different case sets, build types, compilers, platforms, hosts and any missed deadline fail the comparison. Use the same fixture files and compiler flags on both revisions.
 
-Each fixture measures compilation separately. The render cases use 50 warm-up blocks followed by 1,000 timed calls at each block size. They restart the patch before passing one second. Only process calls contribute to the percentile counters. The dense case uses 32 sine controls. The deadline is the entire host block interval. A device host has other work to do in that interval. These measurements do not qualify real-time playback.
+The eight workloads include a gain chain, stepped events, automation, macros, vibrato, seeded modulation and 32 simultaneous sine controls. Compilation and instance creation with teardown each run 100 times. Preparation uses a 128-frame capacity. Rendering warms up for 50 blocks, resets, then measures 1,000 process calls at each of 32, 64, 128, 257 and 512 frames. Each run restarts before crossing one second. Reports include p50, p95, p99, p99.9, worst time, scratch bytes and p99 as a percentage of the block deadline. That deadline includes work a real host must do outside this library. These offline measurements do not qualify playback.

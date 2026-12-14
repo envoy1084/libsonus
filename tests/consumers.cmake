@@ -4,7 +4,8 @@ set(_cache "${CMAKE_CURRENT_BINARY_DIR}/consumer-cache.cmake")
 file(WRITE "${_cache}" "")
 foreach(
   key IN
-  ITEMS SONUS_COVERAGE
+  ITEMS SONUS_RUNTIME_CHECK
+        SONUS_COVERAGE
         CMAKE_TOOLCHAIN_FILE
         CMAKE_CXX_COMPILER
         CMAKE_CXX_COMPILER_TARGET

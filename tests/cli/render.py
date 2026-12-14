@@ -280,6 +280,18 @@ def verify_automation(root: Path) -> None:
 
 
 def verify_modulation(root: Path) -> None:
+    # Closed-form sum of the 5 Hz pitch increments before sample n.
+    vibrato = root / "vibrato.wav"
+    render(examples / "vibrato.sonus.json", vibrato, "--block-size", "257")
+    angle = math.pi * 5 / 48000
+    for n, sample in enumerate(
+        struct.unpack("<96000h", vibrato.read_bytes()[44:])[::2]
+    ):
+        wobble = math.sin(n * angle) * math.sin((n - 1) * angle) / math.sin(angle)
+        phase = math.tau * (440 * n + 6 * wobble) / 48000
+        envelope = min(1, n / 12000, (47999 - n) / 11999)
+        assert abs(sample - round(8192 * envelope * math.sin(phase))) <= 1, (n, sample)
+
     source = examples / "seeded-modulation.sonus.json"
     reference = root / "held.wav"
     render(source, reference, "--block-size", "1")

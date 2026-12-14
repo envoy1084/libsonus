@@ -103,6 +103,18 @@ sonus_test(timeline_events timeline/events.cpp)
 sonus_test(transport timeline/transport.cpp)
 set_tests_properties(transport PROPERTIES WORKING_DIRECTORY
                                           "${PROJECT_SOURCE_DIR}")
+find_package(Threads REQUIRED)
+sonus_test(realtime_processing realtime/processing.cpp)
+target_link_libraries(realtime_processing PRIVATE Threads::Threads)
+set_tests_properties(realtime_processing PROPERTIES WORKING_DIRECTORY
+                                                    "${PROJECT_SOURCE_DIR}")
+if(SONUS_RUNTIME_CHECK OR SONUS_SANITIZE)
+  # Instrumented runtimes interpose the same allocation operators.
+  target_compile_definitions(realtime_processing PRIVATE SONUS_INSTRUMENTED)
+endif()
+if(SONUS_RUNTIME_CHECK STREQUAL "realtime")
+  target_compile_definitions(realtime_processing PRIVATE SONUS_RTSAN)
+endif()
 sonus_test(automation automation/lanes.cpp)
 sonus_test(modulation modulation/routing.cpp)
 set_tests_properties(modulation PROPERTIES WORKING_DIRECTORY

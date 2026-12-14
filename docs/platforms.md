@@ -69,3 +69,5 @@ The linter also checks direct includes, identifier naming, missing overrides and
 ## Hosted checks
 
 The [native workflow](../.github/workflows/native.yml) requests GCC, Clang with sanitizers, Apple Clang and MSVC builds, an independent minimum-CMake job, formatting, lint and coverage. Scheduled and manual jobs add Linux arm64 and the exploratory C++26 build. Each native matrix job builds a standalone library, installs the CLI and retains test inventory and logs. Runner selection describes requested checks. The support table above records actual evidence. Run `actionlint` after editing workflows. Keep actions pinned by full commit and grant read-only repository access.
+
+See [audio quality checks](audio-quality.md) for runtime instrumentation, fuzzing and benchmark comparisons.

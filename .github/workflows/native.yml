@@ -118,3 +118,37 @@ jobs:
       - run: cmake --preset release -DSONUS_REQUIRE_TESTS=ON -DCMAKE_CXX_STANDARD="$STANDARD"
       - run: cmake --build --preset release --parallel 3
       - run: ctest --preset release --no-tests=error --output-on-failure
+  audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CXX: clang++-21
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [fuzz, thread, realtime]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Build dedicated instrumentation
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          cmake --preset "$PROFILE"
+          if [ "$PROFILE" = fuzz ]; then
+            cmake --build --preset fuzz --parallel 3
+            mkdir -p build/corpus
+            build/fuzz/tests/fuzz/fuzz_patch -runs=5000 -max_len=65536 -timeout=10 -artifact_prefix=build/ build/corpus examples
+          else
+            cmake --build --preset "$PROFILE" --target realtime_processing --parallel 3
+            ctest --preset "$PROFILE" -R realtime_processing --no-tests=error --output-on-failure
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: failure() && matrix.profile == 'fuzz'
+        with:
+          name: fuzzer-reproducer
+          path: |
+            build/crash-*
+            build/timeout-*
+            build/oom-*

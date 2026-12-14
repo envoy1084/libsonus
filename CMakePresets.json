@@ -37,6 +37,40 @@
       "cacheVariables": {
         "CMAKE_CXX_COMPILER_LAUNCHER": "ccache"
       }
+    },
+    {
+      "name": "thread",
+      "inherits": "debug",
+      "cacheVariables": {
+        "SONUS_RUNTIME_CHECK": "thread"
+      }
+    },
+    {
+      "name": "realtime",
+      "inherits": "debug",
+      "cacheVariables": {
+        "SONUS_RUNTIME_CHECK": "realtime"
+      }
+    },
+    {
+      "name": "fuzz",
+      "inherits": "debug",
+      "cacheVariables": {
+        "SONUS_FUZZ": true,
+        "SONUS_BUILD_CLI": false,
+        "BUILD_TESTING": false,
+        "SONUS_INSTALL": false,
+        "SONUS_SANITIZE": true
+      }
+    },
+    {
+      "name": "bench",
+      "inherits": "release",
+      "cacheVariables": {
+        "SONUS_BENCHMARKS": true,
+        "BUILD_TESTING": false,
+        "SONUS_BUILD_CLI": false
+      }
     }
   ],
   "buildPresets": [
@@ -59,6 +93,22 @@
     {
       "name": "cached",
       "configurePreset": "cached"
+    },
+    {
+      "name": "thread",
+      "configurePreset": "thread"
+    },
+    {
+      "name": "realtime",
+      "configurePreset": "realtime"
+    },
+    {
+      "name": "fuzz",
+      "configurePreset": "fuzz"
+    },
+    {
+      "name": "bench",
+      "configurePreset": "bench"
     }
   ],
   "testPresets": [
@@ -81,6 +131,14 @@
     {
       "name": "cached",
       "configurePreset": "cached"
+    },
+    {
+      "name": "thread",
+      "configurePreset": "thread"
+    },
+    {
+      "name": "realtime",
+      "configurePreset": "realtime"
     }
   ]
 }

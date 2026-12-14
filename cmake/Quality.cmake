@@ -12,6 +12,7 @@ if(SONUS_CLANG_FORMAT)
     "include/*.hpp"
     "src/*.cpp"
     "src/*.hpp"
+    "benchmarks/*.cpp"
     "tests/*.cpp"
     "tests/*.hpp")
   add_custom_target(
@@ -43,8 +44,15 @@ if(SONUS_CLANG_TIDY AND CMAKE_EXPORT_COMPILE_COMMANDS)
   if(BUILD_TESTING)
     file(GLOB_RECURSE _tests CONFIGURE_DEPENDS "tests/*.cpp")
     # The package consumer has its own build and compilation database.
+    list(FILTER _tests EXCLUDE REGEX "/tests/fuzz/")
     list(REMOVE_ITEM _tests "${PROJECT_SOURCE_DIR}/tests/consumer/main.cpp")
     list(APPEND _sources ${_tests})
+  endif()
+  if(SONUS_BENCHMARKS)
+    list(APPEND _sources "${PROJECT_SOURCE_DIR}/benchmarks/render.cpp")
+  endif()
+  if(SONUS_FUZZ)
+    list(APPEND _sources "${PROJECT_SOURCE_DIR}/tests/fuzz/patch.cpp")
   endif()
   add_custom_target(
     lint

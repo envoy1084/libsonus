@@ -1,0 +1,4 @@
+InheritParentConfig: true
+# Google Benchmark exports its API through benchmark/benchmark.h.
+CheckOptions:
+  misc-include-cleaner.IgnoreHeaders: 'benchmark/.*'

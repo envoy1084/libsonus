@@ -1,0 +1,119 @@
+#include <algorithm>
+#include <array>
+#include <benchmark/benchmark.h>
+#include <chrono>
+#include <cstddef>
+#include <cstdio>
+#include <cstdlib>
+#include <exception>
+#include <ratio>
+#include <sonus/catalog/registry.hpp>
+#include <sonus/core/types.hpp>
+#include <sonus/graph/compiler.hpp>
+#include <sonus/graph/render_instance.hpp>
+#include <sonus/graph/validation.hpp>
+#include <sonus/modulation/routing.hpp>
+#include <sonus/patch/patch.hpp>
+#include <sonus/patch/reader.hpp>
+#include <string>
+
+namespace
+{
+using namespace sonus;
+Patch fixture(const Registry &registry, const std::string &name)
+{
+    const bool dense = name == "dense";
+    auto patch = load_patch("examples/" + (dense ? "vibrato" : name) + ".sonus.json", registry).value();
+    if (dense)
+    {
+        for (unsigned i = 1; i < 32; ++i)
+        {
+            auto control = patch.controls.front();
+            auto route = patch.routes.front();
+            control.id += std::to_string(i);
+            control.rate += i;
+            route.id += std::to_string(i);
+            route.source = control.id;
+            patch.controls.push_back(control);
+            patch.routes.push_back(route);
+        }
+    }
+    return patch;
+}
+
+void compile(benchmark::State &state, const std::string &name)
+{
+    auto registry = builtin_catalog();
+    auto patch = fixture(registry, name);
+    for (auto iteration : state)
+    {
+        (void)iteration;
+        auto result = compile_graph(patch, registry);
+        if (!result.plan)
+            std::abort();
+        benchmark::DoNotOptimize(result.plan);
+    }
+}
+
+void render(benchmark::State &state, const std::string &name)
+{
+    using Clock = std::chrono::steady_clock;
+    const auto frames = static_cast<FrameCount>(state.range(0));
+    auto registry = builtin_catalog();
+    auto patch = fixture(registry, name);
+    auto compiled = compile_graph(patch, registry, {.block_size = frames});
+    auto player = RenderInstance::create(compiled.plan).value();
+    for (int i = 0; i < 50; ++i)
+        if (!player.process(frames))
+            std::abort();
+    player.reset();
+    constexpr std::size_t blocks = 1000;
+    std::array<double, blocks> times{};
+    std::size_t index = 0;
+    for (auto iteration : state)
+    {
+        (void)iteration;
+        if (player.position() + frames > patch.sample_rate)
+            player.reset();
+        const auto begin = Clock::now();
+        auto block = player.process(frames);
+        const auto end = Clock::now();
+        if (!block)
+            std::abort();
+        times.at(index++) = std::chrono::duration<double, std::micro>(end - begin).count();
+    }
+    const auto deadline = 1e6 * frames / patch.sample_rate;
+    std::ranges::sort(times);
+    state.counters["p50_us"] = times[499];
+    state.counters["p95_us"] = times[949];
+    state.counters["p99_us"] = times[989];
+    state.counters["worst_us"] = times.back();
+    state.counters["deadline_us"] = deadline;
+    state.counters["overruns"] =
+        static_cast<double>(std::ranges::count_if(times, [deadline](double t) { return t > deadline; }));
+    state.counters["scratch_bytes"] = static_cast<double>(compiled.report.scratch_bytes);
+}
+} // namespace
+int main(int argc, char **argv)
+try
+{
+    benchmark::Initialize(&argc, argv);
+    if (benchmark::ReportUnrecognizedArguments(argc, argv))
+        return 1;
+    for (const std::string name : {"gain", "pitch-sweep", "dense"})
+    {
+        benchmark::RegisterBenchmark(("compile/" + name).c_str(), compile, name)->Iterations(100);
+        benchmark::RegisterBenchmark(("render/" + name).c_str(), render, name)
+            ->Arg(64)
+            ->Arg(128)
+            ->Arg(257)
+            ->Iterations(1000);
+    }
+    benchmark::RunSpecifiedBenchmarks();
+    benchmark::Shutdown();
+}
+catch (const std::exception &error)
+{
+    std::fprintf(stderr, "%s\n", error.what());
+    return 1;
+}

@@ -7,10 +7,10 @@ Use CMake 3.23 or newer with a C++23 compiler and matching standard library. The
 | macOS arm64 | Apple Clang 21, libc++, CMake 4.5.1 | Local Debug, Release, ASan, UBSan and TSan. LLVM 23 also passed the realtime and fuzz probes. |
 | macOS x86-64 | Apple Clang 21 | Cross-built on arm64. CLI and relocated SDK consumer linked. No runtime qualification. |
 | Linux arm64 | GCC 14.2, libstdc++, CMake 3.23.3 | Ubuntu 24.04 container, Release and both consumers |
-| Linux x86-64 | GCC or Clang | Untested |
+| Linux x86-64 | GCC 14.2 and Clang 20.1.2, libstdc++ | Ubuntu 24.04 under Docker emulation on Apple Silicon. Release and both consumers passed. Native execution pending. |
 | Windows x86-64 | MSVC | Untested |
 
-CMake must recognize C++23 for the compiler. C++26 is an optional local probe. No deployment minimum for older operating systems has been qualified.
+Clang 18 with Ubuntu 24.04 libstdc++ 14 failed to expose std::expected. Use the tested Clang 20 combination. CMake must recognize C++23 for the compiler. C++26 is an optional local probe. No deployment minimum for older operating systems has been qualified.
 
 For a Ninja build, choose `debug`, `release` or `sanitize` in all three commands.
 
@@ -66,7 +66,7 @@ Install the pinned tools above and Node.js for the seed check. Run these command
 
 Use `-j 4` to set build and test parallelism. The native test presets store JUnit reports in each build directory when invoked through the driver. The optional cached preset requires ccache on PATH. Machine-specific SDK settings belong in CMakeUserPresets.json.
 
-The linter also checks direct includes, identifier naming, missing overrides and unnecessary copies. Include what each file uses. Keep third-party headers unchanged. Coverage excludes package builds and reports on source, public headers and the CLI. Inspect LLVM profile warnings before interpreting totals. No percentage gate is enforced.
+The linter also checks direct includes, identifier naming, missing overrides and unnecessary copies. Include what each file uses. Keep third-party headers unchanged. Coverage excludes package builds and reports on source, public headers and the CLI. The coverage preset emits unused inline definitions to keep profile hashes consistent across executables. The check rejects LLVM export diagnostics, empty totals, line coverage below 86% or branch coverage below 75%. These floors use the Apple Clang 21 baseline. Inspect build/coverage/summary.json and the HTML report before changing them.
 
 ## Hosted checks
 

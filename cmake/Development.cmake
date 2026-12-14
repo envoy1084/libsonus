@@ -44,8 +44,10 @@ function(sonus_development_options target)
     target_link_options(${target} PRIVATE "-fsanitize=${SONUS_RUNTIME_CHECK}")
   endif()
   if(SONUS_COVERAGE)
-    target_compile_options(${target} PRIVATE -fprofile-instr-generate
-                                             -fcoverage-mapping)
+    # Give inline functions a real profile in every instrumented executable.
+    target_compile_options(
+      ${target} PRIVATE -femit-all-decls -fprofile-instr-generate
+                        -fcoverage-mapping)
     target_link_options(${target} PRIVATE -fprofile-instr-generate)
   endif()
   if(SONUS_SANITIZE)

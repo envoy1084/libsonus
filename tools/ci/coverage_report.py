@@ -7,6 +7,16 @@ import sys
 from pathlib import Path
 
 
+def verify_coverage(report: bytes) -> None:
+    totals = json.loads(report)["data"][0]["totals"]
+    for metric, minimum in (("lines", 86), ("branches", 75)):
+        counts = totals[metric]
+        if counts["count"] <= 0 or 100 * counts["covered"] < minimum * counts["count"]:
+            raise ValueError(
+                f"{metric} coverage below {minimum}%: {counts['covered']}/{counts['count']}"
+            )
+
+
 def coverage(build: Path, jobs: int) -> None:
     def llvm(name: str) -> list[str]:
         return ["xcrun", name] if sys.platform == "darwin" else [name]
@@ -57,3 +67,12 @@ def coverage(build: Path, jobs: int) -> None:
         check=True,
     )
     print(build / "html/index.html")
+    summary = subprocess.run(
+        [*llvm("llvm-cov"), "export", "-summary-only", *args],
+        check=True,
+        capture_output=True,
+    )
+    if summary.stderr:
+        raise RuntimeError(summary.stderr.decode(errors="replace"))
+    (build / "summary.json").write_bytes(summary.stdout)
+    verify_coverage(summary.stdout)

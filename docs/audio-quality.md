@@ -30,6 +30,15 @@ mkdir -p build/corpus
 build/fuzz/tests/fuzz/fuzz_patch -max_len=65536 -runs=5000 -timeout=10 -artifact_prefix=build/ build/corpus examples
 ~~~
 
+Scheduled CI runs 100,000 inputs and retains the generated corpus for 14 days. Other jobs use 5,000 inputs. To combine a previous corpus with new examples, extract it under build/previous, then run the following commands with a fresh output directory.
+
+~~~sh
+mkdir build/reduced
+build/fuzz/tests/fuzz/fuzz_patch -merge=1 -max_len=65536 build/reduced examples build/previous
+~~~
+
+Pass build/reduced as the writable corpus on the next run. Keep reviewed regression cases in the relevant suite.
+
 To replay a failure, pass the saved file as the only input. Minimize it and add the smallest public regression case. Record the compiler version and arguments.
 
 ## Performance

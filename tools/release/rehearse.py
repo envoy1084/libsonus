@@ -12,6 +12,7 @@ from pathlib import Path
 
 from artifacts import (
     CLI,
+    PROJECT_LICENSE,
     VERSION,
     digest,
     extract,
@@ -27,6 +28,8 @@ SOURCE_ROOTS = (
     "CMakeLists.txt",
     "CMakePresets.json",
     "README.md",
+    "LICENSE",
+    "NOTICE",
     ".clang-format",
     ".clang-tidy",
     ".clangd",
@@ -214,7 +217,7 @@ def rehearse(jobs: str) -> None:
             "different_files": differences,
             "render_hashes": [r[2] for r in runs],
             "signed": False,
-            "project_license": "undecided",
+            "project_license": PROJECT_LICENSE,
         },
     )
     if differences or runs[0][2] != runs[1][2]:

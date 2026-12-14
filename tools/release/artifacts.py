@@ -11,6 +11,10 @@ VERSION = "0.0.1"
 CLI = "bin/sonus.exe" if os.name == "nt" else "bin/sonus"
 LIBRARY = "lib/sonus.lib" if os.name == "nt" else "lib/libsonus.a"
 SCHEMA = "share/sonus/schemas/patch.schema.json"
+PROJECT_LICENSE = "Apache-2.0"
+PROJECT_NOTICES = {
+    f"share/sonus/licenses/{name}": name for name in ("LICENSE", "NOTICE")
+}
 NOTICE = "share/sonus/licenses/nlohmann/LICENSE.MIT"
 HEADER_HASH = "aaf127c04cb31c406e5b04a63f1ae89369fccde6d8fa7cdda1ed4f32dfc5de63"
 NOTICE_HASH = "c0d068392ea65358b798b8c165103560f06e9e3b38c4ab4e2d8810a7b931af86"
@@ -92,6 +96,7 @@ def sdk_inventory(source: Path) -> set[str]:
         LIBRARY,
         SCHEMA,
         NOTICE,
+        *PROJECT_NOTICES,
         "lib/cmake/sonus/sonusConfig.cmake",
         "lib/cmake/sonus/sonusConfigVersion.cmake",
         "lib/cmake/sonus/sonusConfig-release.cmake",
@@ -104,6 +109,9 @@ def payload(sdk: Path, source: Path) -> dict[str, str]:
         source / "schemas/patch.schema.json"
     ):
         raise ValueError("Installed notice or schema changed")
+    for installed, original in PROJECT_NOTICES.items():
+        if files[installed] != digest(source / original):
+            raise ValueError(f"Installed {original} differs from source")
     for name, sha in files.items():
         if name.startswith("include/") and sha != digest(source / name):
             raise ValueError(f"Installed header differs: {name}")
@@ -129,6 +137,10 @@ def sbom(source: Path, output: Path, commit: str) -> None:
                     "name": "libsonus",
                     "version": VERSION,
                     "bom-ref": "libsonus",
+                    "licenses": [{"license": {"id": PROJECT_LICENSE}}],
+                    "copyright": (source / "NOTICE")
+                    .read_text(encoding="utf-8")
+                    .strip(),
                     "properties": [{"name": "sonus:git:commit", "value": commit}],
                 }
             },

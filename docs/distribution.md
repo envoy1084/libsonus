@@ -1,6 +1,6 @@
 # Local distribution rehearsal
 
-This repository is unreleased. The owner has not chosen the project license. Keep the development artifacts private. The rehearsal does not sign, tag, upload or publish.
+This repository is unreleased. The source and SDK contain the [Apache-2.0 license](../LICENSE) and [copyright notice](../NOTICE). The SDK installs both under share/sonus/licenses alongside the separate nlohmann MIT license. Keep the development artifacts private. The rehearsal does not sign, tag, upload or publish.
 
 Use a clean commit, Git, Python 3.12, CMake, CPack, Ninja and the native C++23 compiler. On Windows use a developer shell configured for the target architecture.
 
@@ -21,4 +21,4 @@ The CycloneDX inventory covers the library and its vendored JSON dependency. It 
 
 ## Before public distribution
 
-The owner must select the project license and authorize each delivery action. Qualify the exact compiler, standard library, runtime, architecture and minimum OS with independent native consumers. Preserve the candidate, test results and dependency notices by commit and digest. Verify a restored archive using the same checks. Use the same source artifact for future vcpkg or Conan recipes when a downstream consumer needs them. There is no public registry or binary compatibility commitment today.
+The owner must authorize each delivery action. Qualify the exact compiler, standard library, runtime, architecture and minimum OS with independent native consumers. Preserve the candidate, test results and dependency notices by commit and digest. Verify a restored archive using the same checks. Use the same source artifact for future vcpkg or Conan recipes when a downstream consumer needs them. There is no public registry or binary compatibility commitment today.

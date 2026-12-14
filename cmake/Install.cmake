@@ -21,3 +21,5 @@ install(FILES schemas/patch.schema.json
         DESTINATION "${CMAKE_INSTALL_DATADIR}/sonus/schemas")
 install(FILES third_party/nlohmann/LICENSE.MIT
         DESTINATION "${CMAKE_INSTALL_DATADIR}/sonus/licenses/nlohmann")
+install(FILES LICENSE NOTICE
+        DESTINATION "${CMAKE_INSTALL_DATADIR}/sonus/licenses")

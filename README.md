@@ -76,3 +76,7 @@ Use [offline transport](docs/transport.md) to seek or loop a [seeded pattern](ex
 Explore [macros and modulation](docs/modulation.md) with [vibrato](examples/vibrato.sonus.json) or [seeded notes](examples/seeded-modulation.sonus.json).
 
 Try [automation](docs/automation.md) with a [pitch sweep](examples/pitch-sweep.sonus.json).
+
+## License
+
+Copyright 2026 Vedant Chainani. Licensed under the [Apache License, Version 2.0](LICENSE). See [NOTICE](NOTICE). The vendored [nlohmann/json](third_party/nlohmann/LICENSE.MIT) retains its MIT license.

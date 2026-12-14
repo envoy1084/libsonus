@@ -9,3 +9,14 @@ foreach(mode IN ITEMS installed embedded)
       "-Dminor=${PROJECT_VERSION_MINOR}" "-Dsanitize=${SONUS_SANITIZE}" -P
       "${CMAKE_CURRENT_SOURCE_DIR}/install.cmake")
 endforeach()
+
+# Keep contract checks active in optimized builds.
+function(sonus_test name source)
+  add_executable(${name} "${source}")
+  target_include_directories(${name} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+  target_link_libraries(${name} PRIVATE sonus::core)
+  sonus_development_options(${name})
+  add_test(NAME ${name} COMMAND ${name})
+endfunction()
+
+sonus_test(render_spec core/render_spec.cpp)

@@ -22,3 +22,5 @@ ctest --preset debug --output-on-failure
 The sanitizer preset enables AddressSanitizer and UndefinedBehaviorSanitizer. Configuration rejects unsupported compiler families. Use GCC or Clang with Unix-style flags and installed sanitizer runtimes. Executables linking an instrumented static archive need the same sanitizer link flags. Use a regular release build for distribution.
 
 The installed target supports version requests within the same major and minor series, up to the installed patch. Use relative GNUInstallDirs destinations to keep installations movable.
+
+The public API uses C++23 `std::expected`. Check library support as well as compiler mode. Contract tests use `std::source_location` to report failures in every build type.

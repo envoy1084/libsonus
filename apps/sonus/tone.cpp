@@ -1,6 +1,6 @@
 #include "tone.hpp"
+#include "io/output_file.hpp"
 #include "io/pcm16_writer.hpp"
-#include "output_file.hpp"
 
 #include <sonus/audio/prepared_buffer.hpp>
 
@@ -70,7 +70,7 @@ Exit render_tone(const ToneOptions &options) {
   auto buffer = PreparedBuffer::create(spec);
   if (!buffer)
     return fail(Exit::internal, "could not allocate the audio buffer");
-  OutputFile output(options.destination);
+  io::OutputFile output(options.destination);
   if (!output.stream())
     return fail(Exit::output, "could not create a temporary file beside the destination");
   io::Pcm16Writer writer(output.stream());

@@ -3,7 +3,7 @@
 #include <cstdio>
 #include <random>
 
-namespace sonus::cli {
+namespace sonus::io {
 namespace fs = std::filesystem;
 
 OutputFile::OutputFile(const fs::path &destination) : destination_(destination) {
@@ -39,4 +39,13 @@ std::error_code OutputFile::publish() const {
   fs::create_hard_link(temporary_, destination_, ec);
   return ec;
 }
-} // namespace sonus::cli
+std::error_code OutputFile::replace() {
+  if (!owns_temporary_ || stream_.is_open() || stream_.fail())
+    return std::make_error_code(std::errc::io_error);
+  std::error_code ec;
+  fs::rename(temporary_, destination_, ec);
+  if (!ec)
+    owns_temporary_ = false;
+  return ec;
+}
+} // namespace sonus::io

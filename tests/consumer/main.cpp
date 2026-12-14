@@ -1,13 +1,21 @@
 #include <sonus/audio/prepared_buffer.hpp>
+#include <sonus/patch/writer.hpp>
 #include <sonus/processing/builtins.hpp>
 #include <sonus/version.hpp>
 
 #include <iostream>
 
-int main(int argc, char **argv) {
+int main(int argc, char **argv) try {
   const auto version = sonus::version();
   std::cout << version << '\n';
   if (argc != 2 || version != argv[1])
+    return 1;
+  auto registry = sonus::builtin_catalog();
+  sonus::Patch patch;
+  patch.nodes.push_back({{"source"}, "sonus.oscillator.sine", 1, {}, {}});
+  patch.output = {{"source"}, "out"};
+  auto document = sonus::write_patch(patch, registry);
+  if (!document || !sonus::read_patch(*document, registry))
     return 1;
   auto buffer = sonus::PreparedBuffer::create({48'000, 2, 512});
   if (!buffer)
@@ -18,4 +26,7 @@ int main(int argc, char **argv) {
       sine->process({0, output}) != sonus::Status::ok || (*output.channel(0))[1] <= 0)
     return 1;
   return sonus::validate_io(output.read(), output) == sonus::Status::ok ? 0 : 1;
+} catch (const std::exception &error) {
+  std::cerr << error.what() << '\n';
+  return 1;
 }

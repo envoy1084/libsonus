@@ -22,7 +22,10 @@ add_library(
   src/catalog/descriptor.cpp
   src/patch/parse.cpp
   src/patch/read.cpp
-  src/patch/decode.cpp)
+  src/patch/decode.cpp
+  src/patch/write.cpp
+  src/patch/migrate.cpp
+  src/io/output_file.cpp)
 add_library(sonus::core ALIAS sonus)
 set_target_properties(
   sonus
@@ -49,7 +52,8 @@ target_sources(
          include/sonus/catalog/descriptor.hpp
          include/sonus/catalog/registry.hpp
          include/sonus/patch/patch.hpp
-         include/sonus/patch/reader.hpp)
+         include/sonus/patch/reader.hpp
+         include/sonus/patch/writer.hpp)
 
 sonus_development_options(sonus)
 include(cmake/Install.cmake)

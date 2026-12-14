@@ -47,3 +47,25 @@ Pass a third argument of type PatchLimits to change the defaults.
 The reader caps bytes at 16 MiB and depth at 64 even for larger settings. File reads stop after at most one excess byte. The lexer can buffer a token up to the document byte budget. String limits apply on token delivery before insertion. Duplicate decoded keys fail. JSON integers must fit signed or unsigned 64-bit storage. Decimal numbers and processor controls use finite doubles. Store exact large identifiers as strings.
 
 Error paths start at the empty root and use slash-separated segments with ~0 and ~1 for tilde and slash. For display safety, paths replace nonprintable and non-ASCII bytes with question marks and stop at 192 bytes. Messages omit untrusted source excerpts. Treat paths as diagnostic hints. A successful read does not establish that a complete graph can run.
+
+## Write and migrate
+
+Include `<sonus/patch/writer.hpp>`. After the read example, edit the gain and save a copy.
+
+```cpp
+auto edited = patch;
+edited.nodes.at(1).parameters["gain"] = 0.4;
+auto saved = sonus::save_patch("edited.sonus.json", edited, catalog);
+if (!saved) {
+  std::cerr << saved.error().path << " " << saved.error().message << '\n';
+  return 1;
+}
+```
+
+Use `write_patch(edited, catalog)` for an in-memory UTF-8 string. Serialization uses sorted object keys, ordered arrays and one trailing newline. Reading then rewriting preserves patch values and produces stable bytes for this build. Whitespace, original number spellings and object order can change. The format makes no cross-language canonicalization guarantee. C++ equality compares stored fields, including the compact metadata and extension strings returned by the reader.
+
+The writer expects a trusted in-memory model. It checks the completed document with the same reader limits before saving. An existing destination is replaced by renaming a closed sibling file. Validation, write, close and rename errors leave the previous file alone. This assumes a filesystem with atomic same-directory replacement. Concurrent writers can replace each other's edits. A process kill can leave a temporary file. The API provides no power-loss durability guarantee.
+
+The reader upgrades the [synthetic version 0 fixture](../tests/fixtures/patches/legacy-v0.json) in memory. Missing gain on a revision 1 gain node becomes an explicit 0.25. Authored gain stays unchanged. Inspect `loaded->migrations` before saving. Only version 1 is written.
+
+An unsupported schema or processor revision fails without guessing an alternative. Required information must use a supported schema and registered revision. Unknown optional extensions remain inert. Retire a supported revision only after documenting a migration and checking its audible defaults against a reference. The synthetic fixture supplies no compatibility promise for other pre-release documents.

@@ -76,5 +76,6 @@ if(SONUS_NODE_EXECUTABLE)
                                    "${CMAKE_CURRENT_SOURCE_DIR}/patch/seed.mjs")
 endif()
 sonus_test(patch_read patch/read.cpp)
-set_tests_properties(patch_read PROPERTIES WORKING_DIRECTORY
-                                           "${PROJECT_SOURCE_DIR}")
+sonus_test(patch_write patch/write.cpp)
+set_tests_properties(patch_read patch_write PROPERTIES WORKING_DIRECTORY
+                                                       "${PROJECT_SOURCE_DIR}")

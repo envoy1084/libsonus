@@ -3,7 +3,7 @@
 #include <filesystem>
 #include <fstream>
 
-namespace sonus::cli {
+namespace sonus::io {
 // Only a fully closed file may acquire the requested destination name.
 class OutputFile {
 public:
@@ -15,6 +15,7 @@ public:
   [[nodiscard]] std::ostream &stream() noexcept { return stream_; }
   [[nodiscard]] bool close();
   [[nodiscard]] std::error_code publish() const;
+  [[nodiscard]] std::error_code replace();
 
 private:
   std::filesystem::path destination_;
@@ -22,4 +23,4 @@ private:
   std::ofstream stream_;
   bool owns_temporary_{};
 };
-} // namespace sonus::cli
+} // namespace sonus::io

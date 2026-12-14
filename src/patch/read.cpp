@@ -6,7 +6,8 @@ namespace sonus {
 PatchResult<LoadedPatch> read_patch(std::string_view document, const Registry &registry,
                                     PatchLimits limits) try {
   auto root = patch_detail::parse(document, limits);
-  return LoadedPatch{patch_detail::decode(root, registry), {}};
+  auto migrations = patch_detail::migrate(root);
+  return LoadedPatch{patch_detail::decode(root, registry), std::move(migrations)};
 } catch (const patch_detail::Rejection &error) {
   return std::unexpected(error.issue);
 }

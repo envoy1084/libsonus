@@ -20,5 +20,6 @@ enum class Status : std::uint8_t {
   invalid_port_count = 13,
   invalid_scratch = 14,
   invalid_gain = 15,
+  invalid_parameter = 16,
 };
 } // namespace sonus

@@ -1,0 +1,65 @@
+#include <sonus/catalog/registry.hpp>
+#include <sonus/processing/builtins.hpp>
+#include <stdexcept>
+
+namespace sonus {
+namespace {
+NodeDescriptor sine() {
+  return {"sonus.oscillator.sine",
+          1,
+          "Sine",
+          "Generate a phase-continuous sine wave.",
+          {{"out", "Output", Direction::output}},
+          {{"frequency",
+            "Frequency",
+            "Cycles per second, strictly below half the sample rate.",
+            ParameterType::real,
+            Unit::hertz,
+            SineSettings{}.frequency,
+            {0, max_sample_rate / 2.0, false, false},
+            {20, 20000},
+            Scale::logarithmic},
+           {"amplitude",
+            "Amplitude",
+            "Linear peak amplitude.",
+            ParameterType::real,
+            Unit::linear_gain,
+            SineSettings{}.amplitude,
+            {0, 1},
+            {0, 1}}},
+          [](RenderSpec spec, std::span<const double> values) noexcept {
+            if (values.size() != 2)
+              return Status::invalid_parameter;
+            return validate(spec, SineSettings{values[0], values[1]});
+          }};
+}
+NodeDescriptor gain() {
+  return {"sonus.effect.gain",
+          1,
+          "Gain",
+          "Multiply every input sample without clipping.",
+          {{"in", "Input", Direction::input}, {"out", "Output", Direction::output}},
+          {{"gain",
+            "Gain",
+            "Linear multiplier. Unity preserves the input.",
+            ParameterType::real,
+            Unit::linear_gain,
+            GainSettings{}.gain,
+            {0, max_linear_gain},
+            {0, max_linear_gain}}},
+          [](RenderSpec spec, std::span<const double> values) noexcept {
+            if (values.size() != 1)
+              return Status::invalid_parameter;
+            return validate(spec, GainSettings{values[0]});
+          }};
+}
+} // namespace
+Registry builtin_catalog() {
+  Registry registry;
+  for (auto make : {sine, gain}) {
+    if (auto result = registry.add(make()); !result)
+      throw std::logic_error(result.error().path + ": " + result.error().reason);
+  }
+  return registry;
+}
+} // namespace sonus

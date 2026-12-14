@@ -38,3 +38,7 @@ Successful summaries go to standard output. Errors go to standard error.
 | 3 | Unsupported format, parameter or length |
 | 4 | File creation, write, close or publication failure |
 | 130 | Render cancelled |
+
+## Inspect built-in processors
+
+Run `sonus catalog` to list IDs and `sonus catalog describe sonus.effect.gain` for details. Append `--json` to either command for [structured metadata](catalog.md). Invalid syntax returns 2 and an unknown node returns 3.

@@ -50,3 +50,5 @@ See [render formats and frame arithmetic](docs/rendering.md) for the supported o
 See [audio measurements](docs/analysis.md) and the [listening sheet](docs/listening.md).
 
 Use the [processor API](docs/processing.md) to render a sine and apply gain in place.
+
+List available processors with `./build/sonus catalog --json`. See the [catalog guide](docs/catalog.md).

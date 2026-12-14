@@ -42,3 +42,18 @@ if(Python3_Interpreter_FOUND)
   endif()
 endif()
 sonus_test(processor processing/processor.cpp)
+sonus_test(catalog_registry catalog/registry.cpp)
+if(TARGET sonus_cli)
+  target_include_directories(catalog_registry
+                             PRIVATE "${PROJECT_SOURCE_DIR}/apps/sonus")
+  target_sources(catalog_registry
+                 PRIVATE "${PROJECT_SOURCE_DIR}/apps/sonus/catalog.cpp")
+  target_compile_definitions(catalog_registry PRIVATE SONUS_TEST_CATALOG_EXPORT)
+  if(Python3_Interpreter_FOUND)
+    add_test(
+      NAME catalog_cli
+      COMMAND
+        "${Python3_EXECUTABLE}" -I "${CMAKE_CURRENT_SOURCE_DIR}/cli/catalog.py"
+        "$<TARGET_FILE:sonus_cli>")
+  endif()
+endif()

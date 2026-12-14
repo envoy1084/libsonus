@@ -72,3 +72,7 @@ target_include_directories(sonus SYSTEM
                            PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/third_party")
 install(FILES third_party/nlohmann/LICENSE.MIT
         DESTINATION "${CMAKE_INSTALL_DATADIR}/sonus/licenses/nlohmann")
+
+if(PROJECT_IS_TOP_LEVEL)
+  include(cmake/Quality.cmake)
+endif()

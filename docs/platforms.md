@@ -26,3 +26,18 @@ The sanitizer preset enables AddressSanitizer and UndefinedBehaviorSanitizer. Co
 The installed target supports version requests within the same major and minor series, up to the installed patch. Use relative GNUInstallDirs destinations to keep installations movable.
 
 The public API uses C++23 `std::expected`. Check library support as well as compiler mode. Contract tests use `std::source_location` to report failures in every build type.
+
+## C++ formatting and lint
+
+The [development tools](../tools/requirements-dev.txt) pin the versions tested with Python 3.12 on macOS. Install them in a virtual environment or put your own LLVM tools on PATH before configuring the Debug preset.
+
+```sh
+python3 -m venv build/dev
+. build/dev/bin/activate
+python3 -m pip install -r tools/requirements-dev.txt
+cmake --preset debug
+cmake --build --preset debug --target format-check
+cmake --build --preset debug --target lint
+```
+
+Use `cmake --build --preset debug --target format` to rewrite project C++ files. The other targets only check. Clang-format follows the LLVM style with a 92-column limit. Clang-Tidy checks the analyzer and bugprone groups with warnings as errors. Lint needs a compilation database. Targets appear only in standalone builds with the corresponding tools. Vendored headers stay untouched.

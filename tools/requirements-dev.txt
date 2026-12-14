@@ -1,0 +1,9 @@
+clang-format==23.1.5
+clang-tidy==23.1.7
+cmake==4.5.1
+cmakelang==0.6.13
+ninja==1.13.2
+jsonschema==4.26.0
+types-jsonschema==4.26.0.20261006
+mypy==2.4.1
+ruff==0.17.7

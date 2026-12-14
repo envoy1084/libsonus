@@ -6,6 +6,8 @@ From the project root, choose a new destination.
 ./build/sonus render examples/gain.sonus.json --out gain.wav --frames 48001 --block-size 257 --json
 ~~~
 
+For patches with [macros](modulation.md), pass --macro intensity=0.25 or another declared ID and value. Successful JSON reports include macro_overrides and control_saturations.
+
 The [gain example](../examples/gain.sonus.json) makes a 440 Hz stereo sine at amplitude 0.5 and multiplies it by 0.5. Expect a peak of 0.25 and 187 blocks. The last block holds 199 frames. Edit frequency to 660 and choose a different output name to hear the change. Start at low playback volume. An abrupt cut can click.
 
 The [gain chain](../examples/gain-chain.sonus.json) gives the same result with three gains. The [silence example](../examples/silence.sonus.json) sets gain to zero.

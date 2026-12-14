@@ -57,12 +57,27 @@ void compile_controls(Graph &graph, RenderPlan &plan, std::span<const std::size_
                 "Reduce the lane count.");
     return;
   }
-  std::map<std::string, std::size_t> targets;
+  if (patch.controls.size() > limits.sources ||
+      patch.macros.size() > limits.sources - patch.controls.size() ||
+      patch.routes.size() > limits.routes) {
+    graph.error(PatchError::limit, "/controls", "Control budget exceeded",
+                "Reduce sources or routes.");
+    return;
+  }
+  TargetIndex targets;
+  register_sources(graph, plan, targets);
+  if (!graph.report.valid())
+    return;
   auto bind = [&](const std::string &name,
                   const std::string &path) -> std::optional<std::size_t> {
     if (auto it = targets.find(name); it != targets.end())
       return it->second;
     const auto dot = name.find('.');
+    if (dot == std::string::npos) {
+      graph.error(PatchError::invalid_field, path, "Invalid route target",
+                  "Use node.parameter.");
+      return {};
+    }
     const auto node = name.substr(0, dot);
     for (std::size_t i = 0; i < graph.nodes.size(); ++i) {
       const auto &item = graph.nodes[i];
@@ -83,6 +98,7 @@ void compile_controls(Graph &graph, RenderPlan &plan, std::span<const std::size_
         targets.emplace(name, index);
         auto &op = plan.operations[slots[i]];
         plan.targets.push_back({slots[i], p, op.settings[p], name, range});
+        plan.targets.back().modulatable = param.modulatable;
         op.controls.push_back(index);
         return index;
       }
@@ -109,9 +125,16 @@ void compile_controls(Graph &graph, RenderPlan &plan, std::span<const std::size_
       return;
     }
     remaining -= lane.points.size();
-    if (auto index = bind(lane.node + "." + lane.parameter, path))
-      compile_lane(graph, lane, path, plan.targets[*index]);
+    if (auto index = bind(lane.node + "." + lane.parameter, path)) {
+      if (plan.targets[*index].kind == SourceKind::sample_hold)
+        graph.error(PatchError::unsupported_update, path,
+                    "Cannot automate a held random output", "Automate its destination.");
+      else
+        compile_lane(graph, lane, path, plan.targets[*index]);
+    }
   }
+  for (std::size_t i = 0; i < patch.routes.size(); ++i)
+    bind(patch.routes[i].target, "/routes/" + std::to_string(i) + "/target");
   for (const auto &event : plan.events)
     if (event.smoothing.mode != Smoothing::none)
       bind(plan.operations[event.slot].id + "." + event.parameter_id, "/events");
@@ -120,6 +143,16 @@ void compile_controls(Graph &graph, RenderPlan &plan, std::span<const std::size_
     const auto &name = op.id + "." + event.parameter_id;
     if (auto it = targets.find(name); it != targets.end())
       event.control = it->second;
+  }
+  if (!graph.report.valid())
+    return;
+  route_controls(graph, plan, targets);
+  if (graph.options.trace_frame) {
+    plan.trace_frame = graph.options.trace_frame;
+    plan.trace_entries = plan.targets.size() + patch.routes.size();
+    if (plan.trace_entries > limits.trace_entries || *plan.trace_frame == UINT64_MAX)
+      graph.error(PatchError::limit, "/controls", "Invalid trace position or capacity",
+                  "Choose a smaller trace.");
   }
 }
 } // namespace sonus::graph_detail

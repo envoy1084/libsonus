@@ -4,6 +4,8 @@
 
 namespace sonus::patch_detail {
 using Json = nlohmann::json;
+void decode_modulation(Patch &patch, const Json &root);
+void encode_modulation(const Patch &patch, Json &root);
 struct Rejection final : std::exception {
   explicit Rejection(PatchDiagnostic diagnostic) : issue(std::move(diagnostic)) {}
   PatchDiagnostic issue;

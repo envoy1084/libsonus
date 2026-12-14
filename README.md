@@ -71,4 +71,6 @@ Render [sample-accurate gain changes](docs/events.md) with the [stepped patch](e
 
 Use [offline transport](docs/transport.md) to seek or loop a [seeded pattern](examples/seeded-pattern.sonus.json).
 
+Explore [macros and modulation](docs/modulation.md) with [vibrato](examples/vibrato.sonus.json) or [seeded notes](examples/seeded-modulation.sonus.json).
+
 Try [automation](docs/automation.md) with a [pitch sweep](examples/pitch-sweep.sonus.json).

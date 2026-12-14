@@ -279,7 +279,84 @@ def verify_automation(root: Path) -> None:
     assert section.read_bytes()[44:] == pcm[14999 * 4 : 15169 * 4] * 2
 
 
+def verify_modulation(root: Path) -> None:
+    source = examples / "seeded-modulation.sonus.json"
+    reference = root / "held.wav"
+    render(source, reference, "--block-size", "1")
+    pcm = reference.read_bytes()[44:]
+
+    def controls(name: str, frame: int) -> dict[str, Any]:
+        response = subprocess.check_output(
+            [
+                exe,
+                "inspect",
+                examples / f"{name}.sonus.json",
+                "--controls",
+                "--frame",
+                str(frame),
+                "--json",
+            ]
+        )
+        return dict(json.loads(response)["controls"]["targets"])
+
+    held = controls("seeded-modulation", 0)["notes.value"]["effective"]
+    assert held == controls("seeded-modulation", 9599)["notes.value"]["effective"]
+    assert held != controls("seeded-modulation", 9600)["notes.value"]["effective"]
+    assert math.isclose(controls("tremolo", 12000)["volume1.gain"]["effective"], 0.875)
+    assert math.isclose(
+        controls("vibrato", 2400)["oscillator.frequency"]["effective"], 446
+    )
+    patch = json.loads(source.read_text())
+    patch["routes"].reverse()
+    patch["controls"].reverse()
+    edited = root / "edited.json"
+    output = root / "edited.wav"
+    edited.write_text(json.dumps(patch))
+    for size in (17, 128, 257):
+        render(edited, output, "--block-size", str(size))
+        assert output.read_bytes()[44:] == pcm
+        output.unlink()
+    render(
+        edited, output, "--loop-start", "9550", "--loop-end", "9650", "--frames", "200"
+    )
+    assert output.read_bytes()[44:] == pcm[9550 * 4 : 9650 * 4] * 2
+    output.unlink()
+    patch["seed"] = "43"
+    edited.write_text(json.dumps(patch))
+    render(edited, output)
+    assert output.read_bytes()[44:] != pcm
+    output.unlink()
+
+    macro = examples / "macro.sonus.json"
+    before = macro.read_bytes()
+    report = render(macro, output, "--macro", "intensity=0.25")
+    assert (
+        report["macro_overrides"] == {"intensity": 0.25}
+        and macro.read_bytes() == before
+    )
+    output.unlink()
+    render(macro, output, "--macro", "missing=1", code=3)
+    render(macro, output, "--macro", "intensity=0", "--macro", "intensity=1", code=2)
+    patch = json.loads(before)
+    patch["routes"][0].update(minimum=24000, maximum=24500, policy="clamp")
+    edited.write_text(json.dumps(patch))
+    report = render(
+        edited, output, "--frames", "203", "--loop-start", "11", "--loop-end", "111"
+    )
+    assert report["control_saturations"] == 203
+    trace = json.loads(
+        subprocess.check_output(
+            [exe, "inspect", edited, "--controls", "--frame", "17", "--json"]
+        )
+    )["controls"]
+    pitch = trace["targets"]["oscillator.frequency"]
+    assert trace["frame"] == "17" and pitch["clamped"]
+    assert pitch["effective"] == math.nextafter(24000, 0)
+    assert pitch["contributions"][0]["route"] == "pitch"
+
+
 with tempfile.TemporaryDirectory() as folder:
+    verify_modulation(Path(folder))
     verify_automation(Path(folder))
     verify_transport(Path(folder))
     verify_timeline(Path(folder))

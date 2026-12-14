@@ -95,5 +95,21 @@
         }
       ]
     }
+  ],
+  "controls": [
+    {
+      "id": "movement",
+      "type": "sine",
+      "rate": 27
+    }
+  ],
+  "routes": [
+    {
+      "id": "flutter",
+      "source": "movement",
+      "target": "oscillator.frequency",
+      "depth": 45,
+      "polarity": "bipolar"
+    }
   ]
 }

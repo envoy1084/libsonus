@@ -24,9 +24,9 @@ constexpr std::string_view usage = R"(Usage: sonus tone --out FILE [options]
   --help           Show help
   --version        Show version
 Usage: sonus render FILE --out FILE [--duration SEC | --frames N] [--block-size N]
-  [--start-frame N] [--loop-start N --loop-end N]
+  [--macro ID=VALUE] [--start-frame N] [--loop-start N --loop-end N]
   [--max-scratch BYTES] [--unique] [--strict] [--json]
-Usage: sonus inspect FILE [--plan] [--memory] [--unique] [--json] [--block-size N]
+Usage: sonus inspect FILE [--controls] [--frame N] [--macro ID=VALUE] [--plan] [--memory] [--unique] [--json] [--block-size N]
 Usage: sonus validate FILE [--json] [--strict] [--block-size N] [--max-scratch BYTES]
 Usage: sonus catalog [describe ID] [--json]
 )";

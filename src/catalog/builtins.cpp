@@ -22,6 +22,7 @@ NodeDescriptor sine() {
             {},
             UpdateRate::sample,
             Smoothing::none,
+            true,
             true},
            {"amplitude",
             "Amplitude",
@@ -35,6 +36,7 @@ NodeDescriptor sine() {
             {},
             UpdateRate::sample,
             Smoothing::none,
+            true,
             true}},
           [](RenderSpec spec, std::span<const double> values) noexcept {
             if (values.size() != 2)
@@ -63,6 +65,7 @@ NodeDescriptor gain() {
             {},
             UpdateRate::sample,
             Smoothing::none,
+            true,
             true}},
           [](RenderSpec spec, std::span<const double> values) noexcept {
             if (values.size() != 1)

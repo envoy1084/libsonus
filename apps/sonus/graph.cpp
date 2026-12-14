@@ -1,6 +1,7 @@
 #include "graph.hpp"
 #include "inspect.hpp"
 #include <charconv>
+#include <cmath>
 #include <iostream>
 #include <nlohmann/json.hpp>
 #include <set>
@@ -21,9 +22,11 @@ bool parse_graph(GraphRequest &request, std::span<char *> args, OutputOptions *o
   while (!args.empty()) {
     std::string_view flag = args.front();
     args = args.subspan(1);
-    if (!seen.insert(flag).second)
+    if (flag != "--macro" && !seen.insert(flag).second)
       return false;
-    if (flag == "--memory")
+    if (!output && flag == "--controls")
+      request.controls = true;
+    else if (flag == "--memory")
       request.memory = true;
     else if (flag == "--unique")
       request.options.buffers = BufferMode::unique;
@@ -37,7 +40,19 @@ bool parse_graph(GraphRequest &request, std::span<char *> args, OutputOptions *o
       if (args.empty() || !*args.front() ||
           std::string_view(args.front()).starts_with("--"))
         return false;
-      if (flag == "--block-size") {
+      if (flag == "--macro") {
+        const std::string_view pair = args.front();
+        const auto split = pair.find('=');
+        double value{};
+        if (!split || split == pair.npos || !number(pair.substr(split + 1), value) ||
+            !std::isfinite(value) ||
+            !request.options.macro_values.emplace(std::string(pair.substr(0, split)), value)
+                 .second)
+          return false;
+      } else if (!output && flag == "--frame") {
+        if (!number(args.front(), request.options.trace_frame.emplace()))
+          return false;
+      } else if (flag == "--block-size") {
         if (!number(args.front(), request.options.block_size))
           return false;
       } else if (flag == "--max-scratch") {
@@ -65,6 +80,10 @@ bool parse_graph(GraphRequest &request, std::span<char *> args, OutputOptions *o
       args = args.subspan(1);
     }
   }
+  if (request.options.trace_frame && !request.controls)
+    return false;
+  if (request.controls && !request.options.trace_frame)
+    request.options.trace_frame = 0;
   return !output || (seen.contains("--loop-start") == seen.contains("--loop-end") &&
                      !request.plan && !request.memory && !output->destination.empty() &&
                      !(output->frames && seen.contains("--duration")));
@@ -94,8 +113,9 @@ Exit graph(std::span<char *> args, bool inspect) {
   GraphRequest request;
   if (args.empty() || std::string_view(args.front()).starts_with("--") ||
       !parse_graph(request, args.subspan(1)) ||
-      inspect != (request.plan || request.memory)) {
-    std::cerr << "Usage: sonus inspect FILE [--plan] [--memory] [--unique] | sonus "
+      inspect != (request.plan || request.memory || request.controls)) {
+    std::cerr << "Usage: sonus inspect FILE [--plan] [--memory] [--controls] [--frame N] "
+                 "[--macro ID=VALUE] [--unique] | sonus "
                  "validate FILE [--strict] "
                  "[--json] [--block-size N] "
                  "[--max-scratch BYTES]\n";
@@ -121,6 +141,19 @@ Exit graph(std::span<char *> args, bool inspect) {
     result["nodes"] = patch.nodes.size();
     result["connections"] = patch.connections.size();
     result["output"] = patch.output.node.value + "." + patch.output.port;
+  }
+  if (request.controls && compiled.plan && accepted) {
+    auto trace = describe_controls(compiled.plan);
+    if (!trace) {
+      result["accepted"] = false;
+      result["error"] = "Control preview failed";
+      if (request.json)
+        std::cout << result.dump() << '\n';
+      else
+        std::cerr << "Control preview failed\n";
+      return Exit::internal;
+    }
+    result["controls"] = std::move(*trace);
   }
   if (request.plan && compiled.plan)
     result["plan"] = describe_plan(*compiled.plan);
@@ -148,6 +181,8 @@ Exit graph(std::span<char *> args, bool inspect) {
       for (const auto &edge : d.cycle)
         std::cout << "  " << edge << '\n';
     }
+    if (result.contains("controls"))
+      std::cout << result["controls"].dump(2) << '\n';
     if (request.plan && compiled.plan)
       print_plan(*compiled.plan);
     if (request.memory && compiled.plan)

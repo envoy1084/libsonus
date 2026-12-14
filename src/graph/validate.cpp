@@ -101,7 +101,7 @@ GraphReport validate_graph(const Patch &patch, const Registry &registry,
 }
 Compilation compile_graph(const Patch &patch, const Registry &registry,
                           GraphOptions options) {
-  graph_detail::Graph graph{patch, options};
+  graph_detail::Graph graph{patch, std::move(options)};
   graph_detail::validate(graph, registry);
   if (!graph.report.valid())
     return {std::move(graph.report), {}};

@@ -1,5 +1,7 @@
 # Editable sound patches
 
+A patch is a saved sound design. The name comes from modular synthesizers, where musicians connect modules with patch cables. In Sonus, nodes are the modules and connections are the cables. The schema describes which fields a patch can contain. The graph compiler checks whether those connections and settings work together.
+
 The [stereo example](../examples/tone.sonus.json) routes a 440 Hz sine with amplitude 0.5 through a gain of 0.2. Its expected peak is 0.1. The document describes sound. A host decides how many frames to render and how to divide blocks.
 
 ## Current format
@@ -66,4 +68,4 @@ Use `write_patch(edited, catalog)` for an in-memory UTF-8 string. Serialization 
 
 The writer expects a trusted in-memory model. It checks the completed document with the same reader limits before saving. An existing destination is replaced by renaming a closed sibling file. Validation, write, close and rename errors leave the previous file alone. This assumes a filesystem with atomic same-directory replacement. Concurrent writers can replace each other's edits. A process kill can leave a temporary file. The API provides no power-loss durability guarantee.
 
-Sonus accepts only the current schema, version 0. The same document can contain [events](events.md) and [automation](automation.md). Other versions fail with unsupported_version.
+Sonus accepts only the current schema, version 0. The same document can contain [events](events.md), [automation](automation.md) and [modulation](modulation.md). Other versions fail with unsupported_version.

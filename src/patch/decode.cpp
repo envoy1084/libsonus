@@ -215,7 +215,9 @@ Patch decode(const Json &root, const Registry &registry) {
            "Unsupported patch version. Expected patch version 0");
   fields(root, {},
          {"version", "sample_rate", "channels", "seed", "nodes", "connections", "output",
-          "metadata", "extensions", "events", "automation"});
+          "metadata", "extensions", "events", "automation", "macros", "controls",
+          "routes"});
+  decode_modulation(patch, root);
   if (root.contains("automation"))
     automation(patch, root.at("automation"));
   if (auto it = root.find("events"); it != root.end()) {

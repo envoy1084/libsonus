@@ -1,10 +1,11 @@
 #include "program.hpp"
 #include <cmath>
 namespace sonus::graph_detail {
-double ControlState::evaluate(const Target &target, FrameIndex frame) noexcept {
+double ControlState::evaluate(FrameIndex frame, const Target &target,
+                              double fallback) noexcept {
   const auto &segments = target.segments;
   if (segments.empty() || frame < segments.front().point.frame)
-    return base.next();
+    return fallback;
   while (cursor + 1 < segments.size() && segments[cursor + 1].point.frame <= frame)
     ++cursor;
   const auto &segment = segments[cursor];

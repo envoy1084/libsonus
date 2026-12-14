@@ -89,6 +89,7 @@ Status Transport::render(AudioBlock output) noexcept {
     if (!block)
       return block.error();
     const auto after = instance_.event_progress();
+    events_.saturations += after.saturations - before.saturations;
     events_.applied += after.applied - before.applied;
     events_.splits += after.splits - before.splits;
     events_.pending = after.pending;

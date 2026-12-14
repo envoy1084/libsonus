@@ -11,6 +11,9 @@ struct GraphLimits {
   std::size_t diagnostics{64};
   std::size_t lanes{1024};
   std::size_t points{65536};
+  std::size_t sources{1024};
+  std::size_t routes{4096};
+  std::size_t trace_entries{4096};
   std::size_t simultaneous_events{256};
   std::size_t events_per_block{4096};
   std::size_t event_frames_per_block{1024};
@@ -20,6 +23,8 @@ struct GraphOptions {
   FrameCount block_size{512};
   GraphLimits limits{};
   BufferMode buffers{BufferMode::reuse};
+  std::map<std::string, double> macro_values{};
+  std::optional<FrameIndex> trace_frame{};
 };
 enum class Severity { error, warning };
 struct GraphDiagnostic {

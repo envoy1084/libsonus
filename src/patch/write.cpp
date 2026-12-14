@@ -20,6 +20,7 @@ Json encode(const Patch &patch, const PatchLimits &limits) {
                {"sample_rate", patch.sample_rate},
                {"channels", patch.channels},
                {"output", reference(patch.output)}};
+  encode_modulation(patch, root);
   if (patch.events.size() > limits.events)
     reject(PatchError::event_limit, "/events", "Too many events");
   for (const auto &event : patch.events) {
@@ -99,6 +100,11 @@ PatchResult<std::string> write_patch(const Patch &patch, const Registry &registr
   // The final aggregate can exceed limits even when every extension fits alone.
   if (auto result = read_patch(encoded, registry, limits); !result)
     return std::unexpected(result.error());
+  else if (result->controls != patch.controls || result->routes != patch.routes)
+    return std::unexpected(
+        PatchDiagnostic{PatchError::invalid_field,
+                        {},
+                        "Fields do not apply to the selected source or route mode"});
   return encoded;
 } catch (const patch_detail::Rejection &error) {
   return std::unexpected(error.issue);

@@ -5,6 +5,7 @@
 #include <sonus/automation/lane.hpp>
 #include <sonus/automation/smoothing.hpp>
 #include <sonus/core/types.hpp>
+#include <sonus/modulation/routing.hpp>
 #include <string>
 #include <vector>
 
@@ -60,6 +61,9 @@ struct Patch {
   std::optional<std::string> extensions_json;
   std::vector<ParameterEvent> events{};
   std::vector<AutomationLane> automation{};
+  std::vector<Macro> macros{};
+  std::vector<ControlSource> controls{};
+  std::vector<ModulationRoute> routes{};
   bool operator==(const Patch &) const = default;
 };
 } // namespace sonus

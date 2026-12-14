@@ -1,8 +1,42 @@
 #include "inspect.hpp"
 #include "graph/render_plan.hpp"
 #include <iostream>
+#include <sonus/graph/render_instance.hpp>
 
 namespace sonus::cli {
+std::optional<nlohmann::json>
+describe_controls(const std::shared_ptr<const RenderPlan> &plan) {
+  using Json = nlohmann::json;
+  const auto frame = plan->trace_frame;
+  if (!frame)
+    return {};
+  auto instance = RenderInstance::create(plan);
+  if (!instance)
+    return {};
+  auto left = *frame + 1;
+  while (left) {
+    const auto frames =
+        static_cast<FrameCount>(std::min<FrameIndex>(left, plan->format.max_block_size));
+    if (!instance->process(frames))
+      return {};
+    left -= frames;
+  }
+  Json targets = Json::object();
+  for (const auto &sample : instance->control_trace()) {
+    auto &t = targets[std::string(sample.target)];
+    if (sample.route.empty()) {
+      t["base"] = sample.input;
+      t["authored"] = sample.contribution;
+      t["effective"] = sample.effective;
+      t["clamped"] = sample.clamped;
+    } else
+      t["contributions"].push_back({{"route", sample.route},
+                                    {"input", sample.input},
+                                    {"value", sample.contribution},
+                                    {"result", sample.effective}});
+  }
+  return Json{{"frame", std::to_string(*frame)}, {"targets", std::move(targets)}};
+}
 nlohmann::json describe_plan(const RenderPlan &plan) {
   using Json = nlohmann::json;
   Json steps = Json::array();
@@ -20,6 +54,17 @@ nlohmann::json describe_plan(const RenderPlan &plan) {
                      {"settings", op.settings},
                      {"inputs", std::move(inputs)}});
   }
+  Json order = Json::array();
+  for (auto index : plan.control_order) {
+    const auto &target = plan.targets[index];
+    Json inputs = Json::array();
+    for (const auto &route : target.routes)
+      inputs.push_back({{"route", route.spec.id}, {"source", route.spec.source}});
+    order.push_back({{"target", target.name},
+                     {"lane", target.lane},
+                     {"points", target.segments.size()},
+                     {"inputs", std::move(inputs)}});
+  }
   Json events = Json::array();
   for (const auto &event : plan.events)
     events.push_back({{"frame", std::to_string(event.frame)},
@@ -28,12 +73,16 @@ nlohmann::json describe_plan(const RenderPlan &plan) {
                       {"value", event.value}});
   return {{"block_size", plan.format.max_block_size},
           {"events", std::move(events)},
+          {"control_order", std::move(order)},
 
           {"steps", std::move(steps)},
           {"output_slot", plan.output_slot},
           {"output_port", plan.output_port}};
 }
 void print_plan(const RenderPlan &plan) {
+  for (auto index : plan.control_order)
+    std::cout << "Control " << plan.targets[index].name << ", "
+              << plan.targets[index].routes.size() << " routes\n";
   for (const auto &event : plan.events)
     std::cout << "Frame " << event.frame << ", " << plan.operations[event.slot].id
               << " parameter " << event.parameter << " = " << event.value << '\n';
@@ -70,6 +119,7 @@ nlohmann::json describe_memory(const RenderPlan &plan) {
           {"buffer_bytes", memory.buffer_bytes},
           {"audio_bytes", memory.buffer_bytes * memory.buffers},
           {"scratch_offset", memory.scratch_offset},
+          {"diagnostic_bytes", plan.trace_entries * sizeof(ControlTrace)},
           {"control_bytes", memory.control_bytes},
           {"control_state_bytes", plan.targets.size() * sizeof(graph_detail::ControlState)},
           {"processor_scratch_bytes", memory.scratch_bytes},

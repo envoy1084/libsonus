@@ -1,0 +1,69 @@
+#include "check.hpp"
+#include <cmath>
+#include <sonus/graph/render_instance.hpp>
+#include <sonus/patch/writer.hpp>
+
+namespace {
+using namespace sonus;
+void macro_mapping_and_trace() {
+  const auto registry = builtin_catalog();
+  auto p = load_patch("examples/macro.sonus.json", registry).value();
+  std::swap(p.routes[1].minimum, p.routes[1].maximum);
+  p.controls.push_back({"bias", SourceKind::constant, 0.75});
+  p.routes.push_back({.id = "detune",
+                      .source = "bias",
+                      .target = "oscillator.frequency",
+                      .depth = 12,
+                      .polarity = Polarity::bipolar});
+  check(read_patch(write_patch(p, registry).value(), registry).value() == p);
+  for (double value : {0.0, 0.5, 1.0}) {
+    GraphOptions options{.macro_values = {{"intensity", value}}};
+    auto plain = RenderInstance::create(compile_graph(p, registry, options).plan).value();
+    options.trace_frame = 17;
+    auto player = RenderInstance::create(compile_graph(p, registry, options).plan).value();
+    check(player.process(17).has_value() && player.control_trace().empty());
+    auto block = player.process(32).value();
+    auto trace = player.control_trace();
+    check(trace.size() == 10);
+    auto effective = [&](std::string_view name) {
+      for (const auto &entry : trace)
+        if (entry.target == name && entry.route.empty())
+          return entry.effective;
+      throw std::runtime_error("missing control");
+    };
+    check(std::abs(effective("oscillator.frequency") - (220 * std::pow(4, value) + 6)) <
+          1e-9);
+    check(std::abs(effective("volume1.gain") - (0.9 - 0.8 * value)) < 1e-12);
+    check(
+        std::ranges::equal(*block.channel(0), plain.process(49)->channel(0)->subspan(17)));
+    player.reset();
+    check(player.control_trace().empty());
+    options.limits.trace_entries = 9;
+    check(!compile_graph(p, registry, options).plan);
+  }
+  p.routes.front().depth = 2;
+  check(!write_patch(p, registry));
+}
+void dependency_and_range_errors() {
+  const auto registry = builtin_catalog();
+  auto p = load_patch("examples/vibrato.sonus.json", registry).value();
+  p.routes.front().target = "movement.rate";
+  auto result = compile_graph(p, registry);
+  check(!result.plan &&
+        result.report.diagnostics.front().cycle == std::vector<std::string>{"wobble"});
+  p.routes.front().target = "oscillator.frequency";
+  p.routes.front().depth = 440;
+  check(!compile_graph(p, registry).plan);
+  p.routes.front().policy = RangePolicy::clamp;
+  check(compile_graph(p, registry).plan != nullptr);
+  p.routes.front().source = "missing";
+  check(!compile_graph(p, registry).plan);
+}
+} // namespace
+int main() try {
+  macro_mapping_and_trace();
+  dependency_and_range_errors();
+} catch (const std::exception &error) {
+  std::fprintf(stderr, "%s\n", error.what());
+  return 1;
+}

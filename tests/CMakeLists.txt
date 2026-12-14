@@ -105,3 +105,6 @@ sonus_test(transport timeline/transport.cpp)
 set_tests_properties(transport PROPERTIES WORKING_DIRECTORY
                                           "${PROJECT_SOURCE_DIR}")
 sonus_test(automation automation/lanes.cpp)
+sonus_test(modulation modulation/routing.cpp)
+set_tests_properties(modulation PROPERTIES WORKING_DIRECTORY
+                                           "${PROJECT_SOURCE_DIR}")

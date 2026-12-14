@@ -118,6 +118,8 @@ Exit render(std::span<char *> args) {
                            {"rendered_frames", pos.rendered_frames},
                            {"generation", pos.generation},
                            {"wraps", pos.wraps}};
+    result["control_saturations"] = report->events.saturations;
+    result["macro_overrides"] = request.options.macro_values;
     result["audio"] = std::move(audio);
     return emit(result, Exit::success);
   }
@@ -129,6 +131,7 @@ Exit render(std::span<char *> args) {
             << ", final block " << report->last_block << " frames\n"
             << report->events.applied << " events applied, " << report->events.pending
             << " pending, " << report->events.splits << " event splits\n"
+            << report->events.saturations << " control saturations\n"
             << report->final_position.wraps << " wraps, next project frame "
             << report->final_position.project_frame << '\n'
             << graph.operations << " operations, " << graph.scratch_bytes

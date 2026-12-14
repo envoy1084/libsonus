@@ -7,6 +7,7 @@ struct GraphRequest {
   bool strict{};
   bool plan{};
   bool memory{};
+  bool controls{};
 };
 [[nodiscard]] bool parse_graph(GraphRequest &request, std::span<char *> args,
                                OutputOptions *output = nullptr);

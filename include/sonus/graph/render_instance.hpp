@@ -3,10 +3,17 @@
 #include <sonus/graph/compiler.hpp>
 
 namespace sonus {
+struct ControlTrace {
+  std::string_view target;
+  std::string_view route;
+  double input{}, contribution{}, effective{};
+  bool clamped{};
+};
 struct EventProgress {
   std::size_t applied{};
   std::size_t pending{};
   FrameIndex splits{};
+  FrameIndex saturations{};
 };
 struct RenderError {
   Status status;
@@ -27,6 +34,8 @@ public:
   // The returned planes are borrowed until the next process, reset or destruction.
   [[nodiscard]] std::expected<ReadBlock, Status> process(FrameCount frames) & noexcept;
   [[nodiscard]] EventProgress event_progress() const noexcept;
+  // Borrowed until reset or destruction. Empty until the requested frame renders.
+  [[nodiscard]] std::span<const ControlTrace> control_trace() const & noexcept;
   void reset() noexcept;
   [[nodiscard]] FrameIndex position() const noexcept;
   [[nodiscard]] RenderSpec format() const noexcept;

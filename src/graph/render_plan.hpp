@@ -39,6 +39,9 @@ public:
   std::vector<graph_detail::Operation> operations;
   std::vector<graph_detail::ScheduledEvent> events;
   std::vector<graph_detail::Target> targets;
+  std::vector<std::size_t> control_order;
+  std::optional<FrameIndex> trace_frame{};
+  std::size_t trace_entries{};
   std::size_t output_slot{};
   std::size_t output_port{};
 };

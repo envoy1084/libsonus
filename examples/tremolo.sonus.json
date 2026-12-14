@@ -1,0 +1,80 @@
+{
+  "version": 0,
+  "seed": "42",
+  "sample_rate": 48000,
+  "channels": 2,
+  "nodes": [
+    {
+      "id": "oscillator",
+      "type": "sonus.oscillator.sine",
+      "version": 0,
+      "label": "Reference tone",
+      "parameters": {
+        "frequency": 440,
+        "amplitude": 0.5
+      }
+    },
+    {
+      "id": "volume1",
+      "type": "sonus.effect.gain",
+      "version": 0,
+      "parameters": {
+        "gain": 0.5
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "oscillator.out",
+      "to": "volume1.in"
+    }
+  ],
+  "output": "volume1.out",
+  "automation": [
+    {
+      "id": "volume1_gain",
+      "node": "volume1",
+      "parameter": "gain",
+      "points": [
+        {
+          "frame": "0",
+          "value": 0,
+          "curve": "linear"
+        },
+        {
+          "frame": "12000",
+          "value": 0.5,
+          "curve": "linear"
+        },
+        {
+          "frame": "36000",
+          "value": 0.5,
+          "curve": "linear"
+        },
+        {
+          "frame": "47999",
+          "value": 0,
+          "curve": "linear"
+        }
+      ]
+    }
+  ],
+  "controls": [
+    {
+      "id": "movement",
+      "type": "sine",
+      "rate": 5
+    }
+  ],
+  "routes": [
+    {
+      "id": "pulse",
+      "source": "movement",
+      "target": "volume1.gain",
+      "depth": 0.75,
+      "polarity": "bipolar",
+      "mode": "multiply",
+      "offset": 1
+    }
+  ]
+}

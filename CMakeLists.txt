@@ -13,6 +13,9 @@ add_library(
   src/automation/evaluate.cpp
   src/automation/smoothing.cpp
   src/automation/compile.cpp
+  src/modulation/routing.cpp
+  src/modulation/render.cpp
+  src/patch/modulation.cpp
   src/core/render_spec.cpp
   src/audio/audio_block.cpp
   src/audio/prepared_buffer.cpp
@@ -55,6 +58,7 @@ target_sources(
          include/sonus/version.hpp
          include/sonus/random/stream.hpp
          include/sonus/automation/lane.hpp
+         include/sonus/modulation/routing.hpp
          include/sonus/automation/smoothing.hpp
          include/sonus/timeline/transport.hpp
          include/sonus/core/types.hpp

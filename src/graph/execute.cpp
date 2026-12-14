@@ -1,3 +1,4 @@
+#include "../modulation/render.hpp"
 #include "arena.hpp"
 #include <sonus/graph/render_instance.hpp>
 
@@ -63,7 +64,8 @@ struct RenderInstance::State {
   RenderSpec format;
   std::size_t output_slot;
   std::span<const graph_detail::ScheduledEvent> events;
-  std::span<const graph_detail::Target> targets;
+  const RenderPlan &plan;
+  graph_detail::TraceBuffer trace{};
   std::vector<graph_detail::ControlState> controls{};
   std::size_t cursor{};
   FrameIndex splits{};
@@ -86,11 +88,14 @@ RenderInstance::create(std::shared_ptr<const RenderPlan> plan,
     return std::unexpected(RenderError{arena.error()});
   std::optional<std::size_t> slot;
   try {
-    auto state = std::make_unique<State>(State{
-        std::move(*arena), plan->format, plan->output_slot, plan->events, plan->targets});
+    auto state = std::make_unique<State>(
+        State{std::move(*arena), plan->format, plan->output_slot, plan->events, *plan});
+    state->trace.entries.resize(plan->trace_entries);
     state->controls.resize(plan->targets.size());
-    for (std::size_t i = 0; i < plan->targets.size(); ++i)
+    for (std::size_t i = 0; i < plan->targets.size(); ++i) {
       state->controls[i].base.reset(plan->targets[i].initial);
+      state->controls[i].phase = plan->targets[i].phase;
+    }
     state->steps.reserve(plan->operations.size());
     for (const auto &op : plan->operations) {
       const auto index = state->steps.size();
@@ -169,11 +174,11 @@ std::expected<ReadBlock, Status> RenderInstance::process(FrameCount frames) & no
         cursor == state.events.size() ? end : std::min(end, state.events[cursor].frame);
     const BlockTime time{origin, static_cast<FrameCount>(next - origin),
                          static_cast<FrameCount>(origin - state.position)};
-    for (std::size_t i = 0; i < state.targets.size(); ++i) {
-      auto values =
-          state.arena.controls().subspan(i * state.format.max_block_size, time.frames);
-      for (FrameCount j = 0; j < time.frames; ++j)
-        values[j] = state.controls[i].evaluate(state.targets[i], origin + j);
+    if (!state.controls.empty()) {
+      graph_detail::ControlBlock block{origin, time.frames, state.arena.controls(),
+                                       state.controls, state.trace};
+      if (auto invalid = graph_detail::render_controls(state.plan, block))
+        return fail(*invalid, Status::invalid_parameter);
     }
     for (std::size_t i = 0; i < state.steps.size(); ++i) {
       if (auto status = run(state.steps[i], time); status != Status::ok)
@@ -193,7 +198,13 @@ std::expected<ReadBlock, Status> RenderInstance::process(FrameCount frames) & no
 EventProgress RenderInstance::event_progress() const noexcept {
   if (!state_)
     return {};
-  return {state_->cursor, state_->events.size() - state_->cursor, state_->splits};
+  return {state_->cursor, state_->events.size() - state_->cursor, state_->splits,
+          state_->trace.saturations};
+}
+std::span<const ControlTrace> RenderInstance::control_trace() const & noexcept {
+  if (!state_ || !state_->trace.ready || state_->failed)
+    return {};
+  return state_->trace.entries;
 }
 void RenderInstance::reset() noexcept {
   if (!state_)
@@ -202,8 +213,11 @@ void RenderInstance::reset() noexcept {
     step.processor->reset();
   for (std::size_t i = 0; i < state_->controls.size(); ++i) {
     state_->controls[i].cursor = 0;
-    state_->controls[i].base.reset(state_->targets[i].initial);
+    state_->controls[i].base.reset(state_->plan.targets[i].initial);
+    state_->controls[i].phase = state_->plan.targets[i].phase;
   }
+  state_->trace.ready = false;
+  state_->trace.saturations = 0;
   state_->cursor = 0;
   state_->splits = 0;
   state_->position = 0;

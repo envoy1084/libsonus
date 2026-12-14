@@ -1,0 +1,72 @@
+{
+  "version": 0,
+  "seed": "42",
+  "sample_rate": 48000,
+  "channels": 2,
+  "nodes": [
+    {
+      "id": "oscillator",
+      "type": "sonus.oscillator.sine",
+      "version": 0,
+      "label": "Reference tone",
+      "parameters": {
+        "frequency": 440,
+        "amplitude": 0.5
+      }
+    },
+    {
+      "id": "volume1",
+      "type": "sonus.effect.gain",
+      "version": 0,
+      "parameters": {
+        "gain": 0.5
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "oscillator.out",
+      "to": "volume1.in"
+    }
+  ],
+  "output": "volume1.out",
+  "automation": [],
+  "macros": [
+    {
+      "id": "intensity",
+      "label": "Intensity",
+      "description": "Pitch and loudness",
+      "default": 0.5
+    },
+    {
+      "id": "movement",
+      "default": 0.5
+    }
+  ],
+  "routes": [
+    {
+      "id": "pitch",
+      "source": "intensity",
+      "target": "oscillator.frequency",
+      "mapping": "logarithmic",
+      "minimum": 220,
+      "maximum": 880
+    },
+    {
+      "id": "level",
+      "source": "intensity",
+      "target": "volume1.gain",
+      "mapping": "linear",
+      "minimum": 0.1,
+      "maximum": 0.9
+    },
+    {
+      "id": "depth",
+      "source": "movement",
+      "target": "oscillator.amplitude",
+      "mapping": "linear",
+      "minimum": 0.15,
+      "maximum": 0.45
+    }
+  ]
+}

@@ -21,5 +21,8 @@ enum class Status : std::uint8_t {
   invalid_scratch = 14,
   invalid_gain = 15,
   invalid_parameter = 16,
+  factory_failed = 17,
+  incompatible_processor = 18,
+  reset_required = 19,
 };
 } // namespace sonus

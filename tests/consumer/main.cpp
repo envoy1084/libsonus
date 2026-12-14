@@ -1,5 +1,6 @@
 #include <sonus/audio/prepared_buffer.hpp>
 #include <sonus/graph/compiler.hpp>
+#include <sonus/graph/render_instance.hpp>
 #include <sonus/patch/writer.hpp>
 #include <sonus/processing/builtins.hpp>
 #include <sonus/version.hpp>
@@ -20,6 +21,9 @@ int main(int argc, char **argv) try {
     return 1;
   auto compiled = sonus::compile_graph(patch, registry);
   if (!compiled.plan || compiled.report.operations != 1)
+    return 1;
+  auto instance = sonus::RenderInstance::create(compiled.plan);
+  if (!instance || !instance->process(17) || instance->position() != 17)
     return 1;
   auto buffer = sonus::PreparedBuffer::create({48'000, 2, 512});
   if (!buffer)

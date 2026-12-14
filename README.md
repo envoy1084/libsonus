@@ -60,3 +60,5 @@ Check a patch with `./build/sonus validate examples/tone.sonus.json --json`. See
 Inspect execution order with `./build/sonus inspect examples/tone.sonus.json --plan`. See [graph compilation](docs/graph-compilation.md).
 
 Compare [working memory](docs/graph-memory.md) with `./build/sonus inspect examples/tone.sonus.json --memory` and the same command with `--unique`.
+
+Use the [render instance](docs/graph-execution.md) to process an editable patch in memory.

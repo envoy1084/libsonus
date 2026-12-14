@@ -1,55 +1,23 @@
 #include "fixture.hpp"
 #include "graph/arena.hpp"
 #include <cmath>
+#include <sonus/graph/render_instance.hpp>
 
 namespace {
 using namespace fixture;
 using graph_detail::Arena;
 
-// Independent serial oracle for the test diamond. The synthetic sum consumes
-// two branches in patch order. No production mixer or file renderer is needed.
 std::vector<Sample> render(const std::shared_ptr<const RenderPlan> &plan) {
-  auto arena = Arena::create(plan, true);
-  check(arena.has_value());
-  std::vector<std::unique_ptr<Processor>> processors;
-  for (const auto &op : plan->operations) {
-    auto processor = op.execution.create(op.settings);
-    check(processor && processor->prepare(plan->format) == Status::ok);
-    processors.push_back(std::move(processor));
-  }
-  FrameIndex origin = 0;
+  auto instance = RenderInstance::create(plan, true);
+  check(instance.has_value());
   std::vector<Sample> result;
   for (const auto frames : {17U, 0U, 17U, 3U}) {
-    for (std::size_t i = 0; i < processors.size(); ++i) {
-      const auto &op = plan->operations[i];
-      auto output = arena->block({i, frames}).value();
-      if (op.type == "test.sum") {
-        output.clear();
-        for (const auto &link : op.inputs) {
-          auto input = arena->block({link.slot, frames}).value().read();
-          for (ChannelCount ch = 0; ch < output.channels(); ++ch) {
-            auto dst = *output.channel(ch);
-            auto src = *input.channel(ch);
-            for (std::size_t j = 0; j < frames; ++j)
-              dst[j] += src[j];
-          }
-        }
-      } else if (op.inputs.empty()) {
-        check(processors[i]->process({origin, output, {}, arena->scratch(i)}) ==
-              Status::ok);
-      } else {
-        auto input = arena->block({op.inputs.front().slot, frames}).value().read();
-        check(processors[i]->process(
-                  {origin, output, std::span(&input, 1), arena->scratch(i)}) == Status::ok);
-      }
-      arena->retire(i);
-    }
-    auto signal = arena->block({plan->output_slot, frames}).value();
+    auto signal = instance->process(frames).value();
     check(std::ranges::equal(*signal.channel(0), *signal.channel(1)));
     const auto samples = *signal.channel(0);
     result.insert(result.end(), samples.begin(), samples.end());
-    origin += frames;
   }
+  check(instance->position() == 37);
   return result;
 }
 

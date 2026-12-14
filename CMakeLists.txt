@@ -30,7 +30,8 @@ add_library(
   src/graph/resolve.cpp
   src/graph/schedule.cpp
   src/graph/liveness.cpp
-  src/graph/arena.cpp)
+  src/graph/arena.cpp
+  src/graph/execute.cpp)
 add_library(sonus::core ALIAS sonus)
 set_target_properties(
   sonus
@@ -60,7 +61,8 @@ target_sources(
          include/sonus/patch/reader.hpp
          include/sonus/patch/writer.hpp
          include/sonus/graph/validation.hpp
-         include/sonus/graph/compiler.hpp)
+         include/sonus/graph/compiler.hpp
+         include/sonus/graph/render_instance.hpp)
 
 sonus_development_options(sonus)
 include(cmake/Install.cmake)

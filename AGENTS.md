@@ -1,5 +1,11 @@
 # Working on libsonus
 
+## Pre-release version policy
+
+The first planned release is 0.0.1. Keep the package, library and CLI at 0.0.1 until the owner asks for a release change. Keep every Sonus-owned format and algorithm revision at v0, including patches, processors, the catalog and random streams. Maintain one working patch schema at schemas/patch.schema.json. Change it in place with the implementation, examples, fixtures, tests and docs. Reject other versions. Do not add backward compatibility, migrations, parallel schemas or revision bumps before release. External standards, toolchain and dependency versions are independent.
+
+## Development
+
 Check Git status before editing. Follow the owner's global instructions. Read the local research index, relevant numbered plan, newest progress notes and any legacy research/progress.md first. The planning workspace exists only in the original checkout. Keep research/ in .git/info/exclude. Never commit its contents.
 
 Each numbered plan describes one implementation phase. Keep the same ID and slug in research/progress/. Copy research/progress-template.md only when work begins. Update that file when the phase ends or pauses. Include dates, commits, commands, measurements, decisions, deferred scope, blockers and a concrete next action. Do not mark planned work as complete. Use the next unused number for a new phase. Keep scratch output under research/scratchpad/.

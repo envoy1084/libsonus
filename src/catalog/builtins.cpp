@@ -6,7 +6,7 @@ namespace sonus {
 namespace {
 NodeDescriptor sine() {
   return {"sonus.oscillator.sine",
-          1,
+          0,
           "Sine",
           "Generate a phase-continuous sine wave.",
           {{"out", "Output", Direction::output}},
@@ -47,7 +47,7 @@ NodeDescriptor sine() {
 }
 NodeDescriptor gain() {
   return {"sonus.effect.gain",
-          1,
+          0,
           "Gain",
           "Multiply every input sample without clipping.",
           {{"in", "Input", Direction::input}, {"out", "Output", Direction::output}},

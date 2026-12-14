@@ -95,7 +95,7 @@ std::string catalog_json(std::span<const NodeDescriptor> nodes) {
   std::ostringstream out;
   out.imbue(std::locale::classic());
   out << std::boolalpha << std::setprecision(std::numeric_limits<double>::max_digits10);
-  out << "{\"schema_version\":1,\"nodes\":[";
+  out << "{\"schema_version\":0,\"nodes\":[";
   for (std::size_t i = 0; i < nodes.size(); ++i) {
     const auto &node = nodes[i];
     out << (i ? "," : "") << "{\"id\":" << quote(node.id) << ",\"version\":" << node.version

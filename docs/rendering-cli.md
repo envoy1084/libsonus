@@ -23,7 +23,7 @@ The patch supplies sample rate and channels. The command compiles once, prepares
 
 With `--json`, stdout contains one object. Check `success` and the exit code. Failures include an error code, message and operation slot when available. A graph can be accepted even if writing fails. Input file errors return 4. Invalid patches, lengths, nonfinite output and strict rejection return 3.
 
-- The report identifies engine version, source and destination. Loaded patches include the current schema version, migrations, decimal seed string and format.
+- The report identifies engine version, source and destination. Loaded patches include the current schema version, decimal seed string and format.
 - `graph` includes validation diagnostics, error and warning counts, operation count, buffer mode and scratch bytes.
 - Successful exports include `render` with frames, actual duration in seconds, block capacity, block count and last block length.
 - `audio` measures samples before quantization. Peak is the largest absolute value. RMS uses all samples across all channels. Per-channel values follow output order. Peak dBFS is null for silence. Clipped samples count individual values outside the inclusive range from −1 to 1. The writer clamps them. A nonfinite sample aborts publication.

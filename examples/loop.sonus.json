@@ -47,7 +47,7 @@
         "frequency": 440.0
       },
       "type": "sonus.oscillator.sine",
-      "version": 1
+      "version": 0
     },
     {
       "id": "volume1",
@@ -55,11 +55,11 @@
         "gain": 0.5
       },
       "type": "sonus.effect.gain",
-      "version": 1
+      "version": 0
     }
   ],
   "output": "volume1.out",
   "sample_rate": 48000,
   "seed": "42",
-  "version": 2
+  "version": 0
 }

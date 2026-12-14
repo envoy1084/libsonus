@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 0,
   "seed": "18446744073709551615",
   "sample_rate": 48000,
   "channels": 2,
@@ -7,14 +7,14 @@
     {
       "id": "oscillator",
       "type": "sonus.oscillator.sine",
-      "version": 1,
+      "version": 0,
       "label": "Reference tone",
       "parameters": { "frequency": 440, "amplitude": 0.5 }
     },
     {
       "id": "volume",
       "type": "sonus.effect.gain",
-      "version": 1,
+      "version": 0,
       "parameters": { "gain": 0.2 }
     }
   ],

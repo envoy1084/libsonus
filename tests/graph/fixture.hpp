@@ -17,12 +17,12 @@ inline Patch diamond() {
   Patch patch;
   patch.nodes = {{{"source"},
                   "sonus.oscillator.sine",
-                  1,
+                  0,
                   {{"frequency", 12000}, {"amplitude", 0.5}},
                   {}},
-                 {{"left"}, "sonus.effect.gain", 1, {{"gain", 0.25}}, {}},
-                 {{"right"}, "sonus.effect.gain", 1, {{"gain", 0.5}}, {}},
-                 {{"mix"}, "test.sum", 1, {}, {}}};
+                 {{"left"}, "sonus.effect.gain", 0, {{"gain", 0.25}}, {}},
+                 {{"right"}, "sonus.effect.gain", 0, {{"gain", 0.5}}, {}},
+                 {{"mix"}, "test.sum", 0, {}, {}}};
   patch.connections = {{{{"source"}, "out"}, {{"left"}, "in"}},
                        {{{"source"}, "out"}, {{"right"}, "in"}},
                        {{{"right"}, "out"}, {{"mix"}, "in"}},

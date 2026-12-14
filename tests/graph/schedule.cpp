@@ -44,11 +44,11 @@ void excludes_downstream_nodes_from_cycle() {
 }
 void schedules_full_length_chain() {
   Patch patch;
-  patch.nodes.push_back({{"a"}, "sonus.oscillator.sine", 1, {}, {}});
+  patch.nodes.push_back({{"a"}, "sonus.oscillator.sine", 0, {}, {}});
   for (std::size_t i = 1; i < 1024; ++i) {
     NodeId id{"n" + std::to_string(i)};
     patch.connections.push_back({{patch.nodes.back().id, "out"}, {id, "in"}});
-    patch.nodes.push_back({id, "sonus.effect.gain", 1, {}, {}});
+    patch.nodes.push_back({id, "sonus.effect.gain", 0, {}, {}});
   }
   patch.output = {patch.nodes.back().id, "out"};
   auto result = compile_graph(patch, builtin_catalog());

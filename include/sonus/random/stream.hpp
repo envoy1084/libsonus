@@ -18,7 +18,7 @@ enum class RandomError { empty_range, retry_limit };
 
 class RandomStream {
 public:
-  static constexpr unsigned revision = 1;
+  static constexpr unsigned revision = 0;
   explicit RandomStream(RandomKey key) noexcept : key_(key) {}
   [[nodiscard]] std::uint32_t uint32(Draw draw) const noexcept;
   [[nodiscard]] std::uint64_t uint64(Draw draw) const noexcept;

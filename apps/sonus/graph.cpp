@@ -110,11 +110,11 @@ Exit graph(std::span<char *> args, bool inspect) {
     report.diagnostics.push_back(
         {loaded.error(), "Correct the patch at the reported path."});
   } else
-    compiled = compile_graph(loaded->patch, catalog, request.options);
+    compiled = compile_graph(*loaded, catalog, request.options);
   const bool accepted = report.valid() && (!request.strict || !report.warnings);
   auto result = describe_graph(report, accepted);
   if (loaded) {
-    const auto &patch = loaded->patch;
+    const auto &patch = *loaded;
     result["sample_rate"] = patch.sample_rate;
     result["channels"] = patch.channels;
     result["scheduled_events"] = patch.events.size();
@@ -134,13 +134,13 @@ Exit graph(std::span<char *> args, bool inspect) {
     std::cout << (accepted ? "Patch valid" : "Patch rejected") << "  " << report.errors
               << " errors, " << report.warnings << " warnings\n";
     if (loaded)
-      std::cout << loaded->patch.sample_rate << " Hz, " << loaded->patch.channels
-                << (loaded->patch.channels == 1 ? " channel, " : " channels, ")
-                << loaded->patch.nodes.size()
-                << (loaded->patch.nodes.size() == 1 ? " node, " : " nodes, ")
-                << loaded->patch.connections.size()
-                << (loaded->patch.connections.size() == 1 ? " connection, output "
-                                                          : " connections, output ")
+      std::cout << loaded->sample_rate << " Hz, " << loaded->channels
+                << (loaded->channels == 1 ? " channel, " : " channels, ")
+                << loaded->nodes.size()
+                << (loaded->nodes.size() == 1 ? " node, " : " nodes, ")
+                << loaded->connections.size()
+                << (loaded->connections.size() == 1 ? " connection, output "
+                                                    : " connections, output ")
                 << result["output"].get<std::string>() << '\n';
     for (const auto &d : report.diagnostics) {
       std::cout << diagnostic_code(d.issue.code) << " " << d.issue.path << " " << d.endpoint

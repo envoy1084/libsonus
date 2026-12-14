@@ -1,35 +1,11 @@
 #include "check.hpp"
 #include <limits>
 #include <random>
-#include <sonus/audio/prepared_buffer.hpp>
 #include <sonus/patch/writer.hpp>
-#include <sonus/processing/builtins.hpp>
 
 namespace {
 using namespace sonus;
 namespace fs = std::filesystem;
-
-void migration_preserves_amplitude(const Registry &catalog) {
-  auto legacy = load_patch("tests/fixtures/patches/legacy-v0.json", catalog);
-  check(legacy && legacy->migrations.size() == 2);
-  const auto &patch = legacy->patch;
-  check(patch.version == 1);
-  const auto &settings = patch.nodes[0].parameters;
-  auto sine = make_sine({settings.at("frequency"), settings.at("amplitude")});
-  auto gain = make_gain({patch.nodes[1].parameters.at("gain")});
-  RenderSpec spec{patch.sample_rate, patch.channels, 4};
-  auto buffer = PreparedBuffer::create(spec);
-  check(buffer && sine->prepare(spec) == Status::ok && gain->prepare(spec) == Status::ok);
-  auto block = buffer->block();
-  check(sine->process({0, block}) == Status::ok);
-  std::array inputs{block.read()};
-  check(gain->process({0, block, inputs}) == Status::ok);
-  check((*block.channel(0))[1] == 0.125F && (*block.channel(1))[3] == -0.125F);
-  auto encoded = write_patch(patch, catalog);
-  check(encoded.has_value());
-  auto reopened = read_patch(*encoded, catalog);
-  check(reopened && reopened->migrations.empty() && reopened->patch == patch);
-}
 
 void round_trip_preserves_edits_and_order(const Registry &catalog, Patch patch) {
   patch.nodes.front().parameters.erase("frequency");
@@ -43,8 +19,8 @@ void round_trip_preserves_edits_and_order(const Registry &catalog, Patch patch) 
   auto encoded = write_patch(patch, catalog);
   check(encoded.has_value());
   auto reopened = read_patch(*encoded, catalog);
-  check(reopened && reopened->patch == patch);
-  auto again = write_patch(reopened->patch, catalog);
+  check(reopened && *reopened == patch);
+  auto again = write_patch(*reopened, catalog);
   check(again && *again == *encoded);
   auto duplicate = patch;
   duplicate.nodes.back().id = patch.nodes.front().id;
@@ -75,7 +51,7 @@ void saves_only_valid_replacements(const Registry &catalog, Patch patch) {
   auto result = save_patch(file, invalid, catalog);
   check(!result && result.error().code == PatchError::invalid_number);
   auto original = load_patch(file, catalog);
-  check(original && original->patch == patch);
+  check(original && *original == patch);
   auto failed = save_patch(dir, patch, catalog);
   check(!failed && failed.error().code == PatchError::io);
   check(fs::remove(file) && fs::remove(dir));
@@ -83,11 +59,10 @@ void saves_only_valid_replacements(const Registry &catalog, Patch patch) {
 } // namespace
 int main() try {
   auto catalog = sonus::builtin_catalog();
-  migration_preserves_amplitude(catalog);
   auto tone = sonus::load_patch("examples/tone.sonus.json", catalog);
-  check(tone && tone->patch.extensions_json == R"({"example.editor":{"zoom":1.25}})");
-  round_trip_preserves_edits_and_order(catalog, tone->patch);
-  saves_only_valid_replacements(catalog, tone->patch);
+  check(tone && tone->extensions_json == R"({"example.editor":{"zoom":1.25}})");
+  round_trip_preserves_edits_and_order(catalog, *tone);
+  saves_only_valid_replacements(catalog, *tone);
 } catch (const std::exception &error) {
   std::fprintf(stderr, "%s\n", error.what());
   return 1;

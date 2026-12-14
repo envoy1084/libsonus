@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.23)
 project(
   sonus
-  VERSION 0.1.0
+  VERSION 0.0.1
   LANGUAGES CXX)
 
 include(cmake/Development.cmake)
@@ -28,7 +28,6 @@ add_library(
   src/patch/read.cpp
   src/patch/decode.cpp
   src/patch/write.cpp
-  src/patch/migrate.cpp
   src/io/output_file.cpp
   src/graph/validate.cpp
   src/graph/resolve.cpp
@@ -89,8 +88,7 @@ if(PROJECT_IS_TOP_LEVEL)
     add_subdirectory(tests)
   endif()
 endif()
-install(FILES schemas/patch-v1.schema.json schemas/patch-v2.schema.json
-              schemas/patch-v3.schema.json
+install(FILES schemas/patch.schema.json
         DESTINATION "${CMAKE_INSTALL_DATADIR}/sonus/schemas")
 target_include_directories(sonus SYSTEM
                            PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/third_party")

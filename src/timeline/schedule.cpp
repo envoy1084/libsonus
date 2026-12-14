@@ -67,9 +67,8 @@ void schedule_events(Graph &graph, RenderPlan &plan, std::span<const std::size_t
              (graph.nodes[target->second].type->id == "sonus.oscillator.sine" &&
               param->id == "frequency" && event.value >= plan.format.sample_rate / 2.0) ||
              (event.smoothing != Transition{} &&
-              (graph.patch.version != control_version ||
-               (event.smoothing.mode != Smoothing::linear &&
-                event.smoothing.mode != Smoothing::exponential))))
+              (event.smoothing.mode != Smoothing::linear &&
+               event.smoothing.mode != Smoothing::exponential)))
       graph.error(PatchError::invalid_parameter, path + "/value", "Invalid event value",
                   "Check the parameter range.");
     else

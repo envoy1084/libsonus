@@ -9,7 +9,7 @@ build/release/sonus catalog --json
 build/release/sonus catalog describe sonus.effect.gain --json
 ```
 
-JSON uses schema_version 1 and a nodes array, even for one result. Nodes sort by ID. Ports and parameters retain declaration order. Each node has its own version starting at 1. Increase it when changing a control's meaning, default, domain, ordering or connection semantics. Keep stable IDs when changing display text. The CLI writes this fixed format directly with escaped strings and locale-independent numbers. It needs no JSON parser.
+The catalog and its processors use version 0. JSON includes a nodes array even for one result. Nodes sort by ID. Ports and parameters retain declaration order. Keep stable IDs when changing display text. The CLI writes this fixed format directly with escaped strings and locale-independent numbers. It needs no JSON parser.
 
 ## C++ ownership
 

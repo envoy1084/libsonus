@@ -21,7 +21,8 @@ else()
   endif()
   find_package(
     sonus
-    ${EXPECTED_MAJOR}.${EXPECTED_MINOR}
+    ${EXPECTED_VERSION}
+    EXACT
     REQUIRED
     CONFIG
     PATHS

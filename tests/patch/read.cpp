@@ -5,12 +5,12 @@
 namespace {
 using namespace sonus;
 constexpr std::string_view source =
-    R"({"version":1,"seed":"0","sample_rate":48000,"channels":2,"nodes":[{"id":"a","type":"sonus.oscillator.sine","version":1}],"connections":[],"output":"a.out"})";
+    R"({"version":0,"seed":"0","sample_rate":48000,"channels":2,"nodes":[{"id":"a","type":"sonus.oscillator.sine","version":0}],"connections":[],"output":"a.out"})";
 
 void bounded_input(const Registry &catalog) {
   PatchLimits limits{source.size(), 3, 21, 12, 1, 0};
   auto loaded = read_patch(source, catalog, limits);
-  check(loaded && loaded->patch.nodes.front().parameters.empty());
+  check(loaded && loaded->nodes.front().parameters.empty());
   for (auto policy : {&PatchLimits::bytes, &PatchLimits::depth, &PatchLimits::string_bytes,
                       &PatchLimits::values, &PatchLimits::nodes}) {
     auto smaller = limits;
@@ -36,25 +36,26 @@ void rejects_bad_documents(const Registry &catalog) {
            {"{\"x\":\"\xff\"}", PatchError::syntax, "/x"},
            {R"({"x":1e999})", PatchError::invalid_number, "/x"},
            {R"({"x":1e-999})", PatchError::invalid_number, "/x"},
+           {R"({"version":1})", PatchError::unsupported_version, "/version"},
            {R"({"version":4})", PatchError::unsupported_version, "/version"},
            {std::string(source) + std::string(1, '\0'), PatchError::syntax, ""},
-           {R"({"version":1,"x\n~/":true})", PatchError::invalid_field, "/x?~0~1"},
+           {R"({"version":0,"x\n~/":true})", PatchError::invalid_field, "/x?~0~1"},
        }) {
     auto result = read_patch(example.input, catalog);
     check(!result && result.error().code == example.code &&
           result.error().path == example.path);
   }
   auto hostile =
-      read_patch("{\"version\":1,\"" + std::string(1024, 'a') + "\":0}", catalog);
+      read_patch("{\"version\":0,\"" + std::string(1024, 'a') + "\":0}", catalog);
   check(!hostile && hostile.error().path.size() <= 192);
   check(read_patch(source, catalog).has_value());
 }
 
 void resolves_authored_settings(const Registry &catalog) {
   auto result = load_patch("examples/tone.sonus.json", catalog);
-  check(result && result->patch.seed == std::numeric_limits<std::uint64_t>::max());
-  check(result->patch.nodes[0].parameters.at("frequency") == 440);
-  check(result->patch.connections.front().to == Endpoint{{"volume"}, "in"});
+  check(result && result->seed == std::numeric_limits<std::uint64_t>::max());
+  check(result->nodes[0].parameters.at("frequency") == 440);
+  check(result->connections.front().to == Endpoint{{"volume"}, "in"});
   auto invalid = load_patch("tests/fixtures/patches/invalid-connection.json", catalog);
   check(!invalid && invalid.error().code == PatchError::invalid_endpoint &&
         invalid.error().path == "/connections/0/to");

@@ -5,7 +5,7 @@ namespace {
 using namespace sonus;
 std::shared_ptr<const RenderPlan> passage() {
   auto catalog = builtin_catalog();
-  auto patch = load_patch("examples/loop.sonus.json", catalog).value().patch;
+  auto patch = load_patch("examples/loop.sonus.json", catalog).value();
   patch.events = {{0, {"volume1"}, "gain", 0.125},
                   {3, {"volume1"}, "gain", 1},
                   {10, {"volume1"}, "gain", 0}};

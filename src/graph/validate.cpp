@@ -39,12 +39,9 @@ void validate(Graph &graph, const Registry &registry) {
   const auto &patch = graph.patch;
   const auto &limits = graph.options.limits;
   const RenderSpec spec{patch.sample_rate, patch.channels, graph.options.block_size};
-  if (patch.version != control_version &&
-      (!patch.automation.empty() ||
-       (patch.version != timeline_version &&
-        (patch.version != patch_version || !patch.events.empty()))))
+  if (patch.version != patch_version)
     graph.error(PatchError::unsupported_version, "/version", "Unknown patch version",
-                "Migrate the patch first.");
+                "Use the current patch schema.");
   if (sonus::validate(spec) != Status::ok)
     graph.error(PatchError::invalid_field, "", "Invalid render format",
                 "Check sample rate, channels and block size.");

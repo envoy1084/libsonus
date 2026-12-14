@@ -7,10 +7,9 @@ namespace {
 using namespace sonus;
 Patch sequence() {
   Patch patch;
-  patch.version = timeline_version;
   patch.nodes = {
-      {{"tone"}, "sonus.oscillator.sine", 1, {{"frequency", 6000}, {"amplitude", 0.5}}, {}},
-      {{"level"}, "sonus.effect.gain", 1, {}, {}}};
+      {{"tone"}, "sonus.oscillator.sine", 0, {{"frequency", 6000}, {"amplitude", 0.5}}, {}},
+      {{"level"}, "sonus.effect.gain", 0, {}, {}}};
   patch.connections = {{{{"tone"}, "out"}, {{"level"}, "in"}}};
   patch.output = {{"level"}, "out"};
   patch.events = {{65, {"level"}, "gain", 0.25}, {0, {"level"}, "gain", 0},
@@ -23,7 +22,7 @@ void boundaries_and_replay() {
   auto patch = sequence();
   const auto registry = builtin_catalog();
   auto encoded = write_patch(patch, registry).value();
-  check(read_patch(encoded, registry)->patch == patch);
+  check(read_patch(encoded, registry).value() == patch);
   check(read_patch(encoded, registry, {.events = 5}).error().code ==
         PatchError::event_limit);
   auto compiled = compile_graph(patch, registry, {.block_size = 129});

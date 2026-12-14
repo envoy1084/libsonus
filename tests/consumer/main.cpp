@@ -22,7 +22,7 @@ int main(int argc, char **argv) try {
   sonus::Patch patch;
   if (sonus::RandomStream({0}).uint32({0}) != 0x6627e8d5U)
     return 1;
-  patch.nodes.push_back({{"source"}, "sonus.oscillator.sine", 1, {}, {}});
+  patch.nodes.push_back({{"source"}, "sonus.oscillator.sine", 0, {}, {}});
   patch.output = {{"source"}, "out"};
   auto document = sonus::write_patch(patch, registry);
   if (!document || !sonus::read_patch(*document, registry))

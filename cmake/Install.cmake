@@ -5,7 +5,7 @@ set(_package_dir "${CMAKE_INSTALL_LIBDIR}/cmake/sonus")
 write_basic_package_version_file(
   "${CMAKE_CURRENT_BINARY_DIR}/sonusConfigVersion.cmake"
   VERSION "${PROJECT_VERSION}"
-  COMPATIBILITY SameMinorVersion)
+  COMPATIBILITY ExactVersion)
 install(
   TARGETS sonus
   EXPORT sonusTargets

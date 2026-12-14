@@ -56,14 +56,9 @@ struct PatchDiagnostic {
 
 template <class T> using PatchResult = std::expected<T, PatchDiagnostic>;
 
-struct LoadedPatch {
-  Patch patch;
-  std::vector<std::string> migrations;
-};
-
-[[nodiscard]] PatchResult<LoadedPatch>
+[[nodiscard]] PatchResult<Patch>
 read_patch(std::string_view document, const Registry &registry, PatchLimits limits = {});
-[[nodiscard]] PatchResult<LoadedPatch> load_patch(const std::filesystem::path &file,
-                                                  const Registry &registry,
-                                                  PatchLimits limits = {});
+[[nodiscard]] PatchResult<Patch> load_patch(const std::filesystem::path &file,
+                                            const Registry &registry,
+                                            PatchLimits limits = {});
 } // namespace sonus

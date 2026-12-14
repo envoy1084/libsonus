@@ -9,7 +9,7 @@
 #include <vector>
 
 namespace sonus {
-inline constexpr std::uint32_t patch_version = 1;
+inline constexpr std::uint32_t patch_version = 0;
 
 struct NodeId {
   std::string value;
@@ -38,8 +38,6 @@ struct PatchNode {
   bool operator==(const PatchNode &) const = default;
 };
 
-inline constexpr std::uint32_t timeline_version = 2;
-inline constexpr std::uint32_t control_version = 3;
 struct ParameterEvent {
   FrameIndex frame{};
   NodeId node;

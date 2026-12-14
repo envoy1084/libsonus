@@ -7,10 +7,9 @@ namespace {
 using namespace sonus;
 Patch example() {
   Patch p;
-  p.version = control_version;
   p.nodes = {
-      {{"tone"}, "sonus.oscillator.sine", 1, {{"frequency", 12000}, {"amplitude", 1}}, {}},
-      {{"vol"}, "sonus.effect.gain", 1, {}, {}}};
+      {{"tone"}, "sonus.oscillator.sine", 0, {{"frequency", 12000}, {"amplitude", 1}}, {}},
+      {{"vol"}, "sonus.effect.gain", 0, {}, {}}};
   p.output = {{"vol"}, "out"};
   p.connections = {{{{"tone"}, "out"}, {{"vol"}, "in"}}};
   p.automation = {{"fade", "vol", "gain", {{101, 1}, {1, 0.8}, {1, 0, Curve::linear}}}};
@@ -21,7 +20,7 @@ void lanes_hold_and_override_events() {
   const auto catalog = builtin_catalog();
   p.events = {{45, {"vol"}, "gain", 0.25, {Smoothing::linear, 4}}};
   const auto bytes = write_patch(p, catalog).value();
-  check(read_patch(bytes, catalog)->patch == p);
+  check(read_patch(bytes, catalog).value() == p);
   auto plan = compile_graph(p, catalog, {.block_size = 128});
   auto player = RenderInstance::create(plan.plan, true).value();
   auto other = RenderInstance::create(plan.plan).value();

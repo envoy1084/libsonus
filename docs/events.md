@@ -6,7 +6,7 @@ Run the [stepped gain patch](../examples/stepped-gain.sonus.json) with the rende
 sonus inspect examples/stepped-gain.sonus.json --plan --json
 ~~~
 
-The [version 2 schema](../schemas/patch-v2.schema.json) adds an optional events array to version 1. Existing version 1 patches keep their format. To upgrade, set version to 2 before adding events. The writer stores absolute frame numbers as unsigned decimal strings. Input also accepts JSON integer tokens through 9007199254740991. The largest frame is 18446744073709551614 so its end still fits.
+The [patch schema](../schemas/patch.schema.json) includes an optional events array. The writer stores absolute frame numbers as unsigned decimal strings. Input also accepts JSON integer tokens through 9007199254740991. The largest frame is 18446744073709551614 so its end still fits.
 
 Each entry specifies frame, node ID, parameter ID and a finite value in the parameter's native units. The compiler checks the active target, sample update capability, automation flag and domain. Gain accepts 0 through 4. Sine frequency and amplitude accept sample updates. See [automation](automation.md) for smooth changes. Abrupt changes can click.
 

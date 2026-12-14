@@ -38,7 +38,7 @@ def verify_blocks(root: Path) -> None:
         path = root / f"{size}.wav"
         result = render(gain, path, "--frames", str(frames), "--block-size", str(size))
         assert result["seed"] == "18446744073709551615"
-        assert result["schema_version"] == 1 and result["engine_version"]
+        assert result["schema_version"] == 0 and result["engine_version"] == "0.0.1"
         assert result["render"] == {
             "frames": frames,
             "blocks": math.ceil(frames / size),

@@ -3,19 +3,18 @@
 #include <fstream>
 
 namespace sonus {
-PatchResult<LoadedPatch> read_patch(std::string_view document, const Registry &registry,
-                                    PatchLimits limits) try {
+PatchResult<Patch> read_patch(std::string_view document, const Registry &registry,
+                              PatchLimits limits) try {
   auto root = patch_detail::parse(document, limits);
-  auto migrations = patch_detail::migrate(root);
   if (auto it = root.find("events"); it != root.end() && it->size() > limits.events)
     patch_detail::reject(PatchError::event_limit, "/events", "Too many events");
-  return LoadedPatch{patch_detail::decode(root, registry), std::move(migrations)};
+  return patch_detail::decode(root, registry);
 } catch (const patch_detail::Rejection &error) {
   return std::unexpected(error.issue);
 }
 
-PatchResult<LoadedPatch> load_patch(const std::filesystem::path &file,
-                                    const Registry &registry, PatchLimits limits) {
+PatchResult<Patch> load_patch(const std::filesystem::path &file, const Registry &registry,
+                              PatchLimits limits) {
   std::ifstream input(file, std::ios::binary);
   if (!input)
     return std::unexpected(PatchDiagnostic{PatchError::io, {}, "Cannot open patch"});

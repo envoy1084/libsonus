@@ -11,9 +11,8 @@ std::string reference(const Endpoint &endpoint) {
 }
 
 Json encode(const Patch &patch, const PatchLimits &limits) {
-  if (patch.version != patch_version && patch.version != timeline_version &&
-      patch.version != control_version)
-    reject(PatchError::unsupported_version, "/version", "Expected version 1, 2 or 3");
+  if (patch.version != patch_version)
+    reject(PatchError::unsupported_version, "/version", "Expected patch version 0");
   if (patch.nodes.size() > limits.nodes || patch.connections.size() > limits.connections)
     reject(PatchError::limit, {}, "Too many patch entries");
   Json root = {{"version", patch.version},

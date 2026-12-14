@@ -68,8 +68,8 @@ FrameIndex frame_number(const Json &object, const std::string &path) {
   return index;
 }
 void automation(Patch &patch, const Json &lanes) {
-  if (patch.version != control_version || !lanes.is_array())
-    reject(PatchError::invalid_field, "/automation", "Expected version 3 lanes");
+  if (!lanes.is_array())
+    reject(PatchError::invalid_field, "/automation", "Expected version 0 lanes");
   if (lanes.size() > 1024)
     reject(PatchError::limit, "/automation", "Too many lanes");
   std::size_t remaining = 65536;
@@ -210,19 +210,17 @@ std::optional<std::string> optional_object(const Json &root, std::string_view na
 Patch decode(const Json &root, const Registry &registry) {
   Patch patch;
   patch.version = integer(required(root, "version"), "/version");
-  if (patch.version != patch_version && patch.version != timeline_version &&
-      patch.version != control_version)
+  if (patch.version != patch_version)
     reject(PatchError::unsupported_version, "/version",
-           "Unsupported patch version. Expected version 1, 2 or 3");
+           "Unsupported patch version. Expected patch version 0");
   fields(root, {},
          {"version", "sample_rate", "channels", "seed", "nodes", "connections", "output",
           "metadata", "extensions", "events", "automation"});
   if (root.contains("automation"))
     automation(patch, root.at("automation"));
   if (auto it = root.find("events"); it != root.end()) {
-    if (patch.version < timeline_version || !it->is_array())
-      reject(PatchError::invalid_field, "/events",
-             "Expected an event array in version 2 or later");
+    if (!it->is_array())
+      reject(PatchError::invalid_field, "/events", "Expected an event array");
     for (const auto &event : *it) {
       auto path = "/events/" + std::to_string(patch.events.size());
       fields(event, path, {"frame", "node", "parameter", "value", "smoothing"});
@@ -239,8 +237,6 @@ Patch decode(const Json &root, const Registry &registry) {
       Transition transition{};
       if (event.contains("smoothing")) {
         auto key = path + "/smoothing";
-        if (patch.version != control_version)
-          reject(PatchError::invalid_field, key, "Smoothing requires version 3");
         const auto &smoothing = event.at("smoothing");
         fields(smoothing, key, {"mode", "frames"});
         const auto &mode = text(required(smoothing, "mode", key), key + "/mode");

@@ -10,7 +10,7 @@ int main() {
   auto loaded = sonus::load_patch("examples/tone.sonus.json", registry);
   if (!loaded)
     return 1;
-  auto compiled = sonus::compile_graph(loaded->patch, registry, {.block_size = 257});
+  auto compiled = sonus::compile_graph(*loaded, registry, {.block_size = 257});
   auto instance = sonus::RenderInstance::create(compiled.plan);
   if (!instance)
     return 1;

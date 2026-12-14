@@ -67,10 +67,9 @@ Exit render(std::span<char *> args) {
     graph.diagnostics.push_back(
         {loaded.error(), "Correct the patch at the reported path."});
   } else {
-    const auto &patch = loaded->patch;
+    const auto &patch = *loaded;
     result["schema_version"] = patch.version;
     result["seed"] = std::to_string(patch.seed);
-    result["migrations"] = loaded->migrations;
     result["format"] = {{"sample_rate", patch.sample_rate},
                         {"channels", patch.channels},
                         {"encoding", "pcm16"}};
@@ -99,7 +98,7 @@ Exit render(std::span<char *> args) {
   auto report = export_wave(compiled.plan, output);
   if (!report)
     return fail(report.error());
-  const auto &patch = loaded->patch;
+  const auto &patch = *loaded;
   const auto frames = report->levels.frames_written;
   const double seconds = static_cast<double>(frames) / patch.sample_rate;
   auto audio = audio_levels(report->levels, patch.channels);
@@ -124,8 +123,6 @@ Exit render(std::span<char *> args) {
   }
   std::cout << "libsonus " << version() << "  " << args.front() << " (schema "
             << patch.version << ", seed " << patch.seed << ")\n";
-  for (const auto &migration : loaded->migrations)
-    std::cout << "Migration: " << migration << '\n';
   std::cout << "PCM16 " << patch.sample_rate << " Hz, " << patch.channels << " channel(s), "
             << frames << " frames, " << seconds << " s\n"
             << report->blocks << " blocks of up to " << request.options.block_size

@@ -7,7 +7,7 @@ sonus render examples/pitch-sweep.sonus.json --out sweep.wav
 sonus render examples/synthetic-chirp.sonus.json --frames 10561 --out chirp.wav
 ~~~
 
-Set patch version to 3 and add an automation array. Each lane names an id, node and parameter. Use the parameter's native units. Points require a frame and value. A point's optional curve describes its outgoing segment.
+Set patch version to 0 and add an automation array. Each lane names an id, node and parameter. Use the parameter's native units. Points require a frame and value. A point's optional curve describes its outgoing segment.
 
 | Curve | Value between points |
 | --- | --- |
@@ -21,7 +21,7 @@ Events change the base value. Before the first point, the base is audible. The f
 
 ## Smoothing a step
 
-Add an optional smoothing object to a version 3 event.
+Add an optional smoothing object to a version 0 event.
 
 ~~~json
 {"frame":"1200","node":"volume1","parameter":"gain","value":0.2,"smoothing":{"mode":"linear","frames":480}}

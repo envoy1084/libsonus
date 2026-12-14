@@ -22,7 +22,7 @@ def run(*args: str, code: int = 0) -> str:
 raw = run("--json")
 assert raw == run("--json")
 catalog = json.loads(raw)
-assert catalog["schema_version"] == 1
+assert catalog["schema_version"] == 0
 gain, sine = catalog["nodes"]
 assert gain["id"] == "sonus.effect.gain" and sine["id"] == "sonus.oscillator.sine"
 assert [p["direction"] for p in gain["ports"]] == ["input", "output"]

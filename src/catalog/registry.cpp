@@ -92,8 +92,8 @@ Issue inspect(std::string_view field, const std::vector<T> &entries,
 std::expected<void, DescriptorError> Registry::add(NodeDescriptor node) {
   if (!detail::identifier(node.id, true) || find(node.id))
     return std::unexpected(DescriptorError{"id", "invalid or duplicate node ID"});
-  if (!node.version)
-    return std::unexpected(DescriptorError{"version", "version starts at one"});
+  if (node.version != 0)
+    return std::unexpected(DescriptorError{"version", "expected processor version 0"});
   if (node.label.empty())
     return std::unexpected(DescriptorError{"label", "missing label"});
   if (node.description.empty())

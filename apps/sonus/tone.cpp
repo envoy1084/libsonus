@@ -37,7 +37,7 @@ Exit render_tone(const ToneOptions &options) {
   patch.nodes.push_back(
       {{"source"},
        "sonus.oscillator.sine",
-       1,
+       0,
        {{"frequency", options.tone.frequency}, {"amplitude", options.tone.amplitude}},
        std::nullopt});
   patch.output = {{"source"}, "out"};

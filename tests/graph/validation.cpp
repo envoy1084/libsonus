@@ -51,7 +51,7 @@ void respects_budgets_and_side_effects() {
   source.execution.required_side_effect = true;
   source.execution.event_capacity = 7;
   check(registry.add(source).has_value());
-  patch.nodes.push_back({{"meter"}, source.id, 1, {}, {}});
+  patch.nodes.push_back({{"meter"}, source.id, 0, {}, {}});
   auto exact = validate_graph(patch, registry, {.limits = {.events = 7}});
   check(exact.valid() && exact.operations == 5 && exact.events == 7 && !exact.warnings);
   rejected(validate_graph(patch, registry, {.limits = {.events = 6}}),

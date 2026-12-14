@@ -8,9 +8,12 @@ include(GNUInstallDirs)
 
 add_library(sonus STATIC src/version.cpp)
 add_library(sonus::core ALIAS sonus)
-set_target_properties(sonus PROPERTIES EXPORT_NAME core
-                                       POSITION_INDEPENDENT_CODE ON)
-target_compile_features(sonus PUBLIC cxx_std_20)
+set_target_properties(
+  sonus
+  PROPERTIES CXX_EXTENSIONS OFF
+             EXPORT_NAME core
+             POSITION_INDEPENDENT_CODE ON)
+target_compile_features(sonus PUBLIC cxx_std_23)
 target_compile_definitions(sonus PRIVATE SONUS_VERSION="${PROJECT_VERSION}")
 target_sources(sonus PUBLIC FILE_SET HEADERS BASE_DIRS include FILES
                             include/sonus/version.hpp)

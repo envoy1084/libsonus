@@ -1,3 +1,5 @@
+#include "heap.hpp"
+#include "primitives.hpp"
 #include <algorithm>
 #include <array>
 #include <benchmark/benchmark.h>
@@ -22,7 +24,8 @@ namespace
 using namespace sonus;
 Patch fixture(const Registry &registry, const std::string &name)
 {
-    const bool dense = name == "dense";
+    const bool chain = name == "cascade";
+    const bool dense = name == "dense" || chain;
     auto patch = load_patch("examples/" + (dense ? "vibrato" : name) + ".sonus.json", registry).value();
     if (dense)
     {
@@ -34,11 +37,23 @@ Patch fixture(const Registry &registry, const std::string &name)
             control.rate += i;
             route.id += std::to_string(i);
             route.source = control.id;
+            if (chain)
+            {
+                route.target = patch.controls.back().id + ".rate";
+                route.depth = 1;
+            }
             patch.controls.push_back(control);
             patch.routes.push_back(route);
         }
     }
     return patch;
+}
+
+void report_heap(benchmark::State &state, heap::Counts usage)
+{
+    state.counters["allocations"] = static_cast<double>(usage.allocations);
+    state.counters["allocated_bytes"] = static_cast<double>(usage.bytes);
+    state.counters["releases"] = static_cast<double>(usage.releases);
 }
 
 void compile(benchmark::State &state, const std::string &name)
@@ -53,6 +68,11 @@ void compile(benchmark::State &state, const std::string &name)
             std::abort();
         benchmark::DoNotOptimize(result.plan);
     }
+    heap::begin();
+    auto sample = compile_graph(patch, registry);
+    report_heap(state, heap::finish());
+    if (!sample.plan)
+        std::abort();
 }
 
 void prepare(benchmark::State &state, const std::string &name)
@@ -67,6 +87,11 @@ void prepare(benchmark::State &state, const std::string &name)
             std::abort();
         benchmark::DoNotOptimize(player);
     }
+    heap::begin();
+    auto sample = RenderInstance::create(compiled.plan);
+    report_heap(state, heap::finish());
+    if (!sample)
+        std::abort();
 }
 
 constexpr std::size_t blocks = 1000;
@@ -96,6 +121,20 @@ void render(benchmark::State &state, const std::string &name)
             std::abort();
         times.at(index++) = std::chrono::duration<double, std::micro>(end - begin).count();
     }
+    // Probe a full second separately so instrumentation never enters the timed loop.
+    player.reset();
+    heap::begin();
+    for (FrameCount remaining = patch.sample_rate; remaining;)
+    {
+        const auto count = std::min(remaining, frames);
+        if (!player.process(count))
+            std::abort();
+        remaining -= count;
+    }
+    const auto usage = heap::finish();
+    report_heap(state, usage);
+    if (usage.allocations || usage.releases)
+        state.SkipWithError("Heap activity during processing");
     const auto deadline = 1e6 * frames / patch.sample_rate;
     std::ranges::sort(times);
     state.counters["p50_us"] = times[499];
@@ -121,8 +160,8 @@ try
     benchmark::AddCustomContext("compiler", SONUS_BENCH_CXX);
     benchmark::AddCustomContext("build", SONUS_BENCH_BUILD);
     benchmark::AddCustomContext("platform", SONUS_BENCH_SYSTEM);
-    for (const std::string name :
-         {"gain", "gain-chain", "stepped-gain", "pitch-sweep", "macro", "vibrato", "seeded-modulation", "dense"})
+    for (const std::string name : {"gain", "gain-chain", "stepped-gain", "pitch-sweep", "macro", "vibrato",
+                                   "seeded-modulation", "dense", "cascade"})
     {
         benchmark::RegisterBenchmark(("compile/" + name).c_str(), compile, name)->Iterations(100);
         benchmark::RegisterBenchmark(("prepare/" + name).c_str(), prepare, name)->Iterations(100);
@@ -134,6 +173,7 @@ try
             ->Arg(512)
             ->Iterations(blocks);
     }
+    register_primitives();
     benchmark::RunSpecifiedBenchmarks();
     benchmark::Shutdown();
 }

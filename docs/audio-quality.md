@@ -4,7 +4,7 @@ Run these commands at the repository root. The normal build needs no benchmark o
 
 ## Regression tests
 
-The realtime_processing test prepares two independent instances, drops the caller's plan reference and renders 48,001 frames on separate threads. It checks sample agreement across 17 and 257 frame blocks. In ordinary builds it aborts on intercepted C++ heap activity inside reset and processing. Instrumented builds leave the allocation operators to the runtime. This guard cannot see every C allocation, system call, lock or scheduling stall.
+The realtime_processing test prepares two independent instances, drops the caller's plan reference and renders 48,001 frames on separate threads. It checks sample agreement across 17 and 257 frame blocks. In ordinary builds it fails on intercepted C++ heap activity inside reset and processing. Instrumented builds leave the allocation operators to the runtime. This guard cannot see every C allocation, system call, lock or scheduling stall.
 
 The render_cli test calculates the pitch modulation phase from a closed-form sine sum and compares all 48,000 quantized samples against the WAV. The error budget is one PCM16 step. It also checks the existing sweep, seed, block partition and transport examples.
 
@@ -56,4 +56,18 @@ python3 tools/ci/compare.py build/bench/baseline.json build/bench/results.json -
 
 Choose a budget after measuring variance. The example uses 10 percent. The comparison takes the median of each run’s render p99 or compile and preparation CPU time. Use --percentile p50, p95 or p999 to select another render percentile. Keep raw repetitions. Missing or duplicate repetitions, different case sets, build types, compilers, platforms, hosts and any missed deadline fail the comparison. Use the same fixture files and compiler flags on both revisions.
 
-The eight workloads include a gain chain, stepped events, automation, macros, vibrato, seeded modulation and 32 simultaneous sine controls. Compilation and instance creation with teardown each run 100 times. Preparation uses a 128-frame capacity. Rendering warms up for 50 blocks, resets, then measures 1,000 process calls at each of 32, 64, 128, 257 and 512 frames. Each run restarts before crossing one second. Reports include p50, p95, p99, p99.9, worst time, scratch bytes and p99 as a percentage of the block deadline. That deadline includes work a real host must do outside this library. These offline measurements do not qualify playback.
+The nine workloads include a gain chain, stepped events, automation, macros, vibrato, seeded modulation and two 32-source cases. Dense routes all sources to pitch. Cascade routes each into the next oscillator’s rate. Compilation and instance creation with teardown each run 100 times. Preparation uses a 128-frame capacity. Rendering warms up for 50 blocks, resets, then measures 1,000 process calls at each of 32, 64, 128, 257 and 512 frames. Each run restarts before crossing one second. Reports include p50, p95, p99, p99.9, worst time, scratch bytes and p99 as a percentage of the block deadline. That deadline includes work a real host must do outside this library. These offline measurements do not qualify playback.
+
+### Tracking performance
+
+Build the same benchmark sources and example files against both revisions. Run from the candidate root with a fresh output directory.
+
+~~~sh
+python3 tools/ci/track.py path/to/baseline/render_benchmark build/bench/benchmarks/render_benchmark build/timing --rounds 7 --max-percent 10
+~~~
+
+The tracker alternates execution order. It saves raw JSON and compares p50 and p99 for rendering and CPU time for other cases. Every push to main compares the previous tip with the new tip on one Ubuntu runner. The workflow keeps reports for 30 days. It warns on a 15% timing regression or missed deadline because shared runners have variable load. Invalid reports, processing heap activity and failed builds fail the job. Reproduce warnings on a quiet machine before drawing conclusions.
+
+The primitive cases measure fixed and automated gain, sine, clear, copy and two smoothing curves at 32 through 4,096 frames. Google Benchmark chooses the iteration count. Bytes per second counts logical sample reads and writes and one read per gain value. Cache reuse and write allocation affect physical traffic. The gain and sine cases include the public processor checks.
+
+Allocation counters sample one additional compilation or instance creation before teardown. Rendering probes one second separately, including a partial block when needed. Counts cover C++ allocation requests, requested bytes and releases on the calling thread. They exclude allocator overhead and direct C allocations. Keep the heap probes out of distributed libraries.

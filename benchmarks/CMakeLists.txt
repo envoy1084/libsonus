@@ -1,5 +1,7 @@
 find_package(benchmark CONFIG REQUIRED)
-add_executable(render_benchmark render.cpp)
+add_executable(render_benchmark render.cpp primitives.cpp
+                                ../tests/realtime/heap.cpp)
+target_include_directories(render_benchmark PRIVATE ../tests/realtime)
 target_link_libraries(render_benchmark PRIVATE sonus::core benchmark::benchmark)
 sonus_development_options(render_benchmark)
 target_compile_definitions(

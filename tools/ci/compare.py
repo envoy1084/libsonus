@@ -10,7 +10,7 @@ Case = tuple[str, int, int, int, int]
 
 
 def measurements(
-    path: Path, percentile: str
+    path: Path, percentile: str, misses: list[str]
 ) -> tuple[tuple[str, ...], dict[Case, float]]:
     document = json.loads(path.read_text())
     context = document["context"]
@@ -35,7 +35,7 @@ def measurements(
         case = (
             name,
             count,
-            row["iterations"],
+            0 if name.startswith("primitive/") else row["iterations"],
             row.get("rate_hz", 0),
             row.get("channels", 0),
         )
@@ -48,8 +48,10 @@ def measurements(
         ):
             raise ValueError(f"Invalid repetition {index} for {name}")
         if name.startswith("render/"):
+            if row["allocations"] or row["releases"]:
+                raise ValueError(f"{name} performed heap work")
             if row["overruns"]:
-                raise ValueError(f"{name} missed {row['overruns']} deadlines")
+                misses.append(f"{path.name} {name} missed {row['overruns']} deadlines")
             value = row[percentile]
         else:
             value = (
@@ -80,17 +82,21 @@ def main() -> None:
     args = parser.parse_args()
     if not math.isfinite(args.max_percent) or args.max_percent < 0:
         parser.error("Use a finite non-negative regression budget")
-    old_host, old = measurements(args.baseline, args.percentile + "_us")
-    new_host, new = measurements(args.candidate, args.percentile + "_us")
+    misses: list[str] = []
+    old_host, old = measurements(args.baseline, args.percentile + "_us", misses)
+    new_host, new = measurements(args.candidate, args.percentile + "_us", misses)
     if old_host != new_host or old.keys() != new.keys():
         parser.error("Match host, platform, compiler, build, cases and repetitions")
-    failed = False
+    for message in misses:
+        print(message)
+    failed = bool(misses)
     for name, value in old.items():
         delta = (new[name] / value - 1) * 100
         print(f"{name[0]}: {value:.3f} to {new[name]:.3f} us ({delta:+.1f}%)")
         failed |= delta > args.max_percent
     if failed:
-        raise SystemExit("Performance budget exceeded")
+        print("Performance budget exceeded")
+        raise SystemExit(3)
 
 
 if __name__ == "__main__":

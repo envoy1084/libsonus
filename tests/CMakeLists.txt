@@ -105,6 +105,7 @@ set_tests_properties(transport PROPERTIES WORKING_DIRECTORY
                                           "${PROJECT_SOURCE_DIR}")
 find_package(Threads REQUIRED)
 sonus_test(realtime_processing realtime/processing.cpp)
+target_sources(realtime_processing PRIVATE realtime/heap.cpp)
 target_link_libraries(realtime_processing PRIVATE Threads::Threads)
 set_tests_properties(realtime_processing PROPERTIES WORKING_DIRECTORY
                                                     "${PROJECT_SOURCE_DIR}")

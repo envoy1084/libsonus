@@ -13,6 +13,7 @@ if(SONUS_CLANG_FORMAT)
     "src/*.cpp"
     "src/*.hpp"
     "benchmarks/*.cpp"
+    "benchmarks/*.hpp"
     "tests/*.cpp"
     "tests/*.hpp")
   add_custom_target(
@@ -49,7 +50,8 @@ if(SONUS_CLANG_TIDY AND CMAKE_EXPORT_COMPILE_COMMANDS)
     list(APPEND _sources ${_tests})
   endif()
   if(SONUS_BENCHMARKS)
-    list(APPEND _sources "${PROJECT_SOURCE_DIR}/benchmarks/render.cpp")
+    list(APPEND _sources "${PROJECT_SOURCE_DIR}/benchmarks/render.cpp"
+         "${PROJECT_SOURCE_DIR}/benchmarks/primitives.cpp")
   endif()
   if(SONUS_FUZZ)
     list(APPEND _sources "${PROJECT_SOURCE_DIR}/tests/fuzz/patch.cpp")

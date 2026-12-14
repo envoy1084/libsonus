@@ -1,0 +1,42 @@
+name: Performance trends
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  compare:
+    if: github.event.before != '0000000000000000000000000000000000000000'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      CXX: g++-14
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.before }}
+          path: build/previous
+          persist-credentials: false
+      - name: Build the same probes against both engines
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libbenchmark-dev ninja-build
+          cp -R benchmarks/. build/previous/benchmarks/
+          cp tests/realtime/heap.* build/previous/tests/realtime/
+          for tree in build/previous .; do
+            (cd "$tree" && cmake --preset bench && cmake --build --preset bench --parallel 3)
+          done
+      - name: Compare on the same runner
+        run: |
+          python3 tools/ci/track.py build/previous/build/bench/benchmarks/render_benchmark \
+            build/bench/benchmarks/render_benchmark build/timing --rounds 5 --max-percent 15 --advisory
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: timing-${{ github.sha }}
+          path: build/timing/
+          if-no-files-found: error
+          retention-days: 30

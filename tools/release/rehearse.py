@@ -15,6 +15,7 @@ from artifacts import (
     VERSION,
     digest,
     extract,
+    normalize_sdk,
     payload,
     sbom,
     sdk_inventory,
@@ -97,7 +98,7 @@ def build(source: Path, work: Path, jobs: str) -> Path:
     if digest(archive) != Path(str(archive) + ".sha256").read_text().split()[0]:
         raise ValueError("CPack checksum mismatch")
     output = work / archive.name
-    shutil.copyfile(archive, output)
+    normalize_sdk(archive, output, int(os.environ["SOURCE_DATE_EPOCH"]))
     return output
 
 

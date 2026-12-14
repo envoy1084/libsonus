@@ -13,7 +13,7 @@ Use the printed candidate path under build/rehearsals. Only a completed run writ
 ## What the command verifies
 
 1. Git exports an allowlist of tracked source paths at HEAD. The unpacker rejects unexpected files, links, duplicate file names and invalid paths. The script checks the vendored JSON header and license hashes before compiling. CPack's directory-based source generator is disabled because it can pick up local files.
-2. Two independent Ninja Release builds use the same source archive. CPack installs a static SDK, exported CMake target, CLI, v0 schema and dependency notice. The script verifies the checksums, exact SDK inventory and byte agreement of the installed headers and schema with the inputs.
+2. Two independent Ninja Release builds use the same source archive. CPack installs a static SDK, exported CMake target, CLI, v0 schema and dependency notice. The script verifies the CPack checksum, removes AppleDouble metadata, normalizes archive ownership, modes and timestamps, then checks the exact SDK inventory and byte agreement of the installed headers and schema with the inputs.
 3. The script relocates each SDK and hides its producer source and build trees. A separate application compiles all the installed headers, links the package and runs. The installed CLI renders one second of the seeded example at 48 kHz stereo. The reader checks the format, frame count, nonzero audio and clipping report.
 4. The manifest records the commit, compiler, target host, payload hashes, both archive hashes and both WAV hashes. A changed payload or render fails the rehearsal. Check the archive hashes separately. Archive timestamps and tool versions can affect compressed bytes. No cross-machine reproducibility guarantee follows from a local match.
 

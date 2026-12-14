@@ -1,5 +1,6 @@
 """Inventory the local development SDK and its vendored JSON implementation."""
 
+import gzip
 import hashlib
 import json
 import os
@@ -23,6 +24,34 @@ def write_json(path: Path, value: object) -> None:
     path.write_text(
         json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )
+
+
+def normalize_sdk(archive: Path, output: Path, epoch: int) -> None:
+    """Drop AppleDouble metadata and local owner names before inventory checks."""
+    with (
+        tarfile.open(archive, "r:gz") as source,
+        output.open("xb") as raw,
+        gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=epoch) as stream,
+        tarfile.open(fileobj=stream, mode="w|") as result,
+    ):
+        for member in sorted(source.getmembers(), key=lambda item: item.name):
+            if member.isdir():
+                continue
+            if not member.isfile():
+                raise ValueError(f"Non-file SDK entry {member.name}")
+            body = source.extractfile(member)
+            if body is None:
+                raise ValueError(f"Missing payload {member.name}")
+            if PurePosixPath(member.name).name.startswith("._") and body.read(
+                8
+            ) == bytes.fromhex("0005160700020000"):
+                continue
+            body.seek(0)
+            clean = tarfile.TarInfo(member.name)
+            clean.size = member.size
+            clean.mode = 0o755 if member.name.endswith("/" + CLI) else 0o644
+            clean.mtime = epoch
+            result.addfile(clean, body)
 
 
 def extract(archive: Path, destination: Path, expected: set[str]) -> Path:

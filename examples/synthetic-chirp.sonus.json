@@ -1,0 +1,99 @@
+{
+  "version": 3,
+  "seed": "42",
+  "sample_rate": 48000,
+  "channels": 2,
+  "nodes": [
+    {
+      "id": "oscillator",
+      "type": "sonus.oscillator.sine",
+      "version": 1,
+      "label": "Reference tone",
+      "parameters": {
+        "frequency": 440,
+        "amplitude": 0.5
+      }
+    },
+    {
+      "id": "volume1",
+      "type": "sonus.effect.gain",
+      "version": 1,
+      "parameters": {
+        "gain": 0.5
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "oscillator.out",
+      "to": "volume1.in"
+    }
+  ],
+  "output": "volume1.out",
+  "automation": [
+    {
+      "id": "oscillator_frequency",
+      "node": "oscillator",
+      "parameter": "frequency",
+      "points": [
+        {
+          "frame": "0",
+          "value": 1800,
+          "curve": "linear"
+        },
+        {
+          "frame": "1920",
+          "value": 3200,
+          "curve": "linear"
+        },
+        {
+          "frame": "4320",
+          "value": 4500,
+          "curve": "linear"
+        },
+        {
+          "frame": "7200",
+          "value": 2700,
+          "curve": "linear"
+        },
+        {
+          "frame": "10560",
+          "value": 2000,
+          "curve": "linear"
+        }
+      ]
+    },
+    {
+      "id": "oscillator_amplitude",
+      "node": "oscillator",
+      "parameter": "amplitude",
+      "points": [
+        {
+          "frame": "0",
+          "value": 0,
+          "curve": "linear"
+        },
+        {
+          "frame": "720",
+          "value": 0.25,
+          "curve": "linear"
+        },
+        {
+          "frame": "3840",
+          "value": 0.2,
+          "curve": "linear"
+        },
+        {
+          "frame": "7680",
+          "value": 0.12,
+          "curve": "linear"
+        },
+        {
+          "frame": "10560",
+          "value": 0,
+          "curve": "linear"
+        }
+      ]
+    }
+  ]
+}

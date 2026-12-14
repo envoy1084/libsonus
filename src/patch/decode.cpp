@@ -54,6 +54,63 @@ std::uint64_t decimal(const Json &value, const std::string &path) {
   return result;
 }
 
+FrameIndex frame_number(const Json &object, const std::string &path) {
+  const auto &frame = required(object, "frame", path);
+  const auto index =
+      frame.is_string()
+          ? decimal(frame, path + "/frame")
+          : (frame.is_number_unsigned() && frame.get<FrameIndex>() <= 9007199254740991ULL
+                 ? frame.get<FrameIndex>()
+                 : UINT64_MAX);
+  if (index == UINT64_MAX)
+    reject(PatchError::event_frame, path + "/frame",
+           "Expected a frame with a representable end");
+  return index;
+}
+void automation(Patch &patch, const Json &lanes) {
+  if (patch.version != control_version || !lanes.is_array())
+    reject(PatchError::invalid_field, "/automation", "Expected version 3 lanes");
+  if (lanes.size() > 1024)
+    reject(PatchError::limit, "/automation", "Too many lanes");
+  std::size_t remaining = 65536;
+  for (const auto &lane : lanes) {
+    const auto path = "/automation/" + std::to_string(patch.automation.size());
+    fields(lane, path, {"id", "node", "parameter", "points"});
+    auto identifier = [&](const std::string &key) {
+      const auto &value = text(required(lane, key, path), path + "/" + key);
+      if (!detail::identifier(value))
+        reject(PatchError::invalid_field, path + "/" + key, "Invalid identifier");
+      return value;
+    };
+    AutomationLane record{
+        identifier("id"), identifier("node"), identifier("parameter"), {}};
+    const auto &points = required(lane, "points", path);
+    if (!points.is_array() || points.empty())
+      reject(PatchError::invalid_field, path + "/points", "Expected nonempty point array");
+    if (points.size() > remaining)
+      reject(PatchError::limit, path + "/points", "Too many points");
+    remaining -= points.size();
+    for (const auto &point : points) {
+      const auto pos = path + "/points/" + std::to_string(record.points.size());
+      fields(point, pos, {"frame", "value", "curve"});
+      const auto &value = required(point, "value", pos);
+      if (!value.is_number() || !std::isfinite(value.get<double>()))
+        reject(PatchError::invalid_number, pos + "/value", "Expected finite value");
+      auto curve = Curve::step;
+      if (point.contains("curve")) {
+        const auto &name = text(point.at("curve"), pos + "/curve");
+        if (name == "linear")
+          curve = Curve::linear;
+        else if (name == "exponential")
+          curve = Curve::exponential;
+        else if (name != "step")
+          reject(PatchError::invalid_field, pos + "/curve", "Unknown curve");
+      }
+      record.points.push_back({frame_number(point, pos), value.get<double>(), curve});
+    }
+    patch.automation.push_back(std::move(record));
+  }
+}
 void parameters(PatchNode &node, const Json &object, const NodeDescriptor &descriptor,
                 const std::string &path, RenderSpec format) {
   if (object.contains("parameters")) {
@@ -153,28 +210,23 @@ std::optional<std::string> optional_object(const Json &root, std::string_view na
 Patch decode(const Json &root, const Registry &registry) {
   Patch patch;
   patch.version = integer(required(root, "version"), "/version");
-  if (patch.version != patch_version && patch.version != timeline_version)
+  if (patch.version != patch_version && patch.version != timeline_version &&
+      patch.version != control_version)
     reject(PatchError::unsupported_version, "/version",
-           "Unsupported patch version. Expected version 1 or 2");
+           "Unsupported patch version. Expected version 1, 2 or 3");
   fields(root, {},
          {"version", "sample_rate", "channels", "seed", "nodes", "connections", "output",
-          "metadata", "extensions", "events"});
+          "metadata", "extensions", "events", "automation"});
+  if (root.contains("automation"))
+    automation(patch, root.at("automation"));
   if (auto it = root.find("events"); it != root.end()) {
-    if (patch.version != timeline_version || !it->is_array())
-      reject(PatchError::invalid_field, "/events", "Expected a version 2 event array");
+    if (patch.version < timeline_version || !it->is_array())
+      reject(PatchError::invalid_field, "/events",
+             "Expected an event array in version 2 or later");
     for (const auto &event : *it) {
       auto path = "/events/" + std::to_string(patch.events.size());
-      fields(event, path, {"frame", "node", "parameter", "value"});
-      const auto &frame = required(event, "frame", path);
-      const auto index = frame.is_string()
-                             ? decimal(frame, path + "/frame")
-                             : (frame.is_number_unsigned() &&
-                                        frame.get<FrameIndex>() <= 9007199254740991ULL
-                                    ? frame.get<FrameIndex>()
-                                    : UINT64_MAX);
-      if (index == UINT64_MAX)
-        reject(PatchError::event_frame, path + "/frame",
-               "Expected a frame with a representable end");
+      fields(event, path, {"frame", "node", "parameter", "value", "smoothing"});
+      const auto index = frame_number(event, path);
       const auto &value = required(event, "value", path);
       if (!value.is_number() || !std::isfinite(value.get<double>()))
         reject(PatchError::invalid_number, path + "/value", "Expected a finite number");
@@ -184,7 +236,20 @@ Patch decode(const Json &root, const Registry &registry) {
         reject(PatchError::invalid_field, path + "/node", "Invalid node ID");
       if (!detail::identifier(parameter, false))
         reject(PatchError::invalid_field, path + "/parameter", "Invalid parameter ID");
-      patch.events.push_back({index, {id}, parameter, value.get<double>()});
+      Transition transition{};
+      if (event.contains("smoothing")) {
+        auto key = path + "/smoothing";
+        if (patch.version != control_version)
+          reject(PatchError::invalid_field, key, "Smoothing requires version 3");
+        const auto &smoothing = event.at("smoothing");
+        fields(smoothing, key, {"mode", "frames"});
+        const auto &mode = text(required(smoothing, "mode", key), key + "/mode");
+        if (mode != "linear" && mode != "exponential")
+          reject(PatchError::invalid_field, key + "/mode", "Invalid smoothing mode");
+        transition = {mode == "linear" ? Smoothing::linear : Smoothing::exponential,
+                      integer(required(smoothing, "frames", key), key + "/frames")};
+      }
+      patch.events.push_back({index, {id}, parameter, value.get<double>(), transition});
     }
   }
   patch.sample_rate = integer(required(root, "sample_rate"), "/sample_rate");

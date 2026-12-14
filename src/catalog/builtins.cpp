@@ -18,7 +18,11 @@ NodeDescriptor sine() {
             SineSettings{}.frequency,
             {0, max_sample_rate / 2.0, false, false},
             {20, 20000},
-            Scale::logarithmic},
+            Scale::logarithmic,
+            {},
+            UpdateRate::sample,
+            Smoothing::none,
+            true},
            {"amplitude",
             "Amplitude",
             "Linear peak amplitude.",
@@ -26,7 +30,12 @@ NodeDescriptor sine() {
             Unit::linear_gain,
             SineSettings{}.amplitude,
             {0, 1},
-            {0, 1}}},
+            {0, 1},
+            Scale::linear,
+            {},
+            UpdateRate::sample,
+            Smoothing::none,
+            true}},
           [](RenderSpec spec, std::span<const double> values) noexcept {
             if (values.size() != 2)
               return Status::invalid_parameter;

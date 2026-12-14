@@ -48,6 +48,7 @@ void invalid_metadata_has_a_field_path(const NodeDescriptor &original) {
   check(frequency.denormalize(0.8) == 2 && !frequency.accepts(0.5));
   node.validate_settings = nullptr;
   check(Registry{}.add(node).has_value());
+  frequency.update = UpdateRate::prepare;
   frequency.automatable = true;
   rejects(node, "parameters[0].update");
   node = original;

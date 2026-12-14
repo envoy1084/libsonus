@@ -22,11 +22,16 @@ struct ProcessorInfo {
 };
 
 // One output port. Its active span determines the frame count for every port.
+struct ParameterBlock {
+  std::size_t index;
+  std::span<const double> values;
+};
 struct ProcessContext {
   FrameIndex origin;
   AudioBlock output;
   std::span<const ReadBlock> inputs{};
   std::span<std::byte> scratch{};
+  std::span<const ParameterBlock> parameters{};
 };
 
 struct ParameterUpdate {

@@ -16,4 +16,4 @@ The C++ descriptor uses doubles for numeric settings. Integer controls require w
 
 Call check_settings with the render specification and values in declaration order. It validates format, count and static domains before invoking any coupled validator. Validators must have no audio side effects. The JSON flag has_settings_validator indicates that static limits alone cannot certify the settings. Built-ins reuse the same C++ validators as prepare.
 
-Gain accepts [sample-accurate steps](events.md) without smoothing. Sine parameters are fixed at preparation.
+Gain and both sine parameters accept [steps](events.md) and [continuous automation](automation.md).

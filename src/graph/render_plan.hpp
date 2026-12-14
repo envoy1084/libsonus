@@ -1,4 +1,5 @@
 #pragma once
+#include "../automation/program.hpp"
 #include "memory_layout.hpp"
 #include "resolve.hpp"
 #include <sonus/graph/compiler.hpp>
@@ -9,6 +10,9 @@ struct ScheduledEvent {
   std::size_t slot;
   std::size_t parameter;
   double value;
+  Transition smoothing;
+  std::string parameter_id;
+  std::optional<std::size_t> control{};
 };
 struct Binding {
   std::size_t slot;
@@ -23,6 +27,7 @@ struct Operation {
   ExecutionInfo execution;
   std::vector<double> settings;
   std::vector<Binding> inputs{};
+  std::vector<std::size_t> controls{};
 };
 } // namespace sonus::graph_detail
 namespace sonus {
@@ -33,6 +38,7 @@ public:
   std::uint64_t seed{};
   std::vector<graph_detail::Operation> operations;
   std::vector<graph_detail::ScheduledEvent> events;
+  std::vector<graph_detail::Target> targets;
   std::size_t output_slot{};
   std::size_t output_port{};
 };

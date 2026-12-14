@@ -70,6 +70,8 @@ nlohmann::json describe_memory(const RenderPlan &plan) {
           {"buffer_bytes", memory.buffer_bytes},
           {"audio_bytes", memory.buffer_bytes * memory.buffers},
           {"scratch_offset", memory.scratch_offset},
+          {"control_bytes", memory.control_bytes},
+          {"control_state_bytes", plan.targets.size() * sizeof(graph_detail::ControlState)},
           {"processor_scratch_bytes", memory.scratch_bytes},
           {"total_bytes", memory.total_bytes},
           {"unique_bytes", memory.unique_bytes},
@@ -82,7 +84,7 @@ void print_memory(const RenderPlan &plan) {
             << m.alignment << "-byte alignment\n"
             << "Buffers  " << m.values.size() << " logical, " << m.buffers << " physical\n"
             << "Audio  " << m.buffers * m.buffer_bytes << " bytes, processor scratch  "
-            << m.scratch_bytes << " bytes\n"
+            << m.scratch_bytes << " bytes, controls " << m.control_bytes << " bytes\n"
             << "Total  " << m.total_bytes << " bytes, unique  " << m.unique_bytes
             << " bytes, saved  " << m.unique_bytes - m.total_bytes << " bytes\n";
   for (std::size_t i = 0; i < m.values.size(); ++i) {

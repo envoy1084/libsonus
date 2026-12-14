@@ -15,6 +15,7 @@ struct MemoryLayout {
   std::size_t plane_bytes{};
   std::size_t buffer_bytes{};
   std::size_t alignment{};
+  std::size_t control_bytes{};
   std::size_t scratch_offset{};
   std::size_t scratch_bytes{};
   std::size_t total_bytes{};

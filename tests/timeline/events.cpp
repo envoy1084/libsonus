@@ -59,7 +59,9 @@ void rejects_invalid_schedules() {
   reject(PatchError::event_density, {.events_per_block = 5});
   reject(PatchError::event_density, {.event_frames_per_block = 4});
   patch.events = {{1, {"tone"}, "frequency", 440}};
-  reject(PatchError::unsupported_update);
+  check(compile_graph(patch, registry).plan != nullptr);
+  patch.events.front().value = 24000;
+  reject(PatchError::invalid_parameter);
   patch.events = {{1, {"missing"}, "gain", 1}};
   reject(PatchError::unknown_event_target);
   patch.events = {{1, {"level"}, "bad", 1}};

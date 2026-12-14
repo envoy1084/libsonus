@@ -12,18 +12,18 @@ private:
     auto result = dsp::ReferenceTone::create(render, settings_);
     if (!result)
       return result.error();
-    tone_ = *result;
+    initial_ = *result;
     return Status::ok;
   }
-  void restart() noexcept override {
-    if (tone_)
-      tone_->reset();
+  void restart() noexcept override { tone_ = initial_; }
+  Status update(ParameterUpdate parameter) noexcept override {
+    return tone_ ? tone_->update(parameter) : Status::unprepared;
   }
   Status render_block(ProcessContext context) noexcept override {
-    return tone_ ? tone_->process(context.output) : Status::unprepared;
+    return tone_ ? tone_->process(context.output, context.parameters) : Status::unprepared;
   }
   SineSettings settings_;
-  std::optional<dsp::ReferenceTone> tone_;
+  std::optional<dsp::ReferenceTone> initial_, tone_;
 };
 } // namespace
 

@@ -10,6 +10,7 @@ struct Step {
   AudioBlock output;
   std::span<std::byte> scratch;
   std::vector<ReadBlock> sources{};
+  std::vector<ParameterBlock> parameters{};
 };
 
 bool compatible(const ProcessorInfo &actual, const ProcessorInfo &declared) noexcept {
@@ -30,7 +31,9 @@ struct BlockTime {
 Status run(Step &step, BlockTime time) noexcept {
   const auto [origin, frames, offset] = time;
   auto output = *step.output.subblock(offset, frames);
-  ProcessContext context{origin, output, {}, step.scratch};
+  for (auto &parameter : step.parameters)
+    parameter.values = std::span(parameter.values.data(), frames);
+  ProcessContext context{origin, output, {}, step.scratch, step.parameters};
   if (!step.processor->info().has_input)
     return step.processor->process(context);
 
@@ -60,6 +63,8 @@ struct RenderInstance::State {
   RenderSpec format;
   std::size_t output_slot;
   std::span<const graph_detail::ScheduledEvent> events;
+  std::span<const graph_detail::Target> targets;
+  std::vector<graph_detail::ControlState> controls{};
   std::size_t cursor{};
   FrameIndex splits{};
   std::vector<Step> steps{};
@@ -81,8 +86,11 @@ RenderInstance::create(std::shared_ptr<const RenderPlan> plan,
     return std::unexpected(RenderError{arena.error()});
   std::optional<std::size_t> slot;
   try {
-    auto state = std::make_unique<State>(
-        State{std::move(*arena), plan->format, plan->output_slot, plan->events});
+    auto state = std::make_unique<State>(State{
+        std::move(*arena), plan->format, plan->output_slot, plan->events, plan->targets});
+    state->controls.resize(plan->targets.size());
+    for (std::size_t i = 0; i < plan->targets.size(); ++i)
+      state->controls[i].base.reset(plan->targets[i].initial);
     state->steps.reserve(plan->operations.size());
     for (const auto &op : plan->operations) {
       const auto index = state->steps.size();
@@ -100,6 +108,12 @@ RenderInstance::create(std::shared_ptr<const RenderPlan> plan,
       if (!block)
         return std::unexpected(RenderError{block.error(), index});
       Step step{std::move(processor), *block, state->arena.scratch(index)};
+      for (auto target : op.controls) {
+        const auto capacity = plan->format.max_block_size;
+        step.parameters.push_back(
+            {plan->targets[target].parameter,
+             state->arena.controls().subspan(target * capacity, capacity)});
+      }
       step.sources.reserve(op.inputs.size());
       for (const auto &binding : op.inputs)
         step.sources.push_back(state->steps[binding.slot].output.read());
@@ -139,6 +153,13 @@ std::expected<ReadBlock, Status> RenderInstance::process(FrameCount frames) & no
   while (origin < end) {
     while (cursor < state.events.size() && state.events[cursor].frame == origin) {
       const auto &event = state.events[cursor++];
+      if (event.control) {
+        if (auto status = state.controls[*event.control].base.retarget(
+                {event.value, event.smoothing});
+            status != Status::ok)
+          return fail(event.slot, status);
+        continue;
+      }
       if (auto status = state.steps[event.slot].processor->set_parameter(
               {event.parameter, event.value});
           status != Status::ok)
@@ -148,6 +169,12 @@ std::expected<ReadBlock, Status> RenderInstance::process(FrameCount frames) & no
         cursor == state.events.size() ? end : std::min(end, state.events[cursor].frame);
     const BlockTime time{origin, static_cast<FrameCount>(next - origin),
                          static_cast<FrameCount>(origin - state.position)};
+    for (std::size_t i = 0; i < state.targets.size(); ++i) {
+      auto values =
+          state.arena.controls().subspan(i * state.format.max_block_size, time.frames);
+      for (FrameCount j = 0; j < time.frames; ++j)
+        values[j] = state.controls[i].evaluate(state.targets[i], origin + j);
+    }
     for (std::size_t i = 0; i < state.steps.size(); ++i) {
       if (auto status = run(state.steps[i], time); status != Status::ok)
         return fail(i, status);
@@ -173,6 +200,10 @@ void RenderInstance::reset() noexcept {
     return;
   for (auto &step : state_->steps)
     step.processor->reset();
+  for (std::size_t i = 0; i < state_->controls.size(); ++i) {
+    state_->controls[i].cursor = 0;
+    state_->controls[i].base.reset(state_->targets[i].initial);
+  }
   state_->cursor = 0;
   state_->splits = 0;
   state_->position = 0;

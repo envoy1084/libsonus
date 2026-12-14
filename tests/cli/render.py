@@ -252,7 +252,35 @@ def verify_transport(root: Path) -> None:
     assert not bad.exists() and not list(root.glob(".sonus-*.tmp"))
 
 
+def verify_automation(root: Path) -> None:
+    source = examples / "pitch-sweep.sonus.json"
+    ref = root / "sweep128.wav"
+    for capacity in (128, 17, 1, 64, 257):
+        out = root / f"sweep{capacity}.wav"
+        render(source, out, "--block-size", str(capacity))
+        assert out.read_bytes() == ref.read_bytes()
+    pcm = ref.read_bytes()[44:]
+    phase = 0.0
+    for i, sample in enumerate(struct.unpack("<96000h", pcm)[::2]):
+        gain = 0.5 * min(1, i / 12000, (47999 - i) / 11999)
+        assert abs(sample - round(16384 * gain * math.sin(phase * math.tau))) <= 1
+        phase += 100 * 16 ** (i / 47999) / 48000
+    section = root / "sweep-loop.wav"
+    render(
+        source,
+        section,
+        "--frames",
+        "340",
+        "--loop-start",
+        "14999",
+        "--loop-end",
+        "15169",
+    )
+    assert section.read_bytes()[44:] == pcm[14999 * 4 : 15169 * 4] * 2
+
+
 with tempfile.TemporaryDirectory() as folder:
+    verify_automation(Path(folder))
     verify_transport(Path(folder))
     verify_timeline(Path(folder))
     verify_blocks(Path(folder))

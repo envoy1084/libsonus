@@ -11,8 +11,9 @@ std::string reference(const Endpoint &endpoint) {
 }
 
 Json encode(const Patch &patch, const PatchLimits &limits) {
-  if (patch.version != patch_version && patch.version != timeline_version)
-    reject(PatchError::unsupported_version, "/version", "Expected version 1 or 2");
+  if (patch.version != patch_version && patch.version != timeline_version &&
+      patch.version != control_version)
+    reject(PatchError::unsupported_version, "/version", "Expected version 1, 2 or 3");
   if (patch.nodes.size() > limits.nodes || patch.connections.size() > limits.connections)
     reject(PatchError::limit, {}, "Too many patch entries");
   Json root = {{"version", patch.version},
@@ -31,6 +32,38 @@ Json encode(const Patch &patch, const PatchLimits &limits) {
                               {"node", event.node.value},
                               {"parameter", event.parameter},
                               {"value", event.value}});
+    if (event.smoothing != Transition{}) {
+      if (event.smoothing.mode != Smoothing::linear &&
+          event.smoothing.mode != Smoothing::exponential)
+        reject(PatchError::invalid_field, "/events", "Invalid smoothing");
+      root["events"].back()["smoothing"] = {
+          {"mode", event.smoothing.mode == Smoothing::linear ? "linear" : "exponential"},
+          {"frames", event.smoothing.frames}};
+    }
+  }
+  if (patch.automation.size() > 1024)
+    reject(PatchError::limit, "/automation", "Too many lanes");
+  std::size_t remaining = 65536;
+  for (const auto &lane : patch.automation) {
+    if (lane.points.size() > remaining)
+      reject(PatchError::limit, "/automation", "Too many points");
+    remaining -= lane.points.size();
+    auto points = Json::array();
+    for (auto point : lane.points) {
+      if (!std::isfinite(point.value) ||
+          (point.curve != Curve::step && point.curve != Curve::linear &&
+           point.curve != Curve::exponential))
+        reject(PatchError::invalid_parameter, "/automation", "Invalid point");
+      points.push_back({{"frame", std::to_string(point.frame)},
+                        {"value", point.value},
+                        {"curve", point.curve == Curve::step     ? "step"
+                                  : point.curve == Curve::linear ? "linear"
+                                                                 : "exponential"}});
+    }
+    root["automation"].push_back({{"id", lane.id},
+                                  {"node", lane.node},
+                                  {"parameter", lane.parameter},
+                                  {"points", std::move(points)}});
   }
   auto &nodes = root["nodes"] = Json::array();
   for (const auto &node : patch.nodes) {

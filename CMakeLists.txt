@@ -10,6 +10,9 @@ add_library(
   sonus STATIC
   src/version.cpp
   src/random/stream.cpp
+  src/automation/evaluate.cpp
+  src/automation/smoothing.cpp
+  src/automation/compile.cpp
   src/core/render_spec.cpp
   src/audio/audio_block.cpp
   src/audio/prepared_buffer.cpp
@@ -52,6 +55,8 @@ target_sources(
          FILES
          include/sonus/version.hpp
          include/sonus/random/stream.hpp
+         include/sonus/automation/lane.hpp
+         include/sonus/automation/smoothing.hpp
          include/sonus/timeline/transport.hpp
          include/sonus/core/types.hpp
          include/sonus/core/status.hpp
@@ -85,6 +90,7 @@ if(PROJECT_IS_TOP_LEVEL)
   endif()
 endif()
 install(FILES schemas/patch-v1.schema.json schemas/patch-v2.schema.json
+              schemas/patch-v3.schema.json
         DESTINATION "${CMAKE_INSTALL_DATADIR}/sonus/schemas")
 target_include_directories(sonus SYSTEM
                            PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/third_party")

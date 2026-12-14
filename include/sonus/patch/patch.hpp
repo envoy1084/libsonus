@@ -2,6 +2,8 @@
 
 #include <map>
 #include <optional>
+#include <sonus/automation/lane.hpp>
+#include <sonus/automation/smoothing.hpp>
 #include <sonus/core/types.hpp>
 #include <string>
 #include <vector>
@@ -37,11 +39,13 @@ struct PatchNode {
 };
 
 inline constexpr std::uint32_t timeline_version = 2;
+inline constexpr std::uint32_t control_version = 3;
 struct ParameterEvent {
   FrameIndex frame{};
   NodeId node;
   std::string parameter;
   double value{};
+  Transition smoothing{};
   bool operator==(const ParameterEvent &) const = default;
 };
 
@@ -57,6 +61,7 @@ struct Patch {
   std::optional<std::string> metadata_json;
   std::optional<std::string> extensions_json;
   std::vector<ParameterEvent> events{};
+  std::vector<AutomationLane> automation{};
   bool operator==(const Patch &) const = default;
 };
 } // namespace sonus

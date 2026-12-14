@@ -30,6 +30,9 @@ Status Processor::validate_context(const ProcessContext &context) const noexcept
     return Status::invalid_channel_count;
   if (output.frames() > render_->max_block_size)
     return Status::invalid_block_size;
+  for (const auto &parameter : context.parameters)
+    if (parameter.values.size() != output.frames())
+      return Status::invalid_parameter;
   auto end = context.origin;
   if (auto status = advance(end, output.frames()); status != Status::ok)
     return status;

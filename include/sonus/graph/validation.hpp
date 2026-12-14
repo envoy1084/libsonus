@@ -9,6 +9,8 @@ struct GraphLimits {
   std::size_t scratch_bytes{67108864};
   std::size_t events{65536};
   std::size_t diagnostics{64};
+  std::size_t lanes{1024};
+  std::size_t points{65536};
   std::size_t simultaneous_events{256};
   std::size_t events_per_block{4096};
   std::size_t event_frames_per_block{1024};

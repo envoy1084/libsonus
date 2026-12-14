@@ -21,6 +21,8 @@ std::expected<Arena, Status> Arena::create(std::shared_ptr<const RenderPlan> pla
   const auto audio = layout.buffers * layout.buffer_bytes;
   std::uninitialized_value_construct_n(reinterpret_cast<Sample *>(bytes),
                                        audio / sizeof(Sample));
+  std::uninitialized_value_construct_n(reinterpret_cast<double *>(bytes + audio),
+                                       layout.control_bytes / sizeof(double));
   std::fill_n(bytes + layout.scratch_offset, layout.scratch_bytes, std::byte{});
   return Arena(std::move(plan), bytes, poison);
 }
@@ -45,6 +47,11 @@ std::span<std::byte> Arena::scratch(std::size_t slot) & noexcept {
     return {};
   return {storage_.get() + plan_->memory.scratch_offset,
           plan_->operations[slot].execution.processor.scratch.bytes};
+}
+std::span<double> Arena::controls() & noexcept {
+  const auto &m = plan_->memory;
+  return {reinterpret_cast<double *>(storage_.get() + m.buffers * m.buffer_bytes),
+          m.control_bytes / sizeof(double)};
 }
 void Arena::retire(ActiveBlock active, FrameCount offset) noexcept {
   const auto [slot, frames] = active;

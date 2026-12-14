@@ -96,5 +96,7 @@ void schedule(Graph &graph, RenderPlan &plan) {
   plan.output_slot = slots[graph.output];
   plan.output_port = graph.output_port;
   schedule_events(graph, plan, slots);
+  if (graph.report.valid())
+    compile_controls(graph, plan, slots);
 }
 } // namespace sonus::graph_detail

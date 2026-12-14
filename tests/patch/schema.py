@@ -26,3 +26,10 @@ Draft202012Validator.check_schema(timeline)
 events = json.loads((root / "examples/stepped-gain.sonus.json").read_text())
 Draft202012Validator(timeline).validate(events)
 assert not validator.is_valid({**events, "version": 1})
+
+v3 = json.loads((root / "schemas/patch-v3.schema.json").read_text())
+Draft202012Validator.check_schema(v3)
+for path in (root / "examples").glob("*.sonus.json"):
+    document = json.loads(path.read_text())
+    if document["version"] == 3:
+        Draft202012Validator(v3).validate(document)

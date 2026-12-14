@@ -48,10 +48,16 @@ bool aligned_total(std::size_t count, const MemoryLayout &memory, std::size_t &t
   if (count > max / memory.buffer_bytes)
     return false;
   const auto audio = count * memory.buffer_bytes;
-  const auto pad = (memory.alignment - audio % memory.alignment) % memory.alignment;
+  if (memory.control_bytes > max - audio)
+    return false;
+  const auto pad = (memory.alignment - (audio + memory.control_bytes) % memory.alignment) %
+                   memory.alignment;
   if (audio > max - pad || memory.scratch_bytes > max - (audio + pad))
     return false;
   total = audio + pad + memory.scratch_bytes;
+  if (memory.control_bytes > max - total)
+    return false;
+  total += memory.control_bytes;
   return true;
 }
 } // namespace
@@ -78,6 +84,13 @@ void layout(Graph &graph, RenderPlan &plan) {
                 "Request at most 4096-byte alignment.");
     return;
   }
+  const auto control_size = sizeof(double) * plan.format.max_block_size;
+  if (plan.targets.size() > SIZE_MAX / control_size) {
+    graph.error(PatchError::size_overflow, "/automation", "Control storage overflow",
+                "Reduce block capacity.");
+    return;
+  }
+  memory.control_bytes = control_size * plan.targets.size();
   assign(plan, graph.options.buffers == BufferMode::reuse);
   if (!aligned_total(memory.buffers, memory, memory.total_bytes) ||
       !aligned_total(memory.values.size(), memory, memory.unique_bytes)) {

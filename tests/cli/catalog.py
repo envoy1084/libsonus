@@ -33,8 +33,9 @@ assert frequency["unit"] == "Hz" and frequency["default"] == 440
 assert frequency["scale"] == "logarithmic" and not frequency["range"]["min_inclusive"]
 assert (
     amplitude["default"] == 0.1
-    and amplitude["update"] == "prepare"
-    and not amplitude["automatable"]
+    and amplitude["update"] == "sample"
+    and amplitude["automatable"]
+    and frequency["automatable"]
 )
 assert "440 Hz" in run("describe", sine["id"])
 assert gain["id"] in run()

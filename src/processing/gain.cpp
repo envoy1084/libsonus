@@ -29,11 +29,21 @@ private:
     return Status::ok;
   }
   Status render_block(ProcessContext context) noexcept override {
+    std::span<const double> gain;
+    if (!context.parameters.empty()) {
+      if (context.parameters.size() != 1 || context.parameters.front().index != 0)
+        return Status::invalid_parameter;
+      gain = context.parameters.front().values;
+      for (double value : gain)
+        if (!std::isfinite(value) || value < 0 || value > max_linear_gain)
+          return Status::invalid_gain;
+    }
     for (ChannelCount i = 0; i < context.output.channels(); ++i) {
       auto input = *context.inputs.front().channel(i);
       auto output = *context.output.channel(i);
       for (std::size_t frame = 0; frame < output.size(); ++frame)
-        output[frame] = static_cast<Sample>(input[frame] * gain_);
+        output[frame] =
+            static_cast<Sample>(input[frame] * (gain.empty() ? gain_ : gain[frame]));
     }
     return Status::ok;
   }

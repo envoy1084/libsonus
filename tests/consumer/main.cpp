@@ -15,6 +15,10 @@ int main(int argc, char **argv) try {
   if (argc != 2 || version != argv[1])
     return 1;
   auto registry = sonus::builtin_catalog();
+  sonus::Smoother control;
+  control.reset(0.25);
+  if (control.next() != 0.25)
+    return 1;
   sonus::Patch patch;
   if (sonus::RandomStream({0}).uint32({0}) != 0x6627e8d5U)
     return 1;

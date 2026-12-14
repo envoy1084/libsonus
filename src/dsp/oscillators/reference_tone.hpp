@@ -9,7 +9,9 @@ class ReferenceTone {
 public:
   [[nodiscard]] static std::expected<ReferenceTone, Status> create(RenderSpec render,
                                                                    ToneSpec tone) noexcept;
-  [[nodiscard]] Status process(AudioBlock output) noexcept;
+  [[nodiscard]] Status process(AudioBlock output,
+                               std::span<const ParameterBlock> parameters = {}) noexcept;
+  [[nodiscard]] Status update(ParameterUpdate parameter) noexcept;
   void reset() noexcept { phase_ = 0; }
 
 private:

@@ -63,13 +63,19 @@ void schedule_events(Graph &graph, RenderPlan &plan, std::span<const std::size_t
       graph.error(PatchError::unsupported_update, path + "/parameter",
                   "Parameter cannot change at a sample boundary",
                   "Choose a sample-accurate parameter.");
-    else if (!param->accepts(event.value))
+    else if (!param->accepts(event.value) ||
+             (graph.nodes[target->second].type->id == "sonus.oscillator.sine" &&
+              param->id == "frequency" && event.value >= plan.format.sample_rate / 2.0) ||
+             (event.smoothing != Transition{} &&
+              (graph.patch.version != control_version ||
+               (event.smoothing.mode != Smoothing::linear &&
+                event.smoothing.mode != Smoothing::exponential))))
       graph.error(PatchError::invalid_parameter, path + "/value", "Invalid event value",
                   "Check the parameter range.");
     else
       plan.events.push_back({event.frame, slots[target->second],
-                             static_cast<std::size_t>(param - params.begin()),
-                             event.value});
+                             static_cast<std::size_t>(param - params.begin()), event.value,
+                             event.smoothing, param->id});
   }
   graph.report.events += plan.events.size();
   std::ranges::stable_sort(plan.events, {}, &ScheduledEvent::frame);

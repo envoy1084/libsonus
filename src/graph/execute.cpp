@@ -71,7 +71,7 @@ Status run(Step &step, BlockTime time) noexcept
             for (ChannelCount ch = 0; ch < output.channels(); ++ch)
             {
                 auto dst = *output.channel(ch);
-                const auto src = *source.channel(ch);
+                const auto src = source.channel(ch)->subspan(offset, frames);
                 for (std::size_t i = 0; i < dst.size(); ++i)
                     dst[i] += src[i];
             }

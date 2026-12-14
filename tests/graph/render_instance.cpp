@@ -43,6 +43,20 @@ void independent_instances_restart_and_ignore_empty_work()
     check((*start.channel(0))[0] == 0 && (*start.channel(0))[1] == 0.375F);
 }
 
+void summed_inputs_follow_event_offsets()
+{
+    auto patch = diamond();
+    patch.events = {{1, {"left"}, "gain", 0.5}, {3, {"right"}, "gain", 0.25}};
+    const auto plan = compile_graph(patch, catalog(), {.block_size = 4}).plan;
+    auto player = RenderInstance::create(plan, true).value();
+    auto output = player.process(4).value();
+    for (ChannelCount ch = 0; ch < 2; ++ch)
+    {
+        const auto samples = output.channel(ch).value();
+        check(samples[0] == 0 && samples[1] == 0.5F && samples[3] == -0.375F);
+    }
+}
+
 class Fault final : public Processor
 {
   public:
@@ -125,6 +139,7 @@ int main()
 try
 {
     independent_instances_restart_and_ignore_empty_work();
+    summed_inputs_follow_event_offsets();
     factory_failures_include_the_offending_slot();
     failed_step_requires_reset_and_preserves_position();
     check(Fault::live == 0);

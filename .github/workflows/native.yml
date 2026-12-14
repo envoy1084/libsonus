@@ -1,0 +1,120 @@
+name: Native checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '30 3 * * 1'
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-24.04, compiler: g++-14, generator: Ninja, config: Release}
+          - {os: ubuntu-latest, compiler: clang++-21, generator: Ninja, config: Debug, sanitizer: 'ON'}
+          - {os: macos-26, compiler: clang++, generator: Ninja, config: Debug}
+          - {os: windows-2025, compiler: cl, generator: Visual Studio 17 2022, config: Release}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    env:
+      CXX: ${{ matrix.compiler }}
+      CONFIG: ${{ matrix.config }}
+      GENERATOR: ${{ matrix.generator }}
+      SANITIZE: ${{ matrix.sanitizer || 'OFF' }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+      - run: python -m pip install jsonschema==4.26.0
+      - name: Configure native target
+        run: |
+          cmake --version
+          cmake -S . -B build/native -G "$GENERATOR" -DCMAKE_BUILD_TYPE="$CONFIG" \
+            -DSONUS_REQUIRE_TESTS=ON -DSONUS_SANITIZE="$SANITIZE"
+      - run: cmake --build build/native --config "$CONFIG" --parallel 3
+      - name: Exercise clients and save test results
+        run: |
+          ctest --test-dir build/native -C "$CONFIG" --show-only=json-v1 > inventory.json
+          ctest --test-dir build/native -C "$CONFIG" -j 3 --no-tests=error --output-on-failure --output-junit "$PWD/results.xml"
+      - name: Smoke test installed CLI and standalone library
+        run: |
+          cmake --install build/native --config "$CONFIG" --prefix "$PWD/build/moved sdk"
+          "build/moved sdk/bin/sonus" render examples/seeded-modulation.sonus.json --out build/check.wav --json
+          cmake -S . -B build/core -G "$GENERATOR" -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DSONUS_BUILD_CLI=OFF
+          cmake --build build/core --config Release --parallel 3
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: evidence-${{ matrix.os }}-${{ matrix.config }}
+          path: |
+            inventory.json
+            results.xml
+            build/native/Testing/Temporary/*.log
+            build/native/CMakeFiles/CMakeConfigureLog.yaml
+  quality:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r tools/requirements-dev.txt
+      - run: python tools/check.py quality
+      - run: python tools/check.py coverage
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: coverage
+          path: build/coverage/html
+  minimum:
+    runs-on: ubuntu-24.04
+    env:
+      CXX: g++-14
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.11'
+      - run: python -m pip install cmake==3.23.3
+      - run: cmake --version && cmake --preset release -DSONUS_BUILD_CLI=OFF
+      - run: cmake --build --preset release --parallel 3
+      - run: ctest --preset release -L package --no-tests=error --output-on-failure
+  secondary:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-24.04-arm, compiler: g++-14, standard: 23}
+          - {os: macos-26, compiler: clang++, standard: 26}
+    runs-on: ${{ matrix.os }}
+    env:
+      CXX: ${{ matrix.compiler }}
+      STANDARD: ${{ matrix.standard }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - run: python -m pip install jsonschema==4.26.0
+      - run: cmake --preset release -DSONUS_REQUIRE_TESTS=ON -DCMAKE_CXX_STANDARD="$STANDARD"
+      - run: cmake --build --preset release --parallel 3
+      - run: ctest --preset release --no-tests=error --output-on-failure

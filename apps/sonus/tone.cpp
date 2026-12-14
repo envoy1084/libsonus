@@ -8,6 +8,7 @@
 #include <csignal>
 #include <iostream>
 #include <limits>
+#include <string_view>
 
 namespace sonus::cli {
 namespace {

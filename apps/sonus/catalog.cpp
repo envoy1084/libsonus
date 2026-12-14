@@ -4,6 +4,7 @@
 #include <limits>
 #include <locale>
 #include <sstream>
+#include <string_view>
 
 namespace sonus::cli {
 namespace {

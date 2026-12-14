@@ -19,6 +19,8 @@ cmake --build --preset debug
 ctest --preset debug --output-on-failure
 ```
 
+For Zed and other clangd editors, run `cmake --preset debug` once after cloning or deleting the build directory. The project’s `.clangd` reads `build/debug/compile_commands.json` for C++23 flags and include paths. Reconfigure after changing build settings. Restart the language server if diagnostics persist.
+
 The sanitizer preset enables AddressSanitizer and UndefinedBehaviorSanitizer. Configuration rejects unsupported compiler families. Use GCC or Clang with Unix-style flags and installed sanitizer runtimes. Executables linking an instrumented static archive need the same sanitizer link flags. Use a regular release build for distribution.
 
 The installed target supports version requests within the same major and minor series, up to the installed patch. Use relative GNUInstallDirs destinations to keep installations movable.

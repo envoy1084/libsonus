@@ -2,6 +2,7 @@
 
 #include <charconv>
 #include <set>
+#include <string_view>
 
 namespace sonus::cli {
 namespace {

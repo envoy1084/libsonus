@@ -10,6 +10,8 @@ struct SineSettings {
 struct GainSettings {
   double gain{1};
 };
+inline constexpr ProcessorInfo sine_info{};
+inline constexpr ProcessorInfo gain_info{.has_input = true, .in_place = true};
 inline constexpr double max_linear_gain = 4;
 
 [[nodiscard]] Status validate(RenderSpec render, SineSettings settings) noexcept;

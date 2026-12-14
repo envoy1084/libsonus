@@ -25,7 +25,9 @@ add_library(
   src/patch/decode.cpp
   src/patch/write.cpp
   src/patch/migrate.cpp
-  src/io/output_file.cpp)
+  src/io/output_file.cpp
+  src/graph/validate.cpp
+  src/graph/resolve.cpp)
 add_library(sonus::core ALIAS sonus)
 set_target_properties(
   sonus
@@ -53,7 +55,8 @@ target_sources(
          include/sonus/catalog/registry.hpp
          include/sonus/patch/patch.hpp
          include/sonus/patch/reader.hpp
-         include/sonus/patch/writer.hpp)
+         include/sonus/patch/writer.hpp
+         include/sonus/graph/validation.hpp)
 
 sonus_development_options(sonus)
 include(cmake/Install.cmake)

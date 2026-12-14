@@ -1,6 +1,7 @@
 #pragma once
+#include <memory>
 #include <optional>
-#include <sonus/core/render_spec.hpp>
+#include <sonus/processing/processor.hpp>
 #include <span>
 #include <string>
 #include <vector>
@@ -56,6 +57,13 @@ struct ParameterDescriptor {
 };
 
 using SettingsValidator = Status (*)(RenderSpec, std::span<const double>) noexcept;
+using ProcessorFactory = std::unique_ptr<Processor> (*)(std::span<const double>);
+struct ExecutionInfo {
+  ProcessorInfo processor{};
+  ProcessorFactory create{};
+  std::size_t event_capacity{};
+  bool required_side_effect{};
+};
 struct NodeDescriptor {
   std::string id;
   std::uint32_t version{};
@@ -64,6 +72,7 @@ struct NodeDescriptor {
   std::vector<PortDescriptor> ports;
   std::vector<ParameterDescriptor> parameters;
   SettingsValidator validate_settings{};
+  ExecutionInfo execution{};
   // Values follow descriptor order. Call after descriptor registration.
   [[nodiscard]] Status check_settings(RenderSpec render,
                                       std::span<const double> values) const noexcept;

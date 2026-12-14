@@ -5,7 +5,7 @@ namespace sonus {
 namespace {
 class Sine final : public Processor {
 public:
-  explicit Sine(SineSettings settings) : Processor(ProcessorInfo{}), settings_(settings) {}
+  explicit Sine(SineSettings settings) : Processor(sine_info), settings_(settings) {}
 
 private:
   Status configure(RenderSpec render) noexcept override {

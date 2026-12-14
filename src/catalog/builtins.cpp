@@ -31,7 +31,10 @@ NodeDescriptor sine() {
             if (values.size() != 2)
               return Status::invalid_parameter;
             return validate(spec, SineSettings{values[0], values[1]});
-          }};
+          },
+          {sine_info, [](std::span<const double> values) {
+             return values.size() == 2 ? make_sine({values[0], values[1]}) : nullptr;
+           }}};
 }
 NodeDescriptor gain() {
   return {"sonus.effect.gain",
@@ -51,7 +54,10 @@ NodeDescriptor gain() {
             if (values.size() != 1)
               return Status::invalid_parameter;
             return validate(spec, GainSettings{values[0]});
-          }};
+          },
+          {gain_info, [](std::span<const double> values) {
+             return values.size() == 1 ? make_gain({values[0]}) : nullptr;
+           }}};
 }
 } // namespace
 Registry builtin_catalog() {

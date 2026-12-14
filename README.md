@@ -54,3 +54,5 @@ Use the [processor API](docs/processing.md) to render a sine and apply gain in p
 List available processors with `./build/sonus catalog --json`. See the [catalog guide](docs/catalog.md).
 
 Explore the [editable patch format](docs/patch.md) and the [stereo tone example](examples/tone.sonus.json).
+
+Check a patch with `./build/sonus validate examples/tone.sonus.json --json`. See [graph validation](docs/graph-validation.md).

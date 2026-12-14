@@ -1,0 +1,123 @@
+#include "graph.hpp"
+#include <charconv>
+#include <iostream>
+#include <nlohmann/json.hpp>
+#include <set>
+#include <sonus/graph/validation.hpp>
+
+namespace sonus::cli {
+namespace {
+using Json = nlohmann::json;
+struct Request {
+  GraphOptions options{};
+  bool json{};
+  bool strict{};
+};
+template <typename T> bool number(std::string_view text, T &value) {
+  const auto *begin = text.data();
+  auto end = begin + text.size();
+  auto result = std::from_chars(begin, end, value);
+  return result.ec == std::errc{} && result.ptr == end;
+}
+bool parse(Request &request, std::span<char *> args) {
+  std::set<std::string_view> seen;
+  while (!args.empty()) {
+    std::string_view flag = args.front();
+    args = args.subspan(1);
+    if (!seen.insert(flag).second)
+      return false;
+    if (flag == "--json")
+      request.json = true;
+    else if (flag == "--strict")
+      request.strict = true;
+    else {
+      if (args.empty())
+        return false;
+      if (flag == "--block-size") {
+        if (!number(args.front(), request.options.block_size))
+          return false;
+      } else if (flag == "--max-scratch") {
+        if (!number(args.front(), request.options.limits.scratch_bytes))
+          return false;
+      } else
+        return false;
+      args = args.subspan(1);
+    }
+  }
+  return true;
+}
+Json describe(const GraphReport &report, bool accepted) {
+  Json diagnostics = Json::array();
+  for (const auto &d : report.diagnostics) {
+    Json item = {{"code", diagnostic_code(d.issue.code)},
+                 {"severity", d.severity == Severity::error ? "error" : "warning"},
+                 {"path", d.issue.path},
+                 {"message", d.issue.message},
+                 {"suggestion", d.suggestion}};
+    if (!d.endpoint.empty())
+      item["endpoint"] = d.endpoint;
+    if (!d.related_path.empty())
+      item["related_path"] = d.related_path;
+    if (!d.cycle.empty())
+      item["cycle"] = d.cycle;
+    diagnostics.push_back(std::move(item));
+  }
+  return {{"valid", report.valid()},
+          {"accepted", accepted},
+          {"errors", report.errors},
+          {"warnings", report.warnings},
+          {"operations", report.operations},
+          {"truncated", report.truncated()},
+          {"diagnostics", std::move(diagnostics)}};
+}
+} // namespace
+Exit graph(std::span<char *> args) {
+  Request request;
+  if (args.empty() || std::string_view(args.front()).starts_with("--") ||
+      !parse(request, args.subspan(1))) {
+    std::cerr << "Usage: sonus validate FILE [--strict] [--json] [--block-size N] "
+                 "[--max-scratch BYTES]\n";
+    return Exit::arguments;
+  }
+  auto catalog = builtin_catalog();
+  auto loaded = load_patch(args.front(), catalog);
+  GraphReport report;
+  if (!loaded) {
+    report.errors = 1;
+    report.diagnostics.push_back(
+        {loaded.error(), "Correct the patch at the reported path."});
+  } else
+    report = validate_graph(loaded->patch, catalog, request.options);
+  const bool accepted = report.valid() && (!request.strict || !report.warnings);
+  auto result = describe(report, accepted);
+  if (loaded) {
+    const auto &patch = loaded->patch;
+    result["sample_rate"] = patch.sample_rate;
+    result["channels"] = patch.channels;
+    result["nodes"] = patch.nodes.size();
+    result["connections"] = patch.connections.size();
+    result["output"] = patch.output.node.value + "." + patch.output.port;
+  }
+  if (request.json)
+    std::cout << result.dump() << '\n';
+  else {
+    std::cout << (accepted ? "Patch valid" : "Patch rejected") << "  " << report.errors
+              << " errors, " << report.warnings << " warnings\n";
+    if (loaded)
+      std::cout << loaded->patch.sample_rate << " Hz, " << loaded->patch.channels
+                << " channels, " << loaded->patch.nodes.size() << " nodes, "
+                << loaded->patch.connections.size() << " connections, output "
+                << result["output"].get<std::string>() << '\n';
+    for (const auto &d : report.diagnostics)
+      std::cout << diagnostic_code(d.issue.code) << " " << d.issue.path << " " << d.endpoint
+                << " " << d.issue.message << ". " << d.suggestion << '\n';
+    if (report.truncated())
+      std::cout << "Additional diagnostics omitted\n";
+  }
+  if (!std::cout)
+    return Exit::output;
+  if (!loaded && loaded.error().code == PatchError::io)
+    return Exit::output;
+  return accepted ? Exit::success : Exit::configuration;
+}
+} // namespace sonus::cli

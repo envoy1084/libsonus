@@ -28,7 +28,19 @@ enum class PatchError {
   unknown_parameter,
   invalid_parameter,
   invalid_endpoint,
-  io
+  io,
+  missing_input,
+  multiple_input_drivers,
+  duplicate_connection,
+  unreachable_node,
+  incompatible_channels,
+  incompatible_kind,
+  graph_cycle,
+  unsupported_layout,
+  operation_limit,
+  event_limit,
+  scratch_limit,
+  size_overflow
 };
 
 struct PatchDiagnostic {

@@ -1,0 +1,41 @@
+#pragma once
+#include <sonus/patch/reader.hpp>
+
+namespace sonus {
+struct GraphLimits {
+  std::size_t nodes{1024};
+  std::size_t connections{4096};
+  std::size_t operations{1024};
+  std::size_t scratch_bytes{67108864};
+  std::size_t events{65536};
+  std::size_t diagnostics{64};
+};
+struct GraphOptions {
+  FrameCount block_size{512};
+  GraphLimits limits{};
+};
+enum class Severity { error, warning };
+struct GraphDiagnostic {
+  PatchDiagnostic issue;
+  std::string suggestion;
+  Severity severity{Severity::error};
+  std::string endpoint{};
+  std::string related_path{};
+  std::vector<std::string> cycle{};
+};
+struct GraphReport {
+  std::vector<GraphDiagnostic> diagnostics;
+  std::size_t errors{};
+  std::size_t warnings{};
+  std::size_t operations{};
+  std::size_t events{};
+  std::size_t scratch_bytes{};
+  [[nodiscard]] bool valid() const noexcept { return errors == 0; }
+  [[nodiscard]] bool truncated() const noexcept {
+    return errors + warnings > diagnostics.size();
+  }
+};
+[[nodiscard]] GraphReport validate_graph(const Patch &patch, const Registry &registry,
+                                         GraphOptions options = {});
+[[nodiscard]] std::string_view diagnostic_code(PatchError error) noexcept;
+} // namespace sonus

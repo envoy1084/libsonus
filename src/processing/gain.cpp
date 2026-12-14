@@ -12,8 +12,7 @@ Status validate(RenderSpec render, GainSettings settings) noexcept {
 namespace {
 class Gain final : public Processor {
 public:
-  explicit Gain(GainSettings settings)
-      : Processor({.has_input = true, .in_place = true}), settings_(settings) {}
+  explicit Gain(GainSettings settings) : Processor(gain_info), settings_(settings) {}
 
 private:
   Status configure(RenderSpec render) noexcept override {

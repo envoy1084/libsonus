@@ -79,3 +79,12 @@ sonus_test(patch_read patch/read.cpp)
 sonus_test(patch_write patch/write.cpp)
 set_tests_properties(patch_read patch_write PROPERTIES WORKING_DIRECTORY
                                                        "${PROJECT_SOURCE_DIR}")
+
+sonus_test(graph_validation graph/validation.cpp)
+if(TARGET sonus_cli AND Python3_Interpreter_FOUND)
+  add_test(
+    NAME graph_cli
+    COMMAND
+      "${Python3_EXECUTABLE}" -I "${CMAKE_CURRENT_SOURCE_DIR}/cli/graph.py"
+      "$<TARGET_FILE:sonus_cli>")
+endif()

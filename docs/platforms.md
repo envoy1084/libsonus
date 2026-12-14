@@ -4,9 +4,10 @@ Use CMake 3.23 or newer with a C++23 compiler and matching standard library. The
 
 | Target | Toolchain | Evidence |
 | --- | --- | --- |
-| macOS arm64 | Apple Clang 21, libc++, CMake 4.5.1 | Local debug, release, ASan and UBSan |
+| macOS arm64 | Apple Clang 21, libc++, CMake 4.5.1 | Local Debug, Release, ASan, UBSan and TSan. LLVM 23 also passed the realtime and fuzz probes. |
 | macOS x86-64 | Apple Clang 21 | Cross-built on arm64. CLI and relocated SDK consumer linked. No runtime qualification. |
-| Linux arm64 and x86-64 | GCC or Clang | Untested |
+| Linux arm64 | GCC 14.2, libstdc++, CMake 3.23.3 | Ubuntu 24.04 container, Release and both consumers |
+| Linux x86-64 | GCC or Clang | Untested |
 | Windows x86-64 | MSVC | Untested |
 
 CMake must recognize C++23 for the compiler. C++26 is an optional local probe. No deployment minimum for older operating systems has been qualified.

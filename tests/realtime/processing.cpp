@@ -125,7 +125,10 @@ bool render(RenderInstance &instance, Samples &samples, FrameCount capacity)
         auto block = instance.process(count);
         if (!block)
             return false;
-        for (auto value : *block->channel(0))
+        const auto plane = block->channel(0);
+        if (!plane)
+            return false;
+        for (auto value : *plane)
             samples[offset++] = value;
     }
     return true;

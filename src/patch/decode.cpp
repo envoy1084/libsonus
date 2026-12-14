@@ -48,10 +48,10 @@ const Json &required(const Json &object, std::string_view name, std::string_view
     return *it;
 }
 
-const std::string &text(const Json &value, const std::string &path)
+const std::string &text(const Json &value, std::string_view path)
 {
     if (!value.is_string())
-        reject(PatchError::invalid_field, path, "Expected a string");
+        reject(PatchError::invalid_field, std::string(path), "Expected a string");
     return value.get_ref<const std::string &>();
 }
 

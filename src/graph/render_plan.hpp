@@ -1,0 +1,33 @@
+#pragma once
+#include "resolve.hpp"
+#include <sonus/graph/compiler.hpp>
+
+namespace sonus::graph_detail {
+struct Binding {
+  std::size_t slot;
+  std::size_t source_port;
+  std::size_t target_port;
+  bool operator==(const Binding &) const = default;
+};
+struct Operation {
+  std::string id;
+  std::string type;
+  std::uint32_t revision;
+  ExecutionInfo execution;
+  std::vector<double> settings;
+  std::vector<Binding> inputs{};
+};
+} // namespace sonus::graph_detail
+namespace sonus {
+class RenderPlan {
+public:
+  RenderSpec format{};
+  std::uint64_t seed{};
+  std::vector<graph_detail::Operation> operations;
+  std::size_t output_slot{};
+  std::size_t output_port{};
+};
+namespace graph_detail {
+void schedule(Graph &graph, RenderPlan &plan);
+}
+} // namespace sonus

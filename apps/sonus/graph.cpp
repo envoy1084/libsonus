@@ -1,4 +1,5 @@
 #include "graph.hpp"
+#include "inspect.hpp"
 #include <charconv>
 #include <iostream>
 #include <nlohmann/json.hpp>
@@ -12,6 +13,7 @@ struct Request {
   GraphOptions options{};
   bool json{};
   bool strict{};
+  bool plan{};
 };
 template <typename T> bool number(std::string_view text, T &value) {
   const auto *begin = text.data();
@@ -26,7 +28,9 @@ bool parse(Request &request, std::span<char *> args) {
     args = args.subspan(1);
     if (!seen.insert(flag).second)
       return false;
-    if (flag == "--json")
+    if (flag == "--plan")
+      request.plan = true;
+    else if (flag == "--json")
       request.json = true;
     else if (flag == "--strict")
       request.strict = true;
@@ -71,23 +75,25 @@ Json describe(const GraphReport &report, bool accepted) {
           {"diagnostics", std::move(diagnostics)}};
 }
 } // namespace
-Exit graph(std::span<char *> args) {
+Exit graph(std::span<char *> args, bool inspect) {
   Request request;
   if (args.empty() || std::string_view(args.front()).starts_with("--") ||
-      !parse(request, args.subspan(1))) {
-    std::cerr << "Usage: sonus validate FILE [--strict] [--json] [--block-size N] "
+      !parse(request, args.subspan(1)) || inspect != request.plan) {
+    std::cerr << "Usage: sonus inspect FILE --plan | sonus validate FILE [--strict] "
+                 "[--json] [--block-size N] "
                  "[--max-scratch BYTES]\n";
     return Exit::arguments;
   }
   auto catalog = builtin_catalog();
   auto loaded = load_patch(args.front(), catalog);
-  GraphReport report;
+  Compilation compiled;
+  auto &report = compiled.report;
   if (!loaded) {
     report.errors = 1;
     report.diagnostics.push_back(
         {loaded.error(), "Correct the patch at the reported path."});
   } else
-    report = validate_graph(loaded->patch, catalog, request.options);
+    compiled = compile_graph(loaded->patch, catalog, request.options);
   const bool accepted = report.valid() && (!request.strict || !report.warnings);
   auto result = describe(report, accepted);
   if (loaded) {
@@ -98,6 +104,8 @@ Exit graph(std::span<char *> args) {
     result["connections"] = patch.connections.size();
     result["output"] = patch.output.node.value + "." + patch.output.port;
   }
+  if (request.plan && compiled.plan)
+    result["plan"] = describe_plan(*compiled.plan);
   if (request.json)
     std::cout << result.dump() << '\n';
   else {
@@ -105,12 +113,21 @@ Exit graph(std::span<char *> args) {
               << " errors, " << report.warnings << " warnings\n";
     if (loaded)
       std::cout << loaded->patch.sample_rate << " Hz, " << loaded->patch.channels
-                << " channels, " << loaded->patch.nodes.size() << " nodes, "
-                << loaded->patch.connections.size() << " connections, output "
+                << (loaded->patch.channels == 1 ? " channel, " : " channels, ")
+                << loaded->patch.nodes.size()
+                << (loaded->patch.nodes.size() == 1 ? " node, " : " nodes, ")
+                << loaded->patch.connections.size()
+                << (loaded->patch.connections.size() == 1 ? " connection, output "
+                                                          : " connections, output ")
                 << result["output"].get<std::string>() << '\n';
-    for (const auto &d : report.diagnostics)
+    for (const auto &d : report.diagnostics) {
       std::cout << diagnostic_code(d.issue.code) << " " << d.issue.path << " " << d.endpoint
                 << " " << d.issue.message << ". " << d.suggestion << '\n';
+      for (const auto &edge : d.cycle)
+        std::cout << "  " << edge << '\n';
+    }
+    if (request.plan && compiled.plan)
+      print_plan(*compiled.plan);
     if (report.truncated())
       std::cout << "Additional diagnostics omitted\n";
   }

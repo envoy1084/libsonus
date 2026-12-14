@@ -27,7 +27,8 @@ add_library(
   src/patch/migrate.cpp
   src/io/output_file.cpp
   src/graph/validate.cpp
-  src/graph/resolve.cpp)
+  src/graph/resolve.cpp
+  src/graph/schedule.cpp)
 add_library(sonus::core ALIAS sonus)
 set_target_properties(
   sonus
@@ -56,7 +57,8 @@ target_sources(
          include/sonus/patch/patch.hpp
          include/sonus/patch/reader.hpp
          include/sonus/patch/writer.hpp
-         include/sonus/graph/validation.hpp)
+         include/sonus/graph/validation.hpp
+         include/sonus/graph/compiler.hpp)
 
 sonus_development_options(sonus)
 include(cmake/Install.cmake)

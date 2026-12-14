@@ -1,4 +1,4 @@
-#include "resolve.hpp"
+#include "render_plan.hpp"
 #include <bit>
 
 namespace sonus::graph_detail {
@@ -7,8 +7,12 @@ void Graph::report_issue(GraphDiagnostic diagnostic) {
     ++report.errors;
   else
     ++report.warnings;
-  if (report.diagnostics.size() < options.limits.diagnostics)
+  if (report.diagnostics.size() < options.limits.diagnostics) {
     report.diagnostics.push_back(std::move(diagnostic));
+  } else if (diagnostic.severity == Severity::error && !report.diagnostics.empty() &&
+             report.diagnostics.back().severity == Severity::warning) {
+    report.diagnostics.back() = std::move(diagnostic);
+  }
 }
 void Graph::error(PatchError code, std::string path, std::string message,
                   std::string suggestion) {
@@ -96,9 +100,19 @@ void validate(Graph &graph, const Registry &registry) {
 namespace sonus {
 GraphReport validate_graph(const Patch &patch, const Registry &registry,
                            GraphOptions options) {
+  return compile_graph(patch, registry, options).report;
+}
+Compilation compile_graph(const Patch &patch, const Registry &registry,
+                          GraphOptions options) {
   graph_detail::Graph graph{patch, options};
   graph_detail::validate(graph, registry);
-  return std::move(graph.report);
+  if (!graph.report.valid())
+    return {std::move(graph.report), {}};
+  auto plan = std::make_shared<RenderPlan>();
+  graph_detail::schedule(graph, *plan);
+  if (!graph.report.valid())
+    plan.reset();
+  return {std::move(graph.report), std::move(plan)};
 }
 } // namespace sonus
 namespace sonus {

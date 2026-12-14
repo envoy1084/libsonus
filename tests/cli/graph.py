@@ -46,3 +46,16 @@ with tempfile.TemporaryDirectory() as folder:
     assert (
         issue["code"] == "multiple_input_drivers" and issue["endpoint"] == "volume.in"
     )
+
+    plan = run(tone, "--plan", command="inspect")["plan"]
+    assert [step["node"] for step in plan["steps"]] == ["oscillator", "volume"]
+    assert plan["steps"][1]["inputs"][0]["slot"] == 0 and plan["output_slot"] == 1
+    patch = json.loads(tone.read_text())
+    patch["nodes"].reverse()
+    path.write_text(json.dumps(patch))
+    assert run(path, "--plan", command="inspect")["plan"] == plan
+    patch["connections"][0]["from"] = "volume.out"
+    path.write_text(json.dumps(patch))
+    rejected = run(path, "--plan", command="inspect", code=3)
+    assert "plan" not in rejected
+    assert rejected["diagnostics"][-1]["cycle"] == ["volume.out -> volume.in"]

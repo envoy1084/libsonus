@@ -88,3 +88,5 @@ if(TARGET sonus_cli AND Python3_Interpreter_FOUND)
       "${Python3_EXECUTABLE}" -I "${CMAKE_CURRENT_SOURCE_DIR}/cli/graph.py"
       "$<TARGET_FILE:sonus_cli>")
 endif()
+sonus_test(graph_schedule graph/schedule.cpp)
+target_include_directories(graph_schedule PRIVATE "${PROJECT_SOURCE_DIR}/src")

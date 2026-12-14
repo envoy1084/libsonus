@@ -56,3 +56,5 @@ List available processors with `./build/sonus catalog --json`. See the [catalog 
 Explore the [editable patch format](docs/patch.md) and the [stereo tone example](examples/tone.sonus.json).
 
 Check a patch with `./build/sonus validate examples/tone.sonus.json --json`. See [graph validation](docs/graph-validation.md).
+
+Inspect execution order with `./build/sonus inspect examples/tone.sonus.json --plan`. See [graph compilation](docs/graph-compilation.md).

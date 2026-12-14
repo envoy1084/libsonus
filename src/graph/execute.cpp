@@ -89,7 +89,7 @@ RenderInstance::~RenderInstance() = default;
 RenderInstance::RenderInstance(RenderInstance &&) noexcept = default;
 RenderInstance &RenderInstance::operator=(RenderInstance &&) noexcept = default;
 
-std::expected<RenderInstance, RenderError> RenderInstance::create(std::shared_ptr<const RenderPlan> plan,
+std::expected<RenderInstance, RenderError> RenderInstance::create(const std::shared_ptr<const RenderPlan> &plan,
                                                                   bool poison_retired) noexcept
 {
     auto arena = Arena::create(plan, poison_retired);

@@ -41,3 +41,11 @@ cmake --build --preset debug --target lint
 ```
 
 Use `cmake --build --preset debug --target format` to rewrite project C++ files. The other targets only check. Use clang-format's built-in Microsoft preset unchanged. It uses four spaces, a 120-column limit and separate lines for opening braces. The repository's .editorconfig matches the indentation width. The pinned formatter decides the final layout. Clang-Tidy checks the analyzer and bugprone groups with warnings as errors. Lint needs a compilation database. Targets appear only in standalone builds with the corresponding tools. Vendored headers stay untouched.
+
+## Consumer checks
+
+Standalone builds install the SDK by default. Embedded builds leave the host installation alone. Set `SONUS_INSTALL=ON` to include it explicitly. The package tests relocate the SDK, compile each installed header separately and build a client using only the exported target. The embedded test also checks the host install for unexpected files.
+
+Use `-DSONUS_REQUIRE_TESTS=ON` for a complete native run. Missing Python, jsonschema or Node checks then fail configuration. Select `ctest -L package`, `-L integration` or `-L unit` to run one group.
+
+For a foreign target, supply the target toolchain file and use `-DSONUS_LINK_ONLY=ON`. This is the default when CMake reports cross-compilation. Both consumers inherit the toolchain and target settings. The two tests end in `_link` and stop after linking. Apple builds for a different architecture can require the explicit option. Run the full suite on a matching native host to qualify runtime support.

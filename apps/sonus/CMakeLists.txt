@@ -16,6 +16,8 @@ set_target_properties(
 target_link_libraries(sonus_cli PRIVATE sonus::core)
 target_include_directories(sonus_cli PRIVATE "${PROJECT_SOURCE_DIR}/src")
 sonus_development_options(sonus_cli)
-install(TARGETS sonus_cli RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
+if(SONUS_INSTALL)
+  install(TARGETS sonus_cli RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
+endif()
 target_include_directories(sonus_cli SYSTEM
                            PRIVATE "${PROJECT_SOURCE_DIR}/third_party")

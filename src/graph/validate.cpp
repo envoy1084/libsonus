@@ -100,7 +100,7 @@ namespace sonus
 {
 GraphReport validate_graph(const Patch &patch, const Registry &registry, GraphOptions options)
 {
-    return compile_graph(patch, registry, options).report;
+    return compile_graph(patch, registry, std::move(options)).report;
 }
 Compilation compile_graph(const Patch &patch, const Registry &registry, GraphOptions options)
 {

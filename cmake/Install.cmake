@@ -17,3 +17,7 @@ install(
   DESTINATION "${_package_dir}")
 install(FILES "${CMAKE_CURRENT_BINARY_DIR}/sonusConfigVersion.cmake"
         DESTINATION "${_package_dir}")
+install(FILES schemas/patch.schema.json
+        DESTINATION "${CMAKE_INSTALL_DATADIR}/sonus/schemas")
+install(FILES third_party/nlohmann/LICENSE.MIT
+        DESTINATION "${CMAKE_INSTALL_DATADIR}/sonus/licenses/nlohmann")

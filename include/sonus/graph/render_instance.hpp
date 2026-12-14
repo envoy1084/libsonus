@@ -28,8 +28,8 @@ struct RenderError
 class RenderInstance
 {
   public:
-    [[nodiscard]] static std::expected<RenderInstance, RenderError> create(std::shared_ptr<const RenderPlan> plan,
-                                                                           bool poison_retired = false) noexcept;
+    [[nodiscard]] static std::expected<RenderInstance, RenderError> create(
+        const std::shared_ptr<const RenderPlan> &plan, bool poison_retired = false) noexcept;
     ~RenderInstance();
     RenderInstance(RenderInstance &&) noexcept;
     RenderInstance &operator=(RenderInstance &&) noexcept;

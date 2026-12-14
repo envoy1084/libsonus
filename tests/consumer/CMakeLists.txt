@@ -30,6 +30,20 @@ else()
     NO_DEFAULT_PATH)
 endif()
 
+if(NOT SONUS_SOURCE)
+  file(
+    GLOB_RECURSE _headers
+    RELATIVE "${CMAKE_PREFIX_PATH}/include"
+    "${CMAKE_PREFIX_PATH}/include/sonus/*.hpp")
+  foreach(header IN LISTS _headers)
+    string(REPLACE "/" "_" _name "${header}")
+    set(_unit "${CMAKE_CURRENT_BINARY_DIR}/${_name}.cpp")
+    file(WRITE "${_unit}" "#include <${header}>\n")
+    list(APPEND _units "${_unit}")
+  endforeach()
+  add_library(public_headers OBJECT ${_units})
+  target_link_libraries(public_headers PRIVATE sonus::core)
+endif()
 add_executable(consumer main.cpp)
 target_link_libraries(consumer PRIVATE sonus::core)
 if(SONUS_SANITIZE)

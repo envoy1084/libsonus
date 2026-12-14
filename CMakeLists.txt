@@ -78,7 +78,10 @@ target_sources(
          include/sonus/graph/render_instance.hpp)
 
 sonus_development_options(sonus)
-include(cmake/Install.cmake)
+option(SONUS_INSTALL "Install the Sonus SDK" ${PROJECT_IS_TOP_LEVEL})
+if(SONUS_INSTALL)
+  include(cmake/Install.cmake)
+endif()
 
 option(SONUS_BUILD_CLI "Build the offline sonus executable"
        ${PROJECT_IS_TOP_LEVEL})
@@ -92,13 +95,8 @@ if(PROJECT_IS_TOP_LEVEL)
     add_subdirectory(tests)
   endif()
 endif()
-install(FILES schemas/patch.schema.json
-        DESTINATION "${CMAKE_INSTALL_DATADIR}/sonus/schemas")
 target_include_directories(sonus SYSTEM
                            PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/third_party")
-install(FILES third_party/nlohmann/LICENSE.MIT
-        DESTINATION "${CMAKE_INSTALL_DATADIR}/sonus/licenses/nlohmann")
-
 if(PROJECT_IS_TOP_LEVEL)
   include(cmake/Quality.cmake)
 endif()

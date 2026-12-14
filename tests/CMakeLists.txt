@@ -1,15 +1,14 @@
-foreach(mode IN ITEMS installed embedded)
-  add_test(
-    NAME ${mode}_consumer
-    COMMAND
-      "${CMAKE_COMMAND}" "-Dmode=${mode}" "-Dconfig=$<CONFIG>"
-      "-Dgenerator=${CMAKE_GENERATOR}" "-Dcompiler=${CMAKE_CXX_COMPILER}"
-      "-Dsource=${PROJECT_SOURCE_DIR}" "-Dbinary=${PROJECT_BINARY_DIR}"
-      "-Dversion=${PROJECT_VERSION}" "-Dmajor=${PROJECT_VERSION_MAJOR}"
-      "-Dminor=${PROJECT_VERSION_MINOR}" "-Dsanitize=${SONUS_SANITIZE}" -P
-      "${CMAKE_CURRENT_SOURCE_DIR}/install.cmake")
-endforeach()
-
+option(SONUS_REQUIRE_TESTS "Require every enabled feature's tests" OFF)
+option(SONUS_LINK_ONLY
+       "Only link target consumers without executing target programs"
+       ${CMAKE_CROSSCOMPILING})
+include(consumers.cmake)
+if(SONUS_LINK_ONLY)
+  if(SONUS_REQUIRE_TESTS)
+    message(FATAL_ERROR "Full tests require a runnable target")
+  endif()
+  return()
+endif()
 # Keep contract checks active in optimized builds.
 function(sonus_test name source)
   add_executable(${name} "${source}")
@@ -108,3 +107,34 @@ sonus_test(automation automation/lanes.cpp)
 sonus_test(modulation modulation/routing.cpp)
 set_tests_properties(modulation PROPERTIES WORKING_DIRECTORY
                                            "${PROJECT_SOURCE_DIR}")
+
+get_property(
+  _tests
+  DIRECTORY
+  PROPERTY TESTS)
+foreach(name IN LISTS _tests)
+  if(NOT name MATCHES "_consumer$")
+    set_tests_properties(${name} PROPERTIES TIMEOUT 120)
+    if(name MATCHES "_cli$|patch_seed|patch_schema|audio_report")
+      set_tests_properties(${name} PROPERTIES LABELS integration)
+    else()
+      set_tests_properties(${name} PROPERTIES LABELS unit)
+    endif()
+  endif()
+endforeach()
+if(SONUS_REQUIRE_TESTS)
+  set(_required audio_report patch_schema patch_seed embedded_consumer)
+  if(SONUS_INSTALL)
+    list(APPEND _required installed_consumer)
+  endif()
+  if(TARGET sonus_cli)
+    list(APPEND _required tone_cli catalog_cli graph_cli render_cli)
+  endif()
+  foreach(name IN LISTS _required)
+    if(NOT TEST ${name})
+      message(
+        FATAL_ERROR
+          "Missing required test ${name}. Check Python, jsonschema and Node.")
+    endif()
+  endforeach()
+endif()

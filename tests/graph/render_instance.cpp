@@ -3,6 +3,7 @@
 #include <cstdio>
 #include <exception>
 #include <memory>
+#include <new>
 #include <sonus/catalog/descriptor.hpp>
 #include <sonus/catalog/registry.hpp>
 #include <sonus/core/status.hpp>
@@ -12,6 +13,7 @@
 #include <sonus/processing/builtins.hpp>
 #include <sonus/processing/processor.hpp>
 #include <span>
+#include <stdexcept>
 #include <utility>
 
 namespace
@@ -86,6 +88,20 @@ Compilation monitored_source(ProcessorFactory factory, ChannelCount channels)
     return compile_graph(patch, registry);
 }
 
+void factory_failures_include_the_offending_slot()
+{
+    auto missing = RenderInstance::create({});
+    check(!missing && missing.error().status == Status::unprepared && !missing.error().slot);
+    auto fails = [](ProcessorFactory factory, Status expected) {
+        auto result = RenderInstance::create(monitored_source(factory, 2).plan);
+        check(!result && result.error().slot == 1 && result.error().status == expected);
+    };
+    fails([](std::span<const double>) -> std::unique_ptr<Processor> { return {}; }, Status::factory_failed);
+    fails([](std::span<const double>) -> std::unique_ptr<Processor> { throw std::bad_alloc{}; },
+          Status::allocation_failed);
+    fails([](std::span<const double>) -> std::unique_ptr<Processor> { throw std::runtime_error("host failure"); },
+          Status::factory_failed);
+}
 void failed_step_requires_reset_and_preserves_position()
 {
     auto factory = [](std::span<const double>) -> std::unique_ptr<Processor> { return std::make_unique<Fault>(); };
@@ -109,6 +125,7 @@ int main()
 try
 {
     independent_instances_restart_and_ignore_empty_work();
+    factory_failures_include_the_offending_slot();
     failed_step_requires_reset_and_preserves_position();
     check(Fault::live == 0);
 }

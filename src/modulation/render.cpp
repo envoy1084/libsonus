@@ -9,6 +9,7 @@
 #include <optional>
 #include <sonus/core/render_spec.hpp>
 #include <sonus/core/types.hpp>
+#include <sonus/graph/render_instance.hpp>
 #include <sonus/modulation/routing.hpp>
 #include <sonus/random/stream.hpp>
 #include <span>
@@ -39,16 +40,23 @@ double normalized(const Target &source, double value) noexcept
         return value;
     return std::clamp((value - source.range.minimum) / (source.range.maximum - source.range.minimum), 0.0, 1.0);
 }
+double advance_phase(double &phase, double increment) noexcept
+{
+    const auto previous = phase;
+    phase += increment;
+    if (phase >= 1)
+        phase -= 1;
+    return previous;
+}
+double waveform(SourceKind kind, double phase) noexcept
+{
+    return kind == SourceKind::sine ? 0.5 + 0.5 * std::sin(2 * std::numbers::pi * phase) : 1 - std::abs(2 * phase - 1);
+}
 double signal(const Target &target, ControlState &state, double value, const RenderSpec &spec) noexcept
 {
     if (target.kind == SourceKind::constant || target.kind == SourceKind::sample_hold)
         return value;
-    const auto phase = state.phase;
-    state.phase += value / spec.sample_rate;
-    if (state.phase >= 1)
-        state.phase -= 1;
-    return target.kind == SourceKind::sine ? 0.5 + 0.5 * std::sin(2 * std::numbers::pi * phase)
-                                           : 1 - std::abs(2 * phase - 1);
+    return waveform(target.kind, advance_phase(state.phase, value / spec.sample_rate));
 }
 // Standalone sources have no parameter events. Their validated rate or value
 // stays fixed until a lane or an incoming route takes ownership.
@@ -73,8 +81,59 @@ void render_source(const Target &target, ControlState &state, FrameIndex frame, 
         }
         return;
     }
+    const auto increment = target.initial / format.sample_rate;
+    auto phase = state.phase;
     for (auto &sample : out)
-        sample = signal(target, state, target.initial, format);
+        sample = waveform(target.kind, advance_phase(phase, increment));
+    state.phase = phase;
+}
+bool fixed_source(const Target &source) noexcept
+{
+    return source.slot == SIZE_MAX && source.segments.empty() && source.routes.empty();
+}
+
+void apply_route(const Route &edge, const Target &source, std::span<const double> input,
+                 std::span<double> output) noexcept
+{
+    // Keep the compiled route order for each frame. The inner loop walks contiguous samples.
+    if (edge.spec.mode == Combine::replace)
+    {
+        if (source.kind == SourceKind::constant && fixed_source(source))
+            std::ranges::fill(output, edge.map(normalized(source, input.front())));
+        else if (source.kind == SourceKind::sample_hold)
+        {
+            double mapped = edge.map(input.front());
+            for (std::size_t i = 0; i < input.size(); ++i)
+            {
+                if (i && input[i] != input[i - 1])
+                    mapped = edge.map(input[i]);
+                output[i] = mapped;
+            }
+        }
+        else
+            for (std::size_t i = 0; i < input.size(); ++i)
+                output[i] = edge.map(normalized(source, input[i]));
+        return;
+    }
+    if (source.kind != SourceKind::constant && edge.spec.mode == Combine::add)
+    {
+        const auto depth = edge.spec.depth;
+        const auto offset = edge.spec.offset;
+        if (edge.spec.polarity == Polarity::bipolar)
+            for (std::size_t i = 0; i < input.size(); ++i)
+                output[i] += (offset + depth * (2 * input[i] - 1));
+        else
+            for (std::size_t i = 0; i < input.size(); ++i)
+                output[i] += (offset + depth * input[i]);
+        return;
+    }
+    const auto contribution = [&](double value) { return edge.map(normalized(source, value)); };
+    if (edge.spec.mode == Combine::add)
+        for (std::size_t i = 0; i < input.size(); ++i)
+            output[i] += contribution(input[i]);
+    else
+        for (std::size_t i = 0; i < input.size(); ++i)
+            output[i] *= contribution(input[i]);
 }
 double limit(double value, const Range &r) noexcept
 {
@@ -89,44 +148,48 @@ std::optional<std::size_t> render_controls(const RenderPlan &plan, ControlBlock 
     const auto stride = plan.format.max_block_size;
     const bool tracing_block =
         plan.trace_frame && *plan.trace_frame >= block.origin && *plan.trace_frame - block.origin < block.frames;
+    const auto trace_index = tracing_block ? static_cast<std::size_t>(*plan.trace_frame - block.origin) : 0;
     for (const auto slot : plan.control_order)
     {
         const auto &target = plan.targets[slot];
         auto &state = block.states[slot];
         auto out = block.storage.subspan(slot * stride, block.frames);
-        if (!tracing_block && target.slot == SIZE_MAX && target.segments.empty() && target.routes.empty())
+        if (fixed_source(target))
         {
             render_source(target, state, block.origin, out, plan.format);
+            if (tracing_block)
+            {
+                const double value = target.kind == SourceKind::sample_hold ? out[trace_index] : target.initial;
+                block.trace.entries[index++] = {target.name, {}, value, value, value, false};
+            }
             continue;
         }
-        for (FrameCount j = 0; j < block.frames; ++j)
+
+        if (target.has_events)
+            for (auto &value : out)
+                value = state.base.next();
+        else
+            std::ranges::fill(out, target.initial);
+
+        const double base = tracing_block ? out[trace_index] : 0;
+        if (!target.segments.empty())
+            state.apply_lane(block.origin, target, out);
+        const double authored = tracing_block ? out[trace_index] : 0;
+        for (const auto &edge : target.routes)
         {
-            const auto frame = block.origin + j;
-            const bool tracing = plan.trace_frame == frame;
-            const double base = target.kind == SourceKind::sample_hold
-                                    ? RandomStream(target.random).uniform({frame / target.period})
-                                    : state.base.next();
-            const double authored = state.evaluate(frame, target, base);
-            auto value = authored;
-            for (const auto &edge : target.routes)
+            const auto &source = plan.targets[edge.source];
+            const auto input = block.storage.subspan(edge.source * stride, block.frames);
+            apply_route(edge, source, input, out);
+            if (tracing_block)
             {
-                const auto input = normalized(plan.targets[edge.source], block.storage[edge.source * stride + j]);
-                const double contribution = edge.map(input);
-                switch (edge.spec.mode)
-                {
-                case Combine::replace:
-                    value = contribution;
-                    break;
-                case Combine::add:
-                    value += contribution;
-                    break;
-                case Combine::multiply:
-                    value *= contribution;
-                    break;
-                }
-                if (tracing)
-                    block.trace.entries[index++] = {target.name, edge.spec.id, input, contribution, value, false};
+                const double value = normalized(source, input[trace_index]);
+                block.trace.entries[index++] = {target.name,     edge.spec.id,     value,
+                                                edge.map(value), out[trace_index], false};
             }
+        }
+        for (std::size_t j = 0; j < out.size(); ++j)
+        {
+            auto value = out[j];
             const bool clipped = !target.range.contains(value);
             if (clipped)
             {
@@ -136,7 +199,7 @@ std::optional<std::size_t> render_controls(const RenderPlan &plan, ControlBlock 
                 ++block.trace.saturations;
             }
             out[j] = signal(target, state, value, plan.format);
-            if (tracing)
+            if (tracing_block && j == trace_index)
                 block.trace.entries[index++] = {target.name, {}, base, authored, value, clipped};
         }
     }

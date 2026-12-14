@@ -161,7 +161,10 @@ void compile_controls(Graph &graph, RenderPlan &plan, std::span<const std::size_
         const auto &op = plan.operations[event.slot];
         const auto &name = op.id + "." + event.parameter_id;
         if (auto it = targets.find(name); it != targets.end())
+        {
             event.control = it->second;
+            plan.targets[it->second].has_events = true;
+        }
     }
     if (!graph.report.valid())
         return;

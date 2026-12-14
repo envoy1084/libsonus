@@ -4,6 +4,7 @@
 #include <cstdio>
 #include <exception>
 #include <sonus/audio/audio_block.hpp>
+#include <sonus/automation/lane.hpp>
 #include <sonus/catalog/registry.hpp>
 #include <sonus/core/types.hpp>
 #include <sonus/graph/compiler.hpp>
@@ -25,6 +26,7 @@ void macro_mapping_and_trace()
 {
     const auto registry = builtin_catalog();
     auto p = load_patch("examples/macro.sonus.json", registry).value();
+    p.macros.front().value = 0.75;
     std::swap(p.routes[1].minimum, p.routes[1].maximum);
     p.controls.push_back({"bias", SourceKind::constant, 0.75});
     p.routes.push_back({.id = "detune",
@@ -65,6 +67,8 @@ void tracing_preserves_audio_across_hold_boundaries()
     const auto registry = builtin_catalog();
     auto patch = load_patch("examples/seeded-modulation.sonus.json", registry).value();
     patch.controls.front().period = 7;
+    patch.controls.back().phase = 0.25;
+    check(read_patch(write_patch(patch, registry).value(), registry).value() == patch);
     auto plain = RenderInstance::create(compile_graph(patch, registry).plan).value();
     auto traced = RenderInstance::create(compile_graph(patch, registry, {.trace_frame = 21}).plan).value();
     for (FrameCount frames : {13U, 27U, 19U})
@@ -75,6 +79,36 @@ void tracing_preserves_audio_across_hold_boundaries()
     }
     check(!traced.control_trace().empty());
 }
+void lane_and_routes_preserve_intermediate_values()
+{
+    const auto registry = builtin_catalog();
+    auto patch = load_patch("examples/vibrato.sonus.json", registry).value();
+    patch.automation = {{"pitch", "oscillator", "frequency", {{2, 200, Curve::linear}, {6, 400}, {9, 500}}}};
+    patch.controls = {{"bias", SourceKind::constant, 0.5}, {"scale", SourceKind::constant, 0.25}};
+    patch.routes = {{.id = "factor",
+                     .source = "scale",
+                     .target = "oscillator.frequency",
+                     .mode = Combine::multiply,
+                     .depth = 1,
+                     .offset = 0.25},
+                    {.id = "offset", .source = "bias", .target = "oscillator.frequency", .depth = 20}};
+    const auto plan = compile_graph(patch, registry, {.trace_frame = 4}).plan;
+    auto player = RenderInstance::create(plan).value();
+    check(player.process(1).has_value());
+    const auto block = player.process(12).value();
+    const auto trace = player.control_trace();
+    check(trace.size() == 5);
+    check(trace[2].route == "offset" && trace[2].input == 0.5 && trace[2].contribution == 10 &&
+          trace[2].effective == 310);
+    check(trace[3].route == "factor" && trace[3].contribution == 0.5 && trace[3].effective == 155);
+    check(trace[4].target == "oscillator.frequency" && trace[4].input == 440 && trace[4].contribution == 300 &&
+          trace[4].effective == 155 && !trace[4].clamped);
+    auto split = RenderInstance::create(plan).value();
+    check(split.process(1).has_value());
+    for (FrameCount i = 0; i < 12; ++i)
+        check(split.process(1).value().channel(0).value()[0] == block.channel(0).value()[i]);
+}
+
 void dependency_and_range_errors()
 {
     const auto registry = builtin_catalog();
@@ -96,6 +130,7 @@ try
 {
     macro_mapping_and_trace();
     tracing_preserves_audio_across_hold_boundaries();
+    lane_and_routes_preserve_intermediate_values();
     dependency_and_range_errors();
 }
 catch (const std::exception &error)

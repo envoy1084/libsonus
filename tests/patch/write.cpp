@@ -4,6 +4,7 @@
 #include <filesystem>
 #include <limits>
 #include <random>
+#include <sonus/automation/lane.hpp>
 #include <sonus/catalog/registry.hpp>
 #include <sonus/patch/patch.hpp>
 #include <sonus/patch/reader.hpp>
@@ -50,6 +51,15 @@ void saves_only_valid_replacements(const Registry &catalog, Patch patch)
     check(fs::create_directory(dir));
     const auto file = dir / "test.sonus.json";
     check(save_patch(file, patch, catalog).has_value());
+    auto automation = patch;
+    automation.events = {{7, {"volume"}, "gain", 1}};
+    check(save_patch(file, automation, catalog, {.events = 0}).error().code == PatchError::event_limit);
+    automation.events[0].value = std::numeric_limits<double>::quiet_NaN();
+    check(save_patch(file, automation, catalog).error().code == PatchError::invalid_number);
+    automation.events.clear();
+    automation.automation = {{"fade", "volume", "gain", {{0, std::numeric_limits<double>::infinity()}}}};
+    check(save_patch(file, automation, catalog).error().code == PatchError::invalid_parameter);
+    check(load_patch(file, catalog).value() == patch);
     auto revised = patch;
     revised.seed = 42;
     check(save_patch(file, revised, catalog, {.nodes = 1}).error().code == PatchError::limit);

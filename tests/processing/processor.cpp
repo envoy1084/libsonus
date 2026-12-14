@@ -63,6 +63,32 @@ void gain_accepts_only_matching_or_separate_storage()
     check(make_gain({4.01})->prepare({48000, 1, 1}) == Status::invalid_gain);
 }
 
+void invalid_gain_updates_do_not_change_the_next_block()
+{
+    auto gain = make_gain({1});
+    check(gain->set_parameter({0, 2}) == Status::unprepared);
+    check(gain->prepare({0, 1, 2}) == Status::invalid_sample_rate);
+    check(gain->prepare({48000, 1, 2}) == Status::ok);
+    check(gain->set_parameter({0, 2}) == Status::ok);
+    check(gain->set_parameter({1, 1}) == Status::invalid_parameter);
+    check(gain->set_parameter({0, -1}) == Status::invalid_gain);
+
+    std::array<Sample, 2> input{0.25F, -0.5F};
+    std::array<Sample, 2> output{};
+    const std::array inputs{mono(input).read()};
+    const std::array<double, 2> levels{1, std::numeric_limits<double>::quiet_NaN()};
+    const auto reject = [&](ParameterBlock parameter, Status status) {
+        output.fill(1);
+        check(gain->process({0, mono(output), inputs, {}, std::span(&parameter, 1)}) == status);
+        check(output[0] == 0 && output[1] == 0);
+    };
+    reject({0, std::span(levels).first(1)}, Status::invalid_parameter);
+    reject({1, levels}, Status::invalid_parameter);
+    reject({0, levels}, Status::invalid_gain);
+    check(gain->process({0, mono(output), inputs}) == Status::ok);
+    check(output[0] == 0.5F && output[1] == -1);
+}
+
 class ScratchProbe final : public Processor
 {
   public:
@@ -103,5 +129,6 @@ int main()
 {
     instances_keep_independent_phase();
     gain_accepts_only_matching_or_separate_storage();
+    invalid_gain_updates_do_not_change_the_next_block();
     checks_scratch_before_dispatch_and_clears_partial_work();
 }

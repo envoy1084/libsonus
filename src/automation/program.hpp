@@ -42,13 +42,14 @@ struct Target
     FrameCount period{1};
     RandomKey random{};
     std::vector<Route> routes{};
+    bool has_events{};
 };
 struct ControlState
 {
     std::size_t cursor{};
     Smoother base;
     double phase{};
-    [[nodiscard]] double evaluate(FrameIndex frame, const Target &target, double fallback) noexcept;
+    void apply_lane(FrameIndex frame, const Target &target, std::span<double> values) noexcept;
 };
 struct Graph;
 } // namespace sonus::graph_detail

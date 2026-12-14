@@ -2,7 +2,10 @@
 #include "fixture.hpp"
 #include <cstdio>
 #include <exception>
+#include <limits>
 #include <memory>
+#include <sonus/catalog/descriptor.hpp>
+#include <sonus/catalog/registry.hpp>
 #include <sonus/graph/validation.hpp>
 #include <sonus/patch/patch.hpp>
 #include <sonus/patch/reader.hpp>
@@ -80,6 +83,39 @@ void validates_programmatic_edits_before_scheduling()
     patch.output.port = "in";
     rejected(validate_graph(patch, registry), PatchError::invalid_endpoint, "/output");
 }
+void rejects_unsupported_host_descriptors()
+{
+    auto registry = catalog();
+    auto patch = diamond();
+    const auto gain = *registry.find("sonus.effect.gain");
+    auto reject = [&](const NodeDescriptor &node, PatchError code, std::string_view path) {
+        check(registry.add(node).has_value());
+        patch.nodes[1].type = node.id;
+        rejected(validate_graph(patch, registry), code, path);
+    };
+    auto node = gain;
+    node.id = "test.no_factory";
+    node.execution.create = nullptr;
+    reject(node, PatchError::unsupported_layout, "/nodes/1");
+
+    node = gain;
+    node.id = "test.control_input";
+    auto &port = node.ports.front();
+    port.kind = PortKind::control;
+    port.min_channels = port.max_channels = 0;
+    reject(node, PatchError::incompatible_kind, "/connections/0/to");
+
+    node = gain;
+    node.id = "test.invalid_alignment";
+    node.execution.processor.scratch = {4, 3};
+    reject(node, PatchError::unsupported_layout, "/nodes/1");
+    node.id = "test.excess_alignment";
+    node.execution.processor.scratch = {4, 8192};
+    reject(node, PatchError::unsupported_layout, "/nodes");
+    node.id = "test.excess_storage";
+    node.execution.processor.scratch = {std::numeric_limits<std::size_t>::max(), 64};
+    reject(node, PatchError::size_overflow, "/nodes");
+}
 void respects_budgets_and_side_effects()
 {
     auto registry = catalog();
@@ -106,6 +142,7 @@ try
 {
     validates_connections_before_construction();
     validates_programmatic_edits_before_scheduling();
+    rejects_unsupported_host_descriptors();
     respects_budgets_and_side_effects();
 }
 catch (const std::exception &error)
